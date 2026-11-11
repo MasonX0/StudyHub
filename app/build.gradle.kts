@@ -34,6 +34,7 @@ android {
     buildFeatures {
         compose = true
     }
+    dynamicFeatures += setOf(":feature:home")
 }
 
 dependencies {

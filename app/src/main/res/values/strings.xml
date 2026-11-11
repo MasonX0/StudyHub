@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">StudyHub</string>
+    <string name="title_home">home</string>
 </resources>
