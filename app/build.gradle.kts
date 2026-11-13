@@ -34,7 +34,13 @@ android {
     buildFeatures {
         compose = true
     }
-    dynamicFeatures += setOf(":feature:home")
+    dynamicFeatures += setOf(
+        ":feature:home",
+        ":feature:subject",
+        ":feature:lector",
+        ":feature:student",
+        ":feature:schedule"
+    )
 }
 
 dependencies {
