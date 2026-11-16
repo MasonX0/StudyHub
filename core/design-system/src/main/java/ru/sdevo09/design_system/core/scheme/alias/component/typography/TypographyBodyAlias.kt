@@ -1,0 +1,8 @@
+package ru.sdevo09.design_system.core.scheme.alias.component.typography
+
+import androidx.compose.ui.text.TextStyle
+
+interface TypographyBodyAlias {
+    val regular : TextStyle
+    val emphasized: TextStyle
+}
