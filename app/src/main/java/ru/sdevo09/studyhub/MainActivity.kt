@@ -11,6 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import ru.sdevo09.design_system.AshinaTheme
+import ru.sdevo09.studyhub.navigation.MainScreen
 import ru.sdevo09.studyhub.ui.theme.StudyHubTheme
 
 class MainActivity : ComponentActivity() {
@@ -18,14 +20,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            StudyHubTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
+            AshinaTheme(content = { MainScreen() })
         }
     }
 }

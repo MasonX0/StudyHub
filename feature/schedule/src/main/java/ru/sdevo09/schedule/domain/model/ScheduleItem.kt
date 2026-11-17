@@ -12,7 +12,7 @@ data class ScheduleItem (
     val time:String,
     val weekNumber: String,
     val type:String, //CКорее енум
-    val subgroupNumber:Int, //тоже позже в енум
+    val subgroupNumber:Int,
     val lector:String,
     val location:String,
     val checkedIn: CheckedIn? = null,
