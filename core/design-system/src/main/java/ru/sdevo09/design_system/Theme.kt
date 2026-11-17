@@ -27,7 +27,7 @@ fun AshinaTheme(
     CompositionLocalProvider(
         LocalDesignScheme provides designScheme
     ) {
-        content
+        content()
     }
 }
 object AshinaTheme {

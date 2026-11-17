@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">StudyHub</string>
+    <string name="title_home">home</string>
+    <string name="title_subject">subject</string>
+    <string name="title_lector">lector</string>
+    <string name="title_student">Module Title</string>
+    <string name="title_schedule">Schedule</string>
+</resources>
