@@ -30,9 +30,9 @@ fun Avatar(
 
     Box(
         modifier = modifier.size(44.dp)
-            .clickable(onClick = onClick)
-            .clip(RoundedCornerShape(shape.full))
-            .background(colors.other.accentSubtle),
+            .clip(RoundedCornerShape(shape.full))        // 1. Обрезаем форму
+            .background(colors.other.accentSubtle)       // 2. Фон обрежется по кругу
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     )
     {

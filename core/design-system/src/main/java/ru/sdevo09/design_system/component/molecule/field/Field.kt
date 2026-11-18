@@ -1,31 +1,21 @@
-package ru.sdevo09.design_system.component.molecule.menurow
+package ru.sdevo09.design_system.component.molecule.field
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.sdevo09.design_system.AshinaTheme
-import ru.sdevo09.design_system.component.atom.iconbutton.IconButton
-import ru.sdevo09.design_system.R
 
 @Composable
 fun Field(
@@ -39,7 +29,6 @@ fun Field(
     val spacing = AshinaTheme.spacing
     val stroke = AshinaTheme.stroke
     val fieldColors = getColors(state)
-
         Column(
             modifier= modifier
                 .fillMaxWidth()
@@ -80,35 +69,9 @@ fun FieldPreview() {
              }
         }
 }
-data class FieldState(
-    val text :String,
-    val description :String,
-    val fieldType : FieldType
-)
 
 
-enum class FieldType{
-    DEFAULT,
-    FOCUSED,
-    ERROR
-}
-data class FieldColors(
-    val strokeColor: Color,
-    val textColor: Color
-
-)
-@Composable
-private fun getColors(state: FieldState): FieldColors {
-    val colors = AshinaTheme.colorScheme
-    val strokeColor= when (state.fieldType){
-        FieldType.DEFAULT -> colors.other.borderDefault
-        FieldType.FOCUSED ->colors.other.borderFocus
-        FieldType.ERROR ->colors.other.noteHigh }
-    val textColor= if (state.fieldType == FieldType.ERROR) colors.other.noteHigh
-    else colors.text.secondary
-    return FieldColors(strokeColor,textColor)
-}
-
-private val mockMenuRowState = listOf(FieldState("Заголовок", "Подготовиться к практике", FieldType.DEFAULT),
+private val mockMenuRowState = listOf(
+    FieldState("Заголовок", "Подготовиться к практике", FieldType.DEFAULT),
     FieldState("Заголовок", "Подготовиться к практике", FieldType.FOCUSED),
     FieldState("Заголовок", "Подготовиться к практике", FieldType.ERROR))

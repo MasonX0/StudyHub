@@ -16,6 +16,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.sdevo09.design_system.AshinaTheme
+import ru.sdevo09.domain.model.Priority
 
 @Composable
 fun PriorityChip(
@@ -73,36 +74,6 @@ fun PriorityChipPreview() {
 
 
 
-
-data class PriorityChipState(
-    val text :String,
-    val emoji : String,
-    val priority: Priority
-)
-enum class Priority{
-    HARD,
-    MEDIUM,
-    LOW
-}
-data class PriorityChipColors(
-    val backgroundColor: Color,
-    val textColor: Color
-)
-@Composable
-private fun getColors(state: PriorityChipState): PriorityChipColors {
-    val colors = AshinaTheme.colorScheme
-    val backgroundColor= when (state.priority){
-        Priority.HARD -> colors.other.noteHighBackground
-        Priority.MEDIUM ->colors.other.noteMediumBackground
-        Priority.LOW -> colors.other.noteLowBackground
-    }
-    val textColor= when (state.priority){
-        Priority.HARD -> colors.other.noteHigh
-        Priority.MEDIUM ->colors.other.noteMedium
-        Priority.LOW -> colors.other.noteLow
-    }
-    return PriorityChipColors(backgroundColor,textColor)
-}
 
 private val mockPriorityChipStates = listOf(PriorityChipState("Важно","\uD83E\uDD29",
     Priority.HARD), PriorityChipState("Напоминаю","\uD83E\uDD1D",

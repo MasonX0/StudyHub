@@ -55,9 +55,5 @@ fun ChipPreview() {
     ) {
         Chip(mockChipState)}
 }
-data class ChipState(
-    val text :String,
-    val isSelected : Boolean = false
-)
 
 private val mockChipState = ChipState("Предметы")
