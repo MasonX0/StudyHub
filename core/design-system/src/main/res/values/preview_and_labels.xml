@@ -1,0 +1,33 @@
+<resources>
+    <string name="studyhub_ui_preview_week">Week 11</string>
+    <string name="studyhub_ui_preview_group">BPO09-24-02</string>
+    <string name="studyhub_ui_preview_new">New</string>
+    <string name="studyhub_ui_preview_subjects">Subjects</string>
+    <string name="studyhub_ui_preview_physics">Physics</string>
+    <string name="studyhub_ui_preview_math">Mathematics</string>
+    <string name="studyhub_ui_preview_math_practice">Mathematics · practice</string>
+    <string name="studyhub_ui_preview_teacher">M. A. Ivanova</string>
+    <string name="studyhub_ui_preview_math_teacher">Amelia Yakshina</string>
+    <string name="studyhub_ui_preview_lead">I. V. Stalin</string>
+    <string name="studyhub_ui_preview_practice_short">Solve exercises 1–4 before the next practice.</string>
+    <string name="studyhub_ui_preview_practice_long">Solve exercises 1–4 before the next practice. We will go over questions at the start.</string>
+    <string name="studyhub_ui_preview_channel_text">Raul: materials for the next practice</string>
+    <string name="studyhub_ui_preview_yesterday">Yesterday 17:31</string>
+    <string name="studyhub_ui_preview_date">16 November</string>
+    <string name="studyhub_ui_preview_lesson_count">3 lessons</string>
+    <string name="studyhub_ui_preview_exam">Exam</string>
+    <string name="studyhub_ui_preview_review">Review the material</string>
+    <string name="studyhub_ui_preview_formulas">Formulas</string>
+    <string name="studyhub_ui_preview_physics_exam">Physics exam</string>
+    <string name="studyhub_ui_preview_exam_questions">Exam questions</string>
+    <string name="studyhub_ui_preview_monday">Mon</string>
+    <string name="studyhub_ui_preview_tuesday">Tue</string>
+    <string name="studyhub_ui_preview_wednesday">Wed</string>
+    <string name="studyhub_ui_preview_chat_search">Search chats</string>
+    <string name="studyhub_ui_preview_outline">Outline\nSeminar questions</string>
+    <string name="studyhub_ui_preview_schedule">Schedule</string>
+    <string name="studyhub_ui_preview_empty_search">Try a different search</string>
+    <string name="studyhub_ui_preview_remaining_channels">The channels will stay in the list.</string>
+    <string name="studyhub_ui_preview_readonly">You cannot post in this channel</string>
+    <string name="studyhub_ui_own_group">My group</string>
+</resources>

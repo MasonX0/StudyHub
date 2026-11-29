@@ -1,0 +1,14 @@
+<resources>
+    <string name="chats_load_failed">Could not load chats</string>
+    <string name="chats_retry_history">Retry loading messages</string>
+    <string name="chats_read_only">You cannot post in this channel\nTouch and hold to react</string>
+    <string name="chats_search_hint">Find a channel or teacher</string>
+    <string name="chats_archive">Archive</string>
+    <string name="chats_retry_search">Retry search</string>
+    <string name="chats_teachers">Teachers</string>
+    <string name="chats_messages">Messages</string>
+    <string name="chats_channel_select">Select channel</string>
+    <string name="chats_author_typing">The author is typing</string>
+    <string name="chats_pinned">Pinned</string>
+    <string name="chats_today">Today</string>
+</resources>

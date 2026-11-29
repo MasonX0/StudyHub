@@ -1,6 +1,9 @@
 package ru.sdevo09.design_system
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -22,12 +25,32 @@ fun AshinaTheme(
     isDarkTheme: Boolean = isSystemInDarkTheme(),
     content : @Composable () ->Unit
 ){
-    var designScheme = if (isDarkTheme) DarkDesignScheme else LightDesignScheme
+    val designScheme = if (isDarkTheme) DarkDesignScheme else LightDesignScheme
+    val ashina = designScheme.color
+    val base = if (isDarkTheme) darkColorScheme() else lightColorScheme()
+    val material = base.copy(
+        primary = ashina.other.accentPrimary,
+        onPrimary = ashina.other.accentOnAccent,
+        primaryContainer = ashina.other.accentSubtle,
+        onPrimaryContainer = ashina.text.primary,
+        secondaryContainer = ashina.background.tertiary,
+        onSecondaryContainer = ashina.text.primary,
+        background = ashina.background.primary,
+        onBackground = ashina.text.primary,
+        surface = ashina.background.secondary,
+        onSurface = ashina.text.primary,
+        surfaceVariant = ashina.background.tertiary,
+        onSurfaceVariant = ashina.text.secondary,
+        outline = ashina.text.tertiary,
+        outlineVariant = ashina.other.borderDefault,
+        error = ashina.other.noteHigh,
+        errorContainer = ashina.other.noteHighBackground,
+    )
 
     CompositionLocalProvider(
         LocalDesignScheme provides designScheme
     ) {
-        content
+        MaterialTheme(colorScheme = material, content = content)
     }
 }
 object AshinaTheme {

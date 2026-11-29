@@ -1,0 +1,6 @@
+<resources>
+    <plurals name="studyhub_common_lesson_count">
+        <item quantity="one">%d lesson</item>
+        <item quantity="other">%d lessons</item>
+    </plurals>
+</resources>

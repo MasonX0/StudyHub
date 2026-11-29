@@ -3,7 +3,25 @@ package ru.sdevo09.design_system.core.scheme.alias.component.color
 import androidx.compose.ui.graphics.Color
 
 interface ColorOtherAlias {
+    val scrim: Color
+    val scheduleLab: Color
+    val labGlow: Color
+    val successGlow: Color
+    val loadingGlow: Color
+    val surfacePressed: Color
+    val successTint: Color
+    val strongOutline: Color
+    val legacyPurple: Color
+    val systemBlue: Color
+    val systemGray: Color
+    val legacyDark: Color
+    val legacyOnBadge: Color
+
     // Accent
+    val accentTint: Color
+    val accentPressed: Color
+    val disabledForeground: Color
+    val dateOutline: Color
     val accentPrimary: Color
     val accentSubtle: Color
     val accentOnAccent: Color

@@ -7,6 +7,15 @@ sealed interface ScheduleItemState {
     data class ScheduleContent (
         val groupId:String,
         val title:String,
-        val schedule: List<ScheduleItemUiState>
+        val schedule: List<ScheduleItemUiState>,
+        val selectedLessonId: String? = null,
+        val lessonDetails: LessonDetailsState? = null,
+        val query: String = "",
+        val selectedDate: java.time.LocalDate? = null,
+        val selectedDay: java.time.DayOfWeek? = null,
+        val isOwnGroup: Boolean = true,
+        val changeSummaries: List<String> = emptyList(),
+        val demoActiveLessonId: String? = null,
+        val activeLessonId: String? = null,
     ) : ScheduleItemState
 }

@@ -11,7 +11,7 @@ interface SpacingAlias {
     val s300: Dp
     val s400: Dp
     val s500: Dp
-    val g600: Dp
+    val s600: Dp
     val s800: Dp
     val s1000: Dp
     val s1200: Dp

@@ -12,7 +12,7 @@ object DefaultSpacing : SpacingAlias {
     override val s300 = 12.dp
     override val s400 = 16.dp
     override val s500 = 20.dp
-    override val g600 = 24.dp
+    override val s600 = 24.dp
     override val s800 = 32.dp
     override val s1000 = 40.dp
     override val s1200 = 48.dp

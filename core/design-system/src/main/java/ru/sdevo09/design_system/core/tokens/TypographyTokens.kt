@@ -12,6 +12,7 @@ object TypographyTokens {
 
     object Weight {
         val regular = FontWeight.Normal
+        val medium = FontWeight.Medium
         val emphasized = FontWeight.Bold
     }
 

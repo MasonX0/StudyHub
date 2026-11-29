@@ -1,0 +1,9 @@
+<resources>
+    <string name="schedule_changes_title">Изменения расписания</string>
+    <string name="schedule_load_failed">Не удалось загрузить расписание</string>
+    <string name="schedule_own_group">Моя группа</string>
+    <string name="schedule_changes">Изменения</string>
+    <string name="schedule_demo_active_lesson">Переключить подсвеченную пару</string>
+    <string name="schedule_check_in">Отметиться</string>
+    <string name="schedule_checked_in">Отмечено</string>
+</resources>

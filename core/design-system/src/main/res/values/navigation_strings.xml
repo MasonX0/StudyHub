@@ -1,0 +1,5 @@
+<resources>
+    <string name="studyhub_tab_learning">Learning</string>
+    <string name="studyhub_tab_schedule">Schedule</string>
+    <string name="studyhub_tab_chats">Chats</string>
+</resources>

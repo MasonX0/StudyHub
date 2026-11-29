@@ -1,0 +1,24 @@
+package ru.sdevo09.notes.presentation.model
+
+import ru.sdevo09.notes.domain.model.Block
+import ru.sdevo09.notes.domain.model.Note
+import ru.sdevo09.notes.domain.model.Notebook
+import ru.sdevo09.notes.domain.model.Topic
+
+sealed interface NotesState {
+    data object Loading : NotesState
+    data class Error(val previous: Content?) : NotesState
+    data class Content(
+        val data: Notebook,
+        val query: String = "",
+        val note: Note? = null,
+        val originalNote: Note? = null,
+        val block: Block? = null,
+        val topic: Topic? = null,
+        val viewing: Boolean = false,
+        val selectedTopicId: String? = null,
+        val selectedNoteIds: Set<String> = emptySet(),
+        val searchLoading: Boolean = false,
+        val searchFailed: Boolean = false,
+    ) : NotesState
+}
