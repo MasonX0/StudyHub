@@ -1,4 +1,6 @@
 package ru.sdevo09.design_system.component.atom.noteMiniRow
+import androidx.compose.ui.res.stringResource
+import ru.sdevo09.design_system.R as StudyLocale
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,9 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import ru.sdevo09.design_system.AshinaTheme
-
 import ru.sdevo09.domain.model.Priority
-
 
 @Composable
 fun NoteMiniRow(
@@ -61,6 +61,6 @@ fun NoteMiniRow(
 fun BottomSheetContentPreview() {
     AshinaTheme {
 
-        NoteMiniRow(NoteMiniRowState("Заметка","Smile", Priority.HARD))
+        NoteMiniRow(NoteMiniRowState(stringResource(StudyLocale.string.studyhub_common_note),"Smile", Priority.HARD))
     }
 }

@@ -1,0 +1,31 @@
+package ru.sdevo09.auth.presentation.component
+import ru.sdevo09.design_system.component.organism.notice.NoticeDialog
+import ru.sdevo09.design_system.component.organism.notice.NoticeDialogState
+import ru.sdevo09.auth.R
+import androidx.compose.ui.res.stringResource
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.flow.Flow
+import ru.sdevo09.auth.presentation.model.AuthEffect
+import ru.sdevo09.auth.presentation.model.AuthIntent
+import ru.sdevo09.design_system.effect.EffectHandler
+
+@Composable
+internal fun AuthEffectHandler(effects: Flow<AuthEffect>, onIntent: (AuthIntent) -> Unit) {
+    var info by rememberSaveable { mutableStateOf<Int?>(null) }
+    EffectHandler(effects) { effect ->
+        info = when (effect) {
+            AuthEffect.ShowInformation -> R.string.auth_information
+            AuthEffect.DismissInformation -> null
+        }
+    }
+    info?.let { message ->
+        val close = { onIntent(AuthIntent.DismissInformation) }
+        NoticeDialog(NoticeDialogState(stringResource(R.string.auth_app_name), stringResource(message),
+            stringResource(R.string.auth_ok)), onIntent = close)
+    }
+}

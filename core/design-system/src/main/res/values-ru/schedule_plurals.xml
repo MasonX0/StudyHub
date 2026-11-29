@@ -1,0 +1,8 @@
+<resources>
+    <plurals name="studyhub_common_lesson_count">
+        <item quantity="one">%d пара</item>
+        <item quantity="few">%d пары</item>
+        <item quantity="many">%d пар</item>
+        <item quantity="other">%d пары</item>
+    </plurals>
+</resources>

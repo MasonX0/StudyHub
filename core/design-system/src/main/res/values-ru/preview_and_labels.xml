@@ -1,0 +1,33 @@
+<resources>
+    <string name="studyhub_ui_preview_week">11 неделя</string>
+    <string name="studyhub_ui_preview_group">Бпо09-24-02</string>
+    <string name="studyhub_ui_preview_new">Новое</string>
+    <string name="studyhub_ui_preview_subjects">Предметы</string>
+    <string name="studyhub_ui_preview_physics">Физика</string>
+    <string name="studyhub_ui_preview_math">Математика</string>
+    <string name="studyhub_ui_preview_math_practice">Математика · практика</string>
+    <string name="studyhub_ui_preview_teacher">Иванова М. А.</string>
+    <string name="studyhub_ui_preview_math_teacher">Якшина Амелия Ильнуровна</string>
+    <string name="studyhub_ui_preview_lead">Сталин И. В.</string>
+    <string name="studyhub_ui_preview_practice_short">К следующей практике решите задания 1–4.</string>
+    <string name="studyhub_ui_preview_practice_long">К следующей практике решите 1–4. Разберём вопросы в начале пары.</string>
+    <string name="studyhub_ui_preview_channel_text">Рауль: материалы к следующей практике</string>
+    <string name="studyhub_ui_preview_yesterday">Вчера 17:31</string>
+    <string name="studyhub_ui_preview_date">16 ноября</string>
+    <string name="studyhub_ui_preview_lesson_count">3 пары</string>
+    <string name="studyhub_ui_preview_exam">Экзамен</string>
+    <string name="studyhub_ui_preview_review">Повторить материал</string>
+    <string name="studyhub_ui_preview_formulas">Формулы</string>
+    <string name="studyhub_ui_preview_physics_exam">Экзамен по физике</string>
+    <string name="studyhub_ui_preview_exam_questions">Вопросы к экзамену</string>
+    <string name="studyhub_ui_preview_monday">Пн</string>
+    <string name="studyhub_ui_preview_tuesday">Вт</string>
+    <string name="studyhub_ui_preview_wednesday">Ср</string>
+    <string name="studyhub_ui_preview_chat_search">Поиск по чатам</string>
+    <string name="studyhub_ui_preview_outline">Конспект\nВопросы к семинару</string>
+    <string name="studyhub_ui_preview_schedule">Расписание</string>
+    <string name="studyhub_ui_preview_empty_search">Попробуйте изменить запрос</string>
+    <string name="studyhub_ui_preview_remaining_channels">Каналы останутся в списке.</string>
+    <string name="studyhub_ui_preview_readonly">Недостаточно прав для отправки</string>
+    <string name="studyhub_ui_own_group">Моя группа</string>
+</resources>

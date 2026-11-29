@@ -80,4 +80,3 @@ fun MenuRowPreview() {
     ) {
         MenuRow(mockMenuRowState)}
 }
-private val mockMenuRowState = MenuRowState("Учебные материалы", "Лекции, задания и файлы")

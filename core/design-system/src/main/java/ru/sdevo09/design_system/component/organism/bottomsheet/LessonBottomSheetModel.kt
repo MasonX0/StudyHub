@@ -1,13 +1,6 @@
 package ru.sdevo09.design_system.component.organism.bottomsheet
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
-import ru.sdevo09.design_system.AshinaTheme
-import ru.sdevo09.design_system.component.atom.prioritychip.Priority
-
-
-
-
+import ru.sdevo09.domain.model.Note
 
 
 data class BottomSheetState(

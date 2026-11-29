@@ -13,7 +13,7 @@ object DefaultTypographyBody : TypographyBodyAlias {
     )
 
     override val emphasized: TextStyle = TextStyle(
-        fontWeight = TypographyTokens.Weight.emphasized,
+        fontWeight = TypographyTokens.Weight.medium,
         fontSize = TypographyTokens.Size.body,
         lineHeight = TypographyTokens.LineHeight.body,
         letterSpacing = TypographyTokens.Tracking.none

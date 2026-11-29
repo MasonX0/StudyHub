@@ -13,7 +13,7 @@ object DefaultTypographyLabel : TypographyLabelAlias {
     )
 
     override val emphasized: TextStyle = TextStyle(
-        fontWeight = TypographyTokens.Weight.emphasized,
+        fontWeight = TypographyTokens.Weight.medium,
         fontSize = TypographyTokens.Size.label,
         lineHeight = TypographyTokens.LineHeight.label,
         letterSpacing = TypographyTokens.Tracking.none

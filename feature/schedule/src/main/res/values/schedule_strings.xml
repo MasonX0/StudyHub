@@ -1,0 +1,9 @@
+<resources>
+    <string name="schedule_changes_title">Schedule changes</string>
+    <string name="schedule_load_failed">Could not load the schedule</string>
+    <string name="schedule_own_group">My group</string>
+    <string name="schedule_changes">Changes</string>
+    <string name="schedule_demo_active_lesson">Cycle highlighted lesson</string>
+    <string name="schedule_check_in">Check in</string>
+    <string name="schedule_checked_in">Checked in</string>
+</resources>

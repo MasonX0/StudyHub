@@ -1,6 +1,5 @@
 package ru.sdevo09.design_system.component.organism.chatrow
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.sdevo09.design_system.AshinaTheme
-import ru.sdevo09.design_system.R
 import ru.sdevo09.design_system.component.atom.avatar.Avatar
 import ru.sdevo09.design_system.component.atom.avatar.AvatarState
 import ru.sdevo09.design_system.component.atom.iconbutton.IconButton
@@ -47,35 +45,45 @@ fun ChatRow(
         Avatar(state= AvatarState(state.avatar), onClick = onClick)
         Column(modifier=Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(spacing.s100)) {
+
+            Row(modifier=Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+
+                Text(
+                    text = state.name,
+                    style = typography.body.emphasized,
+                    color = colors.text.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                Text(
+                    text = state.lastMessageTime,
+                    style = typography.label.emphasized, //todo
+                    color = colors.other.noteLow,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+            }}
+
         Text(
-            text = state.text,
-            style = typography.body.emphasized,
-            color = colors.text.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false)
-        )
-        Text(
-            text = state.description,
+            text = state.lastMessage,
             style = typography.label.regular, //todo
             color = colors.text.secondary ,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false)
         )
-        Text(
-            text = state.lastMessageTime + " · " + state.lastMess,
-            style = typography.label.emphasized, //todo
-            color = colors.other.accentPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false)
-        )}
+        }
         IconButton(size = 24.dp,
             onClick =onClickRight )
 
-    }
-}
+    }}
 
 @Preview(showBackground = true)
 @Composable
@@ -87,8 +95,3 @@ fun ChatRowPreview() {
         }
     }
 }
-
-
-
-private val mockMenuRowState = listOf(
-    ChatRowState("Математика", "Иванова М. А.", "12:05","3 новых сообщения"))

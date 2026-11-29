@@ -11,15 +11,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.component.molecule.field.Field
 import ru.sdevo09.design_system.component.molecule.field.FieldState
-import ru.sdevo09.design_system.component.molecule.field.FieldType
-import ru.sdevo09.domain.model.Priority
 
 @Composable
 fun LessonCard(
@@ -70,33 +67,3 @@ fun LessonCardPreview() {
         }
     }
 }
-data class LessonCardState(
-
-    val discipline:String,
-    val time:String,
-    val type:String, //CКорее енум
-    val subgroupNumber:Int, //тоже позже в енум
-    val lector:String,
-    val location:String,
-    val noteType: Priority? = null,
-)
-enum class CheckedIn {
-    CHECKED_IN(),
-    NEED_TO_CHECK()
-}
-
-enum class LessonCardType{
-    FINISHED,
-    FOCUSED,
-    DEFAULT
-}
-data class LessonCardColors(
-    val strokeColor: Color,
-    val textColor: Color
-
-)
-
-private val mockMenuRowState = listOf(
-    FieldState("Заголовок", "Подготовиться к практике", FieldType.DEFAULT),
-    FieldState("Заголовок", "Подготовиться к практике", FieldType.FOCUSED),
-    FieldState("Заголовок", "Подготовиться к практике", FieldType.ERROR))

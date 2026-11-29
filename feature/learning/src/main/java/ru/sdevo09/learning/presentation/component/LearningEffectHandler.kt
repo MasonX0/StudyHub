@@ -1,0 +1,110 @@
+package ru.sdevo09.learning.presentation.component
+import ru.sdevo09.design_system.component.organism.notice.NoticeDialog
+import ru.sdevo09.design_system.component.organism.notice.NoticeDialogState
+import ru.sdevo09.design_system.R as StudyStrings
+
+import androidx.compose.ui.res.stringResource
+
+import ru.sdevo09.learning.R
+
+import androidx.compose.runtime.*
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import ru.sdevo09.design_system.component.atom.iconbutton.ActionIcon
+import ru.sdevo09.design_system.component.atom.iconbutton.ActionIconState
+import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import ru.sdevo09.design_system.AshinaTheme
+import ru.sdevo09.design_system.component.atom.pill.Pill
+import ru.sdevo09.design_system.component.atom.pill.PillState
+import ru.sdevo09.design_system.component.organism.sheet.AshinaSheet
+import ru.sdevo09.design_system.component.organism.sheet.AshinaSheetState
+import ru.sdevo09.design_system.component.molecule.sheetheader.SheetCloseHeader
+import kotlinx.coroutines.flow.Flow
+import ru.sdevo09.design_system.effect.EffectHandler
+import ru.sdevo09.learning.presentation.model.LearningEffect
+import ru.sdevo09.learning.presentation.model.LearningIntent
+import ru.sdevo09.learning.presentation.model.LearningPage
+
+@Composable
+internal fun LearningEffectHandler(effects: Flow<LearningEffect>, onIntent: (LearningIntent) -> Unit,
+    onNotes: () -> Unit, onSignOut: () -> Unit, onMock: (String) -> Unit, onMenuVisibility: (Boolean) -> Unit, content: @Composable () -> Unit) {
+    var menu by remember { mutableStateOf<LearningMenuSheetState?>(null) }
+    var notice by remember { mutableStateOf<LearningEffect.Notice?>(null) }
+    EffectHandler(effects) { effect ->
+        when (effect) {
+            is LearningEffect.ShowMenu -> menu = LearningMenuSheetState(effect.profileName)
+            LearningEffect.DismissMenu -> { menu = null; notice = null }
+            LearningEffect.OpenNotes -> onNotes()
+            LearningEffect.SignOut -> onSignOut()
+            is LearningEffect.OpenPlaceholder -> onMock(effect.title)
+            is LearningEffect.Notice -> { menu = null; notice = effect }
+        }
+    }
+    val drawer = rememberDrawerState(DrawerValue.Closed)
+    var lastMenu by remember { mutableStateOf<LearningMenuSheetState?>(null) }
+    DisposableEffect(menu) {
+        onMenuVisibility(menu != null)
+        onDispose { onMenuVisibility(false) }
+    }
+    LaunchedEffect(menu) {
+        if (menu == null) drawer.close() else {
+            lastMenu = menu
+            drawer.open()
+            snapshotFlow { drawer.currentValue }.collect { value ->
+                if (value == DrawerValue.Closed) onIntent(LearningIntent.DismissMenu)
+            }
+        }
+    }
+    ModalNavigationDrawer(drawerState = drawer, gesturesEnabled = menu != null, drawerContent = {
+        lastMenu?.let { state ->
+        LearningMenuSheet(state, onIntent = { event ->
+            onIntent(when (event) {
+                LearningMenuSheetIntent.Dismiss -> LearningIntent.DismissMenu
+                LearningMenuSheetIntent.Profile -> LearningIntent.Open(LearningPage.Profile)
+                LearningMenuSheetIntent.SignOut -> LearningIntent.SignOut
+                LearningMenuSheetIntent.Settings -> LearningIntent.Open(LearningPage.Settings)
+                LearningMenuSheetIntent.Feedback -> LearningIntent.ShowFeedback
+                LearningMenuSheetIntent.Information -> LearningIntent.ShowInformation
+            })
+        })
+    }
+    }, content = content)
+    BackHandler(menu != null) { onIntent(LearningIntent.DismissMenu) }
+    notice?.let { value ->
+        val dismiss = { onIntent(LearningIntent.DismissMenu) }
+        if (value.title == R.string.learning_feedback) {
+            val context = LocalContext.current
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val copyLabel = stringResource(R.string.learning_copy_username)
+            AshinaSheet(AshinaSheetState(true), onIntent = { dismiss() }) {
+                SheetCloseHeader(stringResource(value.title), onIntent = dismiss)
+                val contacts = listOf(R.string.learning_backend to "@quandale7dingle", R.string.learning_frontend to "@masonrb")
+                contacts.forEach { (role, username) ->
+                    val colors = AshinaTheme.colorScheme
+                    val typography = AshinaTheme.typography
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(username, Modifier.weight(1f), style = typography.body.emphasized, color = colors.text.primary)
+                        Text(stringResource(role), style = typography.label.regular, color = colors.text.secondary)
+                        ActionIcon(ActionIconState(StudyStrings.drawable.ic_studyhub_copy, copyLabel),
+                            onIntent = { clipboard.setPrimaryClip(ClipData.newPlainText(copyLabel, username)) })
+                    }
+                }
+            }
+        } else {
+            NoticeDialog(NoticeDialogState(stringResource(value.title), stringResource(value.message),
+                stringResource(R.string.learning_ok)), onIntent = dismiss)
+        }
+    }
+}

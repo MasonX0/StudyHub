@@ -24,10 +24,10 @@ dependencyResolutionManagement {
 
 rootProject.name = "StudyHub"
 include(":app")
-include(":feature:home")
 include(":core:design-system")
-include(":feature:subject")
-include(":feature:lector")
 include(":core:domain")
-include(":feature:student")
 include(":feature:schedule")
+include(":feature:auth")
+include(":feature:notes")
+include(":feature:chats")
+include(":feature:learning")

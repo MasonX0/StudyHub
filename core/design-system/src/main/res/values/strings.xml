@@ -5,4 +5,6 @@
     <string name="title_lector">lector</string>
     <string name="title_student">Module Title</string>
     <string name="title_schedule">Schedule</string>
+    <string name="studyhub_notes_discard_question">Discard changes?</string>
+    <string name="studyhub_notes_discard">Discard</string>
 </resources>

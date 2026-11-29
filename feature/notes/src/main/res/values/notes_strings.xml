@@ -1,0 +1,19 @@
+<resources>
+    <string name="notes_load_failed">Could not load or save notes</string>
+    <string name="notes_search_hint">Search notes</string>
+    <string name="notes_edit_topic">Edit topic</string>
+    <string name="notes_create_topic">Create topic</string>
+    <string name="notes_assign_topic">Assign topic</string>
+    <string name="notes_cancel_selection">Clear selection</string>
+    <string name="notes_selected">Selected</string>
+    <string name="notes_select">Select</string>
+    <string name="notes_create_note">Create note</string>
+    <string name="notes_choose_lesson">Choose a lesson</string>
+    <string name="notes_lesson_failed">Could not load lessons</string>
+    <string name="notes_no_lessons">No lessons on this date</string>
+    <string name="notes_detach_lesson">Unlink from lesson</string>
+    <string name="notes_attach_lesson">Link to lesson: %1$s</string>
+    <string name="notes_my_notes">My notes</string>
+    <string name="notes_search_help">Try a different title or a word from the note.</string>
+    <string name="notes_add_block_hint">Add text, media, or voice</string>
+</resources>

@@ -1,4 +1,6 @@
 package ru.sdevo09.design_system.component.atom.botton
+import androidx.compose.ui.res.stringResource
+import ru.sdevo09.design_system.R as StudyLocale
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -57,9 +59,8 @@ fun BottonPreview() {
     AshinaTheme(
     ) {
         Column (modifier = Modifier.fillMaxWidth().padding(15.dp), verticalArrangement =Arrangement.spacedBy(30.dp)) {
-            Botton("Добавить заметку",true)
-            Botton("Добавить заметку",false)
+            Botton(stringResource(StudyLocale.string.studyhub_common_add_note),true)
+            Botton(stringResource(StudyLocale.string.studyhub_common_add_note),false)
         }
     }
 }
-

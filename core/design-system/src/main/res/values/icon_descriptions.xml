@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studyhub_icon_back">Назад</string>
+    <string name="studyhub_icon_close">Закрыть</string>
+    <string name="studyhub_icon_close_search">Закрыть поиск</string>
+</resources>

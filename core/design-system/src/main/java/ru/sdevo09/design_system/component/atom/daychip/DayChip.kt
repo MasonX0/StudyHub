@@ -72,6 +72,3 @@ fun DayChipPreview() {
         }
     }
 }
-
-private val mockDayChipState = listOf(DayChipState("Пн","16",true),
-    DayChipState("Вт","17"))

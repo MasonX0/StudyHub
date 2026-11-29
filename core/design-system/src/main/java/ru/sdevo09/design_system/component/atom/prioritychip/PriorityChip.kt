@@ -11,12 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.sdevo09.design_system.AshinaTheme
-import ru.sdevo09.domain.model.Priority
 
 @Composable
 fun PriorityChip(
@@ -68,14 +66,3 @@ fun PriorityChipPreview() {
         }
     }
 }
-
-
-
-
-
-
-
-private val mockPriorityChipStates = listOf(PriorityChipState("Важно","\uD83E\uDD29",
-    Priority.HARD), PriorityChipState("Напоминаю","\uD83E\uDD1D",
-    Priority.MEDIUM),PriorityChipState("Подготовиться к кр","\uD83D\uDE0E",
-    Priority.LOW))

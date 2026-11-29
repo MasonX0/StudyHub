@@ -1,0 +1,19 @@
+package ru.sdevo09.schedule.presentation.component
+
+import ru.sdevo09.schedule.presentation.viewmodel.ScheduleIntent
+
+internal data class LessonSheetState(
+    val title: String,
+    val time: String,
+    val date: String?,
+    val type: String,
+    val appearance: LessonType,
+    val room: String?,
+    val rows: List<LessonTeacherRowState>,
+    val notes: List<LessonNoteRowState>,
+    val notesFailed: Boolean,
+    val status: String?,
+    val retry: ScheduleIntent.RetryLesson?,
+    val addNote: ScheduleIntent.AddNote?,
+    val lessonId: String = "",
+)

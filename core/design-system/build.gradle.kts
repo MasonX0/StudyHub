@@ -22,6 +22,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
     implementation(project(":core:domain"))
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.compose.foundation)

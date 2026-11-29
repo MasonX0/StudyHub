@@ -29,26 +29,29 @@ android {
         }
     }
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
-    dynamicFeatures += setOf(
-        ":feature:home",
-        ":feature:subject",
-        ":feature:lector",
-        ":feature:student",
-        ":feature:schedule"
-    )
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation("androidx.navigation:navigation-compose:2.8.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("io.insert-koin:koin-compose-viewmodel:4.2.0")
     implementation(project(":core:design-system"))
+    implementation(project(":feature:schedule"))
+    implementation(project(":feature:auth"))
+    implementation(project(":feature:notes"))
+    implementation(project(":feature:chats"))
+    implementation(project(":feature:learning"))
+    implementation("io.insert-koin:koin-android:4.2.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

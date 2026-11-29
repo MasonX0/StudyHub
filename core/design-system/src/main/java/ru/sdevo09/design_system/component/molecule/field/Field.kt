@@ -69,9 +69,3 @@ fun FieldPreview() {
              }
         }
 }
-
-
-private val mockMenuRowState = listOf(
-    FieldState("Заголовок", "Подготовиться к практике", FieldType.DEFAULT),
-    FieldState("Заголовок", "Подготовиться к практике", FieldType.FOCUSED),
-    FieldState("Заголовок", "Подготовиться к практике", FieldType.ERROR))

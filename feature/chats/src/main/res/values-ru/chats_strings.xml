@@ -1,0 +1,14 @@
+<resources>
+    <string name="chats_load_failed">Не удалось загрузить чаты</string>
+    <string name="chats_retry_history">Повторить загрузку сообщений</string>
+    <string name="chats_read_only">Недостаточно прав для отправки\nУдерживайте, чтобы поставить реакцию</string>
+    <string name="chats_search_hint">Найти канал или преподавателя</string>
+    <string name="chats_archive">Архив</string>
+    <string name="chats_retry_search">Повторить поиск</string>
+    <string name="chats_teachers">Преподаватели</string>
+    <string name="chats_messages">Сообщения</string>
+    <string name="chats_channel_select">Перейти к выбору</string>
+    <string name="chats_author_typing">Автор набирает сообщение</string>
+    <string name="chats_pinned">Закреплённые</string>
+    <string name="chats_today">Сегодня</string>
+</resources>

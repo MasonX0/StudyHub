@@ -1,0 +1,19 @@
+<resources>
+    <string name="notes_load_failed">Не удалось загрузить или сохранить заметки</string>
+    <string name="notes_search_hint">Поиск по заметкам</string>
+    <string name="notes_edit_topic">Редактировать тему</string>
+    <string name="notes_create_topic">Создать тему</string>
+    <string name="notes_assign_topic">Назначить тему</string>
+    <string name="notes_cancel_selection">Отменить выбор</string>
+    <string name="notes_selected">Выбрана</string>
+    <string name="notes_select">Выбрать</string>
+    <string name="notes_create_note">Создать заметку</string>
+    <string name="notes_choose_lesson">Выберите пару</string>
+    <string name="notes_lesson_failed">Не удалось загрузить пары</string>
+    <string name="notes_no_lessons">На эту дату пар нет</string>
+    <string name="notes_detach_lesson">Открепить от пары</string>
+    <string name="notes_attach_lesson">Прикрепить к паре: %1$s</string>
+    <string name="notes_my_notes">Мои заметки</string>
+    <string name="notes_search_help">Попробуйте другое название или слово из заметки.</string>
+    <string name="notes_add_block_hint">Добавьте текст, медиа или голос</string>
+</resources>

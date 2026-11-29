@@ -55,5 +55,3 @@ fun ChipPreview() {
     ) {
         Chip(mockChipState)}
 }
-
-private val mockChipState = ChipState("Предметы")
