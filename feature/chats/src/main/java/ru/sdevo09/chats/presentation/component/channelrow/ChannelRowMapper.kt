@@ -1,11 +1,9 @@
 package ru.sdevo09.chats.presentation.component.channelrow
+
 import android.content.res.Resources
 import ru.sdevo09.design_system.R as StudyLocale
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.height
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.time.Instant
@@ -13,6 +11,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import ru.sdevo09.chats.domain.model.Channel
+import ru.sdevo09.chats.presentation.model.ChatsListState
 import ru.sdevo09.design_system.core.scheme.alias.scheme.ColorSchemeAlias
 
 internal data class ChannelRowDisplayState(
@@ -33,7 +32,16 @@ internal data class ChannelRowDisplayState(
     val longClickIntent: ChannelRowIntent,
 )
 
-internal fun Channel.toChannelRowState(localized: Resources, selection: ChannelRowSelection): ChannelRowState {
+internal fun ChatsListState.selectionFor(channel: Channel): ChannelRowSelection = when {
+    selectedChannelIds.contains(channel.id) -> ChannelRowSelection.Selected
+    selectedChannelIds.isNotEmpty() -> ChannelRowSelection.Selectable
+    else -> ChannelRowSelection.Default
+}
+
+internal fun Channel.toChannelRowState(
+    localized: Resources,
+    selection: ChannelRowSelection,
+): ChannelRowState {
     val dateTime = Instant.ofEpochMilli(updatedAt).atZone(ZoneId.systemDefault())
     val date = dateTime.toLocalDate()
     val today = LocalDate.now()
@@ -54,6 +62,12 @@ internal fun Channel.toChannelRowState(localized: Resources, selection: ChannelR
         selection = selection,
     )
 }
+
+// Удобная перегрузка: Channel + ChatsListState
+internal fun Channel.toChannelRowState(
+    localized: Resources,
+    list: ChatsListState,
+): ChannelRowState = toChannelRowState(localized, list.selectionFor(this))
 
 internal fun ChannelRowState.toChannelRowDisplayState(themeColors: ColorSchemeAlias): ChannelRowDisplayState {
     val palette = themeColors

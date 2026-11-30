@@ -1,4 +1,5 @@
 package ru.sdevo09.chats.presentation.component.channelrow
+
 import androidx.compose.ui.res.stringResource
 import ru.sdevo09.design_system.R as StudyLocale
 
@@ -37,59 +38,102 @@ import ru.sdevo09.design_system.component.atom.avatar.Avatar
 import ru.sdevo09.design_system.component.atom.avatar.AvatarState
 
 @Composable
-internal fun ChannelRow(state: ChannelRowState, onIntent: (ChannelRowIntent) -> Unit, modifier: Modifier = Modifier) {
+internal fun ChannelRow(
+    state: ChannelRowState,
+    onIntent: (ChannelRowIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val shapes = AshinaTheme.shape
     val themeStroke = AshinaTheme.stroke
     val colors = AshinaTheme.colorScheme
     val spacing = AshinaTheme.spacing
     val typography = AshinaTheme.typography
     val display = state.toChannelRowDisplayState(colors)
-    val selectionModifier = display.selected?.let { value -> Modifier.semantics { selected = value } } ?: Modifier
+    val selectionModifier = display.selected
+        ?.let { value -> Modifier.semantics { selected = value } }
+        ?: Modifier
     Row(
-        modifier.fillMaxWidth().heightIn(min = display.minimumHeight).clip(RoundedCornerShape(shapes.medium))
+        modifier.fillMaxWidth().heightIn(min = display.minimumHeight)
+            .clip(RoundedCornerShape(shapes.medium))
             .background(display.background)
             .then(selectionModifier)
-            .combinedClickable(role = Role.Button,
+            .combinedClickable(
+                role = Role.Button,
                 onClick = { onIntent(display.clickIntent) },
-                onLongClick = { onIntent(display.longClickIntent) })
+                onLongClick = { onIntent(display.longClickIntent) },
+            )
             .padding(horizontal = spacing.s200, vertical = spacing.s100),
         horizontalArrangement = Arrangement.spacedBy(spacing.s300),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Avatar(AvatarState(initials = display.initials))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.s100)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.s100), verticalAlignment = Alignment.CenterVertically) {
-                Text(display.title, modifier = Modifier.weight(1f), style = typography.body.emphasized,
-                    color = colors.text.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(display.time, color = colors.text.secondary, style = typography.label.emphasized, maxLines = 1)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(spacing.s100),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    display.title,
+                    modifier = Modifier.weight(1f),
+                    style = typography.body.emphasized,
+                    color = colors.text.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    display.time,
+                    color = colors.text.secondary,
+                    style = typography.label.emphasized,
+                    maxLines = 1,
+                )
                 if (display.showPin) {
-                    Image(painterResource(DesignR.drawable.ic_studyhub_pin_compact), contentDescription = stringResource(StudyLocale.string.studyhub_common_pinned),
-                        colorFilter = ColorFilter.tint(colors.icon.primary), modifier = Modifier.size(18.dp))
+                    Image(
+                        painterResource(DesignR.drawable.ic_studyhub_pin_compact),
+                        contentDescription = stringResource(StudyLocale.string.studyhub_common_pinned),
+                        colorFilter = ColorFilter.tint(colors.icon.primary),
+                        modifier = Modifier.size(18.dp),
+                    )
                 }
                 display.priorityBackground?.let { background ->
-                    Box(Modifier.size(17.dp).background(background, CircleShape), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier.size(17.dp).background(background, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
                         Text("!", style = typography.label.emphasized, color = display.priorityForeground)
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.s100), verticalAlignment = Alignment.CenterVertically) {
-                Text(display.preview, modifier = Modifier.weight(1f), maxLines = display.previewMaxLines,
-                    overflow = TextOverflow.Ellipsis, color = colors.text.secondary, style = typography.label.regular)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(spacing.s100),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    display.preview,
+                    modifier = Modifier.weight(1f),
+                    maxLines = display.previewMaxLines,
+                    overflow = TextOverflow.Ellipsis,
+                    color = colors.text.secondary,
+                    style = typography.label.regular,
+                )
                 display.unread?.let { unread ->
-                    Box(Modifier.size(18.dp).background(colors.other.surfacePressed, CircleShape),
-                        contentAlignment = Alignment.Center) {
-                        Text(unread,
-                            style = typography.label.emphasized, color = colors.text.primary)
+                    Box(
+                        Modifier.size(18.dp).background(colors.other.surfacePressed, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(unread, style = typography.label.emphasized, color = colors.text.primary)
                     }
                 }
             }
         }
-        display.selected?.let { selected ->
+        display.selected?.let { isSelected ->
             Box(Modifier.width(themeStroke.small).height(52.dp).background(colors.text.secondary))
-            Box(Modifier.size(20.dp).border(themeStroke.small,
-                display.selectionOutline, CircleShape),
-                contentAlignment = Alignment.Center) {
-                if (selected) Box(Modifier.size(14.dp).background(colors.other.accentPrimary, CircleShape))
+            Box(
+                Modifier.size(20.dp).border(themeStroke.small, display.selectionOutline, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (isSelected) {
+                    Box(Modifier.size(14.dp).background(colors.other.accentPrimary, CircleShape))
+                }
             }
         }
     }
@@ -100,10 +144,24 @@ internal fun ChannelRow(state: ChannelRowState, onIntent: (ChannelRowIntent) -> 
 private fun ChannelRowPreview() {
     AshinaTheme(isDarkTheme = false) {
         val themeSpacing = AshinaTheme.spacing
-        val sample = ChannelRowState("mason", "Mason", "M", stringResource(StudyLocale.string.studyhub_ui_preview_channel_text),
-            stringResource(StudyLocale.string.studyhub_ui_preview_yesterday), priority = 3, pinned = true, unread = 1, selection = ChannelRowSelection.Default)
-        Column(Modifier.padding(themeSpacing.s500), verticalArrangement = Arrangement.spacedBy(themeSpacing.s300)) {
-            ChannelRowSelection.entries.forEach { selection -> ChannelRow(sample.copy(selection = selection), {}) }
+        val sample = ChannelRowState(
+            id = "mason",
+            title = "Mason",
+            initials = "M",
+            preview = stringResource(StudyLocale.string.studyhub_ui_preview_channel_text),
+            time = stringResource(StudyLocale.string.studyhub_ui_preview_yesterday),
+            priority = 3,
+            pinned = true,
+            unread = 1,
+            selection = ChannelRowSelection.Default,
+        )
+        Column(
+            Modifier.padding(themeSpacing.s500),
+            verticalArrangement = Arrangement.spacedBy(themeSpacing.s300),
+        ) {
+            ChannelRowSelection.entries.forEach { selection ->
+                ChannelRow(sample.copy(selection = selection), {})
+            }
         }
     }
 }

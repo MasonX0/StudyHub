@@ -1,4 +1,4 @@
-package ru.sdevo09.chats.presentation.component
+package ru.sdevo09.chats.presentation.component.chatscontent
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,21 +15,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import ru.sdevo09.chats.R
+import ru.sdevo09.chats.presentation.component.ChannelActionPopupState
 import ru.sdevo09.chats.presentation.model.ChatIntent
-import ru.sdevo09.chats.presentation.model.ChatOverlay
 import ru.sdevo09.design_system.AshinaTheme
-import ru.sdevo09.design_system.R as DesignR
 import ru.sdevo09.design_system.component.atom.iconbutton.ActionIcon
 import ru.sdevo09.design_system.component.atom.iconbutton.ActionIconState
 import ru.sdevo09.design_system.component.atom.iconbutton.ActionIconStyle
+import ru.sdevo09.design_system.R as DesignR
 
 @Composable
 internal fun ChannelActionPopup(state: ChannelActionPopupState, onIntent: (ChatIntent) -> Unit) {
     val colors = AshinaTheme.colorScheme
     val spacing = AshinaTheme.spacing
     val offset = with(LocalDensity.current) { 42.dp.roundToPx() }
-    val dismiss = { onIntent(ChatIntent.DismissOverlay) }
-    val select = { onIntent(ChatIntent.Select(state.id)) }
+    val dismiss = { onIntent(ChatIntent.Overlay.Dismiss
+    ) }
+    val select = { onIntent(ChatIntent.Channel.SelectSingle(state.id))}
     Popup(
         alignment = Alignment.BottomCenter,
         offset = IntOffset(0, offset),
@@ -44,18 +45,19 @@ internal fun ChannelActionPopup(state: ChannelActionPopupState, onIntent: (ChatI
             if (!state.archived) {
                 ActionIcon(ActionIconState(DesignR.drawable.ic_studyhub_chat_assign_topic,
                     stringResource(DesignR.string.studyhub_common_add_to_topic), ActionIconStyle.Subtle, glyphSize = 18.dp),
-                    onIntent = { select(); onIntent(ChatIntent.ChooseTopic) })
+                    onIntent = { select(); onIntent(ChatIntent.Selection.StartTopicAssignment) })
             }
+
             ActionIcon(ActionIconState(
                 if (state.pinned) DesignR.drawable.ic_studyhub_unpin else DesignR.drawable.ic_studyhub_pin,
                 stringResource(if (state.pinned) DesignR.string.studyhub_common_unpin else DesignR.string.studyhub_common_pin),
                 ActionIconStyle.Subtle, glyphSize = 18.dp,
-            ), onIntent = { dismiss(); select(); onIntent(ChatIntent.Pin(!state.pinned)) })
+            ), onIntent = { dismiss(); select(); onIntent(ChatIntent.Channel.SetPinned(state.id, !state.pinned)) })
             ActionIcon(ActionIconState(
                 if (state.archived) DesignR.drawable.ic_studyhub_restore_archive else DesignR.drawable.ic_studyhub_archive_action,
                 stringResource(if (state.archived) DesignR.string.studyhub_common_restore_archive else DesignR.string.studyhub_common_move_archive),
                 ActionIconStyle.Subtle, glyphSize = 18.dp,
-            ), onIntent = { select(); onIntent(ChatIntent.ShowOverlay(ChatOverlay.ConfirmArchive(!state.archived))) })
+            ), onIntent = { select(); onIntent(ChatIntent.Selection.OpenArchiveConfirm(!state.archived)) })
         }
     }
 }

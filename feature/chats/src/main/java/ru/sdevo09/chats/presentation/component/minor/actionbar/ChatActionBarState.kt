@@ -1,4 +1,4 @@
-package ru.sdevo09.chats.presentation.component.actionbar
+package ru.sdevo09.chats.presentation.component.minor.actionbar
 
 internal sealed interface ChatActionBarState {
     data object Archive : ChatActionBarState

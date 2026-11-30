@@ -1,4 +1,5 @@
 package ru.sdevo09.studyhub.navigation
+
 import androidx.compose.ui.res.stringResource
 import ru.sdevo09.design_system.R as StudyLocale
 
@@ -31,7 +32,7 @@ import androidx.navigation.toRoute
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import ru.sdevo09.chats.presentation.screen.ChatsScreen
-import ru.sdevo09.chats.presentation.model.ChatState
+import ru.sdevo09.chats.presentation.model.ChatScreenState
 import ru.sdevo09.chats.presentation.viewmodel.ChatViewModel
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.component.organism.navigation.BottomBar
@@ -60,23 +61,30 @@ internal fun SignedInNavigation(
     val schedule: ScheduleViewModel = koinViewModel(key = "schedule-$sessionKey") { parametersOf(userId) }
     val scheduleState by schedule.schedule.collectAsStateWithLifecycle()
     val toolsMode by schedule.toolsMode.collectAsStateWithLifecycle()
+
     val chat: ChatViewModel = koinViewModel(key = "chats-$sessionKey")
     val chatState by chat.uiState.collectAsStateWithLifecycle()
-    val chatContent = when (val current = chatState) {
-        is ChatState.Content -> current
-        is ChatState.Error -> current.previous
-        is ChatState.Loading -> current.previous
+    val chatContent: ChatScreenState.Content? = when (val current = chatState) {
+        is ChatScreenState.Content -> current
+        is ChatScreenState.Error -> current.previous
+        is ChatScreenState.Loading -> current.previous
     }
+
     val learning: LearningViewModel = koinViewModel(key = "learning-$sessionKey")
     val learningState by learning.uiState.collectAsStateWithLifecycle()
     val menuVisible = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val learningPage = (learningState as? LearningState.Content)?.pages?.lastOrNull()
-    val chatShowsBar = chatContent?.archived != true && chatContent?.open == null
+
+    // archived — в list; открытый чат — openChannelId
+    val chatShowsBar = chatContent?.list?.archived != true && chatContent?.openChannelId == null
+
     val bottomBar = entry?.destination.toBottomBarState(scheduleState.toBottomBarAppearance())
         ?.takeUnless {
             it.selected == BottomBarDestination.Schedule && toolsMode == ScheduleToolsMode.Search ||
-                it.selected == BottomBarDestination.Chats && !chatShowsBar ||
-                it.selected == BottomBarDestination.Learning && (menuVisible.value || learningPage != null && learningPage != LearningPage.Home)
+                    it.selected == BottomBarDestination.Chats && !chatShowsBar ||
+                    it.selected == BottomBarDestination.Learning && (
+                    menuVisible.value || (learningPage != null && learningPage != LearningPage.Home)
+                    )
         }
     val colors = AshinaTheme.colorScheme
     val spacing = AshinaTheme.spacing
@@ -88,18 +96,34 @@ internal fun SignedInNavigation(
                 navController = navController,
                 startDestination = ScheduleRoute,
                 modifier = Modifier.padding(padding).imePadding().clipToBounds(),
-                enterTransition = { slideIntoContainer(initialState.destination.slideDirectionTo(targetState.destination, false), tween(200)) },
+                enterTransition = {
+                    slideIntoContainer(
+                        initialState.destination.slideDirectionTo(targetState.destination, false),
+                        tween(200),
+                    )
+                },
                 exitTransition = { androidx.compose.animation.fadeOut(tween(140)) },
-                popEnterTransition = { slideIntoContainer(initialState.destination.slideDirectionTo(targetState.destination, true), tween(200)) },
+                popEnterTransition = {
+                    slideIntoContainer(
+                        initialState.destination.slideDirectionTo(targetState.destination, true),
+                        tween(200),
+                    )
+                },
                 popExitTransition = { androidx.compose.animation.fadeOut(tween(140)) },
             ) {
                 composable<ScheduleRoute> {
-                    ScheduleScreen(onAddNote = { id ->
-                        val title = (scheduleState as? ru.sdevo09.schedule.presentation.model.ScheduleItemState.ScheduleContent)
-                            ?.schedule?.firstOrNull { it.id == id }?.discipline
-                        navController.navigate(NotesRoute(lessonId = id, lessonTitle = title))
-                    }, userId = userId, onOpenTeacher = mock, onOpenNote = { navController.navigate(NotesRoute(noteId = it)) },
-                        allowDemoLesson = BuildConfig.DEBUG, viewModel = schedule)
+                    ScheduleScreen(
+                        onAddNote = { id ->
+                            val title = (scheduleState as? ru.sdevo09.schedule.presentation.model.ScheduleItemState.ScheduleContent)
+                                ?.schedule?.firstOrNull { it.id == id }?.discipline
+                            navController.navigate(NotesRoute(lessonId = id, lessonTitle = title))
+                        },
+                        userId = userId,
+                        onOpenTeacher = mock,
+                        onOpenNote = { navController.navigate(NotesRoute(noteId = it)) },
+                        allowDemoLesson = BuildConfig.DEBUG,
+                        viewModel = schedule,
+                    )
                 }
                 composable<ChatsRoute> {
                     ChatsScreen(chat, onTeacher = mock, reserveBottomBarSpace = chatShowsBar)
@@ -117,7 +141,13 @@ internal fun SignedInNavigation(
                 }
                 composable<NotesRoute> { backStackEntry ->
                     val route = backStackEntry.toRoute<NotesRoute>()
-                    NotesScreen(route.lessonId, noteId = route.noteId, userId = userId, lessonTitle = route.lessonTitle, onBack = { navController.popBackStack() })
+                    NotesScreen(
+                        route.lessonId,
+                        noteId = route.noteId,
+                        userId = userId,
+                        lessonTitle = route.lessonTitle,
+                        onBack = { navController.popBackStack() },
+                    )
                 }
                 composable<PlaceholderRoute> { backStackEntry ->
                     val route = backStackEntry.toRoute<PlaceholderRoute>()
@@ -126,13 +156,17 @@ internal fun SignedInNavigation(
                         Toast.makeText(context, route.title, Toast.LENGTH_SHORT).show()
                     }
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(stringResource(StudyLocale.string.studyhub_common_placeholder), color = colors.text.primary)
+                        Text(
+                            stringResource(StudyLocale.string.studyhub_common_placeholder),
+                            color = colors.text.primary,
+                        )
                     }
                 }
             }
             bottomBar?.let { state ->
                 Box(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = spacing.s500),
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                        .navigationBarsPadding().padding(bottom = spacing.s500),
                     contentAlignment = Alignment.Center,
                 ) {
                     BottomBar(state, onIntent = { intent ->
@@ -140,11 +174,12 @@ internal fun SignedInNavigation(
                             return@BottomBar
                         }
                         when (intent) {
-                            is BottomBarIntent.Navigate -> navController.navigate(intent.destination.toRoute()) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
+                            is BottomBarIntent.Navigate ->
+                                navController.navigate(intent.destination.toRoute()) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
                         }
                     })
                 }

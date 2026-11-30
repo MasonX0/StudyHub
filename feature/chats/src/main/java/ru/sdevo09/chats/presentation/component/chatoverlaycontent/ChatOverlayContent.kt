@@ -1,4 +1,5 @@
 package ru.sdevo09.chats.presentation.component
+
 import androidx.compose.ui.res.stringResource
 import ru.sdevo09.design_system.R as StudyLocale
 import androidx.compose.ui.platform.LocalContext
@@ -15,21 +16,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import ru.sdevo09.chats.presentation.component.actionbar.ChatActionBar
-import ru.sdevo09.chats.presentation.component.actionbar.ChatActionBarState
 import ru.sdevo09.chats.presentation.component.sortsheet.ChatSortSheetContent
 import ru.sdevo09.chats.presentation.component.sortsheet.ChatSortSheetState
 import ru.sdevo09.chats.presentation.component.topiceditor.ChatTopicEditor
 import ru.sdevo09.chats.presentation.component.topiceditor.ChatTopicEditorIntent
 import ru.sdevo09.chats.presentation.component.topiceditor.ChatTopicEditorState
-import ru.sdevo09.chats.presentation.component.topicfilter.ChatTopicFilterBar
-import ru.sdevo09.chats.presentation.component.topicfilter.ChatTopicFilterIntent
-import ru.sdevo09.chats.presentation.component.topicfilter.ChatTopicFilterMode
-import ru.sdevo09.chats.presentation.component.topicfilter.ChatTopicFilterState
 import ru.sdevo09.chats.presentation.model.ChatIntent
 import ru.sdevo09.chats.presentation.model.ChatOverlay
 import ru.sdevo09.chats.presentation.model.ChatSort
-import ru.sdevo09.chats.presentation.model.ChatState
+import ru.sdevo09.chats.presentation.model.ChatScreenState
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.component.organism.confirmation.ConfirmationDialog
 import ru.sdevo09.design_system.component.organism.confirmation.ConfirmationDialogIntent
@@ -40,28 +35,34 @@ import ru.sdevo09.design_system.component.organism.sheet.AshinaSheetState
 @Composable
 internal fun ChatOverlayContent(
     overlay: ChatOverlay,
-    state: ChatState.Content?,
+    state: ChatScreenState.Content?,
     onIntent: (ChatIntent) -> Unit,
 ) {
     val colors = AshinaTheme.colorScheme
     val themeSpacing = AshinaTheme.spacing
-    val close = { onIntent(ChatIntent.DismissOverlay) }
-    val selected = state?.selectedTopic
+    val close = { onIntent(ChatIntent.Overlay.Dismiss) }
+
+    val list = state?.list
+    // Для EditTopic ищем топик по id из overlay, а не «текущий выбранный»
+    val editedTopic = (overlay as? ChatOverlay.EditTopic)
+        ?.let { edit -> list?.topics?.firstOrNull { it.id == edit.id } }
+
+    // draft инициализируем из редактируемого топика (CreateTopic — пусто)
     var draft by rememberSaveable(overlay) {
-        mutableStateOf(if (overlay == ChatOverlay.EditTopic) selected?.name.orEmpty() else "")
+        mutableStateOf(editedTopic?.name.orEmpty())
     }
-    val display = overlay.toOverlayDisplayState(LocalContext.current.resources, selected, draft)
+    val display = overlay.toOverlayDisplayState(LocalContext.current.resources, editedTopic, draft)
     val submit: (ChatIntent) -> Unit = { intent -> close(); onIntent(intent) }
+
     when (overlay) {
         ChatOverlay.Sort -> AshinaSheet(AshinaSheetState(true), onIntent = { close() }) {
-            ChatSortSheetContent(ChatSortSheetState(state?.sort ?: ChatSort.Recent),
-                onIntent = onIntent)
+            ChatSortSheetContent(
+                ChatSortSheetState(list?.sort ?: ChatSort.Recent),
+                onIntent = onIntent,
+            )
         }
-        is ChatOverlay.ChannelActions -> Unit
-        is ChatOverlay.Reactions -> ReactionPicker(onDismiss = close, onSelect = {
-            submit(ChatIntent.React(overlay.messageId, it))
-        })
-        ChatOverlay.EditTopic -> Dialog(
+
+        ChatOverlay.CreateTopic, is ChatOverlay.EditTopic -> Dialog(
             onDismissRequest = close,
             properties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
@@ -79,8 +80,21 @@ internal fun ChatOverlayContent(
                 },
             )
         }
-        is ChatOverlay.ConfirmArchive, is ChatOverlay.DeleteTopic -> ConfirmationDialog(
-            ConfirmationDialogState(display.title, display.message, display.confirmLabel ?: stringResource(StudyLocale.string.studyhub_common_confirm)),
+
+        is ChatOverlay.Reactions -> ReactionPicker(
+            onDismiss = close,
+            onSelect = { emoji ->
+                submit(ChatIntent.Chat.ToggleReaction(overlay.messageId, emoji))
+            },
+        )
+
+        is ChatOverlay.DeleteTopic,
+        is ChatOverlay.ConfirmArchive -> ConfirmationDialog(
+            ConfirmationDialogState(
+                display.title,
+                display.message,
+                display.confirmLabel ?: stringResource(StudyLocale.string.studyhub_common_confirm),
+            ),
             onIntent = { intent ->
                 when (intent) {
                     ConfirmationDialogIntent.Cancel -> close()

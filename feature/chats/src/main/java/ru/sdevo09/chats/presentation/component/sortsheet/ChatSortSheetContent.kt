@@ -43,7 +43,7 @@ internal fun ChatSortSheetContent(
     val style = themeTypography.body.emphasized
     val shape = RoundedCornerShape(shapes.small)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.s300)) {
-        SheetCloseHeader(stringResource(StudyLocale.string.studyhub_common_sort), onIntent = { onIntent(ChatIntent.DismissOverlay) })
+        SheetCloseHeader(stringResource(StudyLocale.string.studyhub_common_sort), onIntent = { onIntent(ChatIntent.Overlay.Dismiss) })
         Row(
             Modifier.fillMaxWidth().height(42.dp).clip(shape)
                 .background(display.timeBackground)

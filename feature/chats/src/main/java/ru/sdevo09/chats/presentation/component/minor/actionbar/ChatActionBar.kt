@@ -1,11 +1,11 @@
-package ru.sdevo09.chats.presentation.component.actionbar
+package ru.sdevo09.chats.presentation.component.minor.actionbar
 import androidx.compose.ui.platform.LocalContext
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +24,7 @@ internal fun ChatActionBar(state: ChatActionBarState, onIntent: (ChatActionBarIn
     val display = state.toDisplay(LocalContext.current.resources)
     val typography = AshinaTheme.typography
     Row(
-        modifier.fillMaxWidth().heightIn(min = 68.dp),
+        modifier.fillMaxWidth().height(68.dp),
         horizontalArrangement = Arrangement.spacedBy(themeSpacing.s300),
         verticalAlignment = Alignment.CenterVertically,
     ) {

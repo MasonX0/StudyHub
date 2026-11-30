@@ -21,7 +21,7 @@ fun PriorityChip(
     state: PriorityChipState,
     modifier: Modifier = Modifier,
     onClick: ()->Unit ={}
-){
+){  
     val shape = AshinaTheme.shape
     val typography = AshinaTheme.typography
     val spacing = AshinaTheme.spacing

@@ -56,10 +56,9 @@ internal fun MessageBubble(
                 .padding(horizontal = spacing.s300, vertical = spacing.s200),
             verticalArrangement = Arrangement.spacedBy(spacing.s100),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.s200)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.s200), verticalAlignment = Alignment.CenterVertically) {
                 Text(display.author, style = typography.emphasized, color = colors.text.primary)
                 Text(display.authorRole, modifier = Modifier
-                    .background(colors.other.accentSubtle, RoundedCornerShape(8.dp))
                     .padding(horizontal = spacing.s200, vertical = spacing.s100),
                     style = typography.regular, color = colors.other.accentPrimary)
             }
