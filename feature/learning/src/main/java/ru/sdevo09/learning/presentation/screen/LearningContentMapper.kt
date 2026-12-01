@@ -1,14 +1,12 @@
 package ru.sdevo09.learning.presentation.component
 
 import android.content.res.Resources
-
 import ru.sdevo09.learning.R
-
 import java.text.NumberFormat
 import ru.sdevo09.design_system.R as DesignR
-import ru.sdevo09.learning.presentation.component.accountidentity.AccountIdentityState
-import ru.sdevo09.learning.presentation.component.gradesummary.GradeSummaryState
-import ru.sdevo09.learning.presentation.component.groupmember.GroupMemberRowState
+import ru.sdevo09.learning.presentation.component.profile.component.accountidentity.AccountIdentityState
+import ru.sdevo09.learning.presentation.component.profile.component.gradesummary.GradeSummaryState
+import ru.sdevo09.learning.presentation.component.profile.component.groupmember.GroupMemberRowState
 import ru.sdevo09.learning.presentation.model.LearningIntent
 import ru.sdevo09.learning.presentation.model.LearningPage
 import ru.sdevo09.learning.presentation.model.LearningPageLoad
@@ -29,7 +27,26 @@ internal data class LearningDisplayState(
     val actions: List<LearningDisplayAction> = emptyList(),
 )
 
-internal data class LearningDisplayAction(val label: String, val intent: LearningIntent, val enabled: Boolean = true, val icon: Int? = null)
+internal data class LearningDisplayAction(
+    val label: String,
+    val intent: LearningIntent,
+    val enabled: Boolean = true,
+    val icon: Int? = null,
+)
+
+/** Заголовок и верхнее действие без построения всего display (для topBar). */
+internal fun LearningState.Content.toHeaderState(resources: Resources): LearningHeaderState {
+    val page = pages.last()
+    val course = learning.courses.orEmpty().firstOrNull { it.id == courseId }
+    val home = page == LearningPage.Home
+    val title = if (page == LearningPage.Course) course?.title ?: resources.getString(page.title)
+    else resources.getString(page.title)
+    return LearningHeaderState(
+        title = title,
+        action = if (home) LearningIntent.ShowMenu else LearningIntent.Back,
+        isMenu = home,
+    )
+}
 
 internal fun LearningState.Content.toDisplayState(resources: Resources): LearningDisplayState {
     val page = pages.last()
@@ -39,7 +56,7 @@ internal fun LearningState.Content.toDisplayState(resources: Resources): Learnin
     val display = LearningDisplayState(
         title = if (page == LearningPage.Course) course?.title ?: resources.getString(page.title) else resources.getString(page.title),
         topAction = if (home) LearningDisplayAction("☰", LearningIntent.ShowMenu)
-            else LearningDisplayAction(resources.getString(R.string.learning_back), LearningIntent.Back),
+        else LearningDisplayAction(resources.getString(R.string.learning_back), LearningIntent.Back),
         handleBack = pages.size > 1,
         load = pageLoad,
     )
@@ -47,8 +64,10 @@ internal fun LearningState.Content.toDisplayState(resources: Resources): Learnin
         LearningPage.Settings -> display.copy(settings = true)
         LearningPage.Home -> display.copy(
             hero = LearningHeroState(profile.group, profile.course, profile.weeklyTasks, profile.totalTasks, profile.semesterProgress?.coerceIn(0f, 1f)),
-            quickActions = listOf(LearningDisplayAction(resources.getString(R.string.learning_submit), LearningIntent.Placeholder(resources.getString(R.string.learning_submit)), enabled = false, icon = DesignR.drawable.ic_studyhub_upload),
-                LearningDisplayAction(resources.getString(R.string.learning_notes), LearningIntent.OpenNotes, icon = DesignR.drawable.ic_studyhub_note_block_add)),
+            quickActions = listOf(
+                LearningDisplayAction(resources.getString(R.string.learning_submit), LearningIntent.Placeholder(resources.getString(R.string.learning_submit)), enabled = false, icon = DesignR.drawable.lol),
+                LearningDisplayAction(resources.getString(R.string.learning_notes), LearningIntent.OpenNotes, icon = DesignR.drawable.ic_studyhub_learning_menu_exact)
+            ),
             section = resources.getString(R.string.learning_section),
             actions = listOf(
                 LearningDisplayAction(resources.getString(R.string.learning_subjects), LearningIntent.Open(LearningPage.Courses), enabled = false, icon = DesignR.drawable.ic_studyhub_list_menu),

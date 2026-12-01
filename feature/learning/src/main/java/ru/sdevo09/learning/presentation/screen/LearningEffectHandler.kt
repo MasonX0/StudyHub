@@ -1,4 +1,4 @@
-package ru.sdevo09.learning.presentation.component
+package ru.sdevo09.learning.presentation.screen
 import ru.sdevo09.design_system.component.organism.notice.NoticeDialog
 import ru.sdevo09.design_system.component.organism.notice.NoticeDialogState
 import ru.sdevo09.design_system.R as StudyStrings
@@ -20,19 +20,18 @@ import ru.sdevo09.design_system.component.atom.iconbutton.ActionIcon
 import ru.sdevo09.design_system.component.atom.iconbutton.ActionIconState
 import androidx.compose.material3.Text
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.tooling.preview.Preview
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import ru.sdevo09.design_system.AshinaTheme
-import ru.sdevo09.design_system.component.atom.pill.Pill
-import ru.sdevo09.design_system.component.atom.pill.PillState
 import ru.sdevo09.design_system.component.organism.sheet.AshinaSheet
 import ru.sdevo09.design_system.component.organism.sheet.AshinaSheetState
 import ru.sdevo09.design_system.component.molecule.sheetheader.SheetCloseHeader
 import kotlinx.coroutines.flow.Flow
 import ru.sdevo09.design_system.effect.EffectHandler
+import ru.sdevo09.learning.presentation.component.LearningSideMenuIntent
+import ru.sdevo09.learning.presentation.component.LearningSideMenuState
+import ru.sdevo09.learning.presentation.component.learningsidemenu.LearningSideMenu
 import ru.sdevo09.learning.presentation.model.LearningEffect
 import ru.sdevo09.learning.presentation.model.LearningIntent
 import ru.sdevo09.learning.presentation.model.LearningPage
@@ -40,11 +39,11 @@ import ru.sdevo09.learning.presentation.model.LearningPage
 @Composable
 internal fun LearningEffectHandler(effects: Flow<LearningEffect>, onIntent: (LearningIntent) -> Unit,
     onNotes: () -> Unit, onSignOut: () -> Unit, onMock: (String) -> Unit, onMenuVisibility: (Boolean) -> Unit, content: @Composable () -> Unit) {
-    var menu by remember { mutableStateOf<LearningMenuSheetState?>(null) }
+    var menu by remember { mutableStateOf<LearningSideMenuState?>(null) }
     var notice by remember { mutableStateOf<LearningEffect.Notice?>(null) }
     EffectHandler(effects) { effect ->
         when (effect) {
-            is LearningEffect.ShowMenu -> menu = LearningMenuSheetState(effect.profileName)
+            is LearningEffect.ShowMenu -> menu = LearningSideMenuState(effect.profileName)
             LearningEffect.DismissMenu -> { menu = null; notice = null }
             LearningEffect.OpenNotes -> onNotes()
             LearningEffect.SignOut -> onSignOut()
@@ -53,7 +52,7 @@ internal fun LearningEffectHandler(effects: Flow<LearningEffect>, onIntent: (Lea
         }
     }
     val drawer = rememberDrawerState(DrawerValue.Closed)
-    var lastMenu by remember { mutableStateOf<LearningMenuSheetState?>(null) }
+    var lastMenu by remember { mutableStateOf<LearningSideMenuState?>(null) }
     DisposableEffect(menu) {
         onMenuVisibility(menu != null)
         onDispose { onMenuVisibility(false) }
@@ -69,16 +68,18 @@ internal fun LearningEffectHandler(effects: Flow<LearningEffect>, onIntent: (Lea
     }
     ModalNavigationDrawer(drawerState = drawer, gesturesEnabled = menu != null, drawerContent = {
         lastMenu?.let { state ->
-        LearningMenuSheet(state, onIntent = { event ->
-            onIntent(when (event) {
-                LearningMenuSheetIntent.Dismiss -> LearningIntent.DismissMenu
-                LearningMenuSheetIntent.Profile -> LearningIntent.Open(LearningPage.Profile)
-                LearningMenuSheetIntent.SignOut -> LearningIntent.SignOut
-                LearningMenuSheetIntent.Settings -> LearningIntent.Open(LearningPage.Settings)
-                LearningMenuSheetIntent.Feedback -> LearningIntent.ShowFeedback
-                LearningMenuSheetIntent.Information -> LearningIntent.ShowInformation
+            LearningSideMenu(state, onIntent = { event ->
+                onIntent(
+                    when (event) {
+                        LearningSideMenuIntent.Dismiss -> LearningIntent.DismissMenu
+                        LearningSideMenuIntent.Profile -> LearningIntent.Open(LearningPage.Profile)
+                        LearningSideMenuIntent.SignOut -> LearningIntent.SignOut
+                        LearningSideMenuIntent.Settings -> LearningIntent.Open(LearningPage.Settings)
+                        LearningSideMenuIntent.Feedback -> LearningIntent.ShowFeedback
+                        LearningSideMenuIntent.Information -> LearningIntent.ShowInformation
+                    }
+                )
             })
-        })
     }
     }, content = content)
     BackHandler(menu != null) { onIntent(LearningIntent.DismissMenu) }

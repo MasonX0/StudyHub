@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.R as DesignR
@@ -38,6 +39,32 @@ internal fun ProfileAction(title: String, subtitle: String, icon: Int, showArrow
         if (showArrow) {
             Icon(painterResource(DesignR.drawable.ic_studyhub_back), null,
                 Modifier.size(spacing.s400).rotate(180f), tint = colors.icon.secondary)
+        }
+    }
+}
+@Preview(widthDp = 350, showBackground = true)
+@Composable
+private fun ProfileActionPreview() {
+    AshinaTheme {
+        val spacing = AshinaTheme.spacing
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(spacing.s200),
+        ) {
+            ProfileAction(
+                title = "Hooow",
+                subtitle = "Hooow",
+                icon = DesignR.drawable.ic_studyhub_check,
+                showArrow = true,
+                onIntent = {},
+            )
+            ProfileAction(
+                title = "Hooow",
+                subtitle = "Hooow",
+                icon = DesignR.drawable.ic_studyhub_person,
+                showArrow = false,
+                onIntent = {},
+            )
         }
     }
 }
