@@ -1,4 +1,4 @@
-package ru.sdevo09.schedule.presentation.component
+package ru.sdevo09.schedule.presentation.component.fields
 import androidx.compose.ui.tooling.preview.Preview
 
 import androidx.compose.foundation.background
@@ -23,7 +23,7 @@ internal fun LessonRoomBadge(room: String, accent: Color, background: Color, mod
         style = themeTypography.label.emphasized,
         color = accent,
         modifier = modifier.background(background, shape)
-            .border(themeStroke.small, accent.copy(alpha = .55f), shape)
+            .border(themeStroke.small, accent, shape)
             .padding(horizontal = themeSpacing.s200, vertical = themeSpacing.s100),
     )
 }

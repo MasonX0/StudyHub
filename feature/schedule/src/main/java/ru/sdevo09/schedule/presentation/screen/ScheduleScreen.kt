@@ -1,21 +1,15 @@
-package ru.sdevo09.schedule.presentation.component
+package ru.sdevo09.schedule.presentation.screen
 import androidx.compose.ui.platform.LocalContext
 import ru.sdevo09.schedule.R as FeatureStrings
 import ru.sdevo09.design_system.R as StudyStrings
 import androidx.compose.ui.res.stringResource
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import ru.sdevo09.design_system.component.atom.button.PrimaryButton
 import ru.sdevo09.design_system.component.atom.button.PrimaryButtonState
 import androidx.compose.material3.Text
@@ -30,6 +24,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import ru.sdevo09.design_system.AshinaTheme
+import ru.sdevo09.schedule.presentation.component.ScheduleContent
+import ru.sdevo09.schedule.presentation.component.scheduletools.ScheduleEffectHandler
+import ru.sdevo09.schedule.presentation.component.schedulesearchcontent.ScheduleSearchContent
+import ru.sdevo09.schedule.presentation.component.scheduletools.ScheduleTools
+import ru.sdevo09.schedule.presentation.component.ScheduleToolsState
+import ru.sdevo09.schedule.presentation.component.toDisplayState
 import ru.sdevo09.schedule.presentation.model.ScheduleItemState
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleIntent
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleViewModel
@@ -70,12 +70,22 @@ fun ScheduleScreen(
                         hasChanges = current.changeSummaries.isNotEmpty(),
                         allowDemoLesson = allowDemoLesson && current.isOwnGroup,
                     )
-                    ScheduleTools(ScheduleToolsState(mode, current.selectedDate, LocalDate.now()),
+                    ScheduleTools(
+                        ScheduleToolsState(mode, current.selectedDate, LocalDate.now()),
                         onIntent = viewModel::onIntent,
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(start = 26.dp, end = spacing.s600, bottom = 102.dp))
+                        modifier = Modifier.align(Alignment.BottomEnd)
+                            .padding(start = 26.dp, end = spacing.s600, bottom = 102.dp)
+                    )
                 }
             }
         }
     }
-    ScheduleEffectHandler(viewModel.effects, state, viewModel::onIntent, onAddNote, onOpenTeacher, onOpenNote)
+    ScheduleEffectHandler(
+        viewModel.effects,
+        state,
+        viewModel::onIntent,
+        onAddNote,
+        onOpenTeacher,
+        onOpenNote
+    )
 }

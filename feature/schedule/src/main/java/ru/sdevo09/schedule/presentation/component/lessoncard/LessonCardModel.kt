@@ -1,5 +1,6 @@
 package ru.sdevo09.schedule.presentation.component
 
+import androidx.compose.ui.graphics.Color
 
 
 internal data class LessonCardState(
@@ -16,6 +17,7 @@ internal data class LessonCardState(
     val hasNote: Boolean = false,
     val checkedIn: ru.sdevo09.schedule.domain.model.CheckedIn? = null,
 )
+internal data class LessonAppearance(val accent: Color, val tint: Color)
 
 internal data class LessonCardSubgroup(val number: Int, val teacher: String, val room: String)
 

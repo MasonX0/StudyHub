@@ -1,4 +1,4 @@
-package ru.sdevo09.schedule.presentation.component
+package ru.sdevo09.schedule.presentation.component.fields
 import androidx.compose.ui.res.stringResource
 import ru.sdevo09.design_system.R as StudyLocale
 import androidx.compose.ui.tooling.preview.Preview

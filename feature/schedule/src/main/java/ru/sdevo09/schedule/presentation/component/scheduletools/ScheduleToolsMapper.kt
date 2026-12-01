@@ -2,8 +2,6 @@ package ru.sdevo09.schedule.presentation.component
 import android.content.res.Resources
 import ru.sdevo09.design_system.R as StudyLocale
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
@@ -27,15 +25,56 @@ internal data class ScheduleToolsDisplay(
 
 internal fun ScheduleToolsState.toDisplay(localized: Resources, colors: ColorSchemeAlias, shapes: ShapeAlias): ScheduleToolsDisplay {
     val other = colors.other
-    val toggle = ScheduleToolButton(DesignR.drawable.ic_studyhub_lesson_tool_toggle, localized.getString(StudyLocale.string.studyhub_common_schedule_tools), 45.dp, 24.dp,
-        RoundedCornerShape(shapes.medium), colors.background.primary, other.dateOutline, colors.icon.primary,
-        4.dp, ScheduleIntent.ToggleTools)
-    val dates = ScheduleToolButton(DesignR.drawable.ic_studyhub_schedule_dates, localized.getString(StudyLocale.string.studyhub_common_date_strip), 44.dp, 24.dp, CircleShape,
-        other.accentTint, other.accentPressed, colors.icon.primary, 0.dp, ScheduleIntent.ShowDates)
-    val calendar = ScheduleToolButton(DesignR.drawable.ic_studyhub_schedule_calendar, localized.getString(StudyLocale.string.studyhub_common_calendar), 44.dp, 24.dp, CircleShape,
-        other.accentTint, other.accentPressed, colors.icon.primary, 0.dp, null)
-    val search = ScheduleToolButton(DesignR.drawable.ic_studyhub_schedule_search, localized.getString(StudyLocale.string.studyhub_common_search), 50.dp, 30.dp, CircleShape,
-        other.accentTint, other.accentPressed, colors.icon.primary, 4.dp, ScheduleIntent.ShowSearch)
+
+    val toggle = ScheduleToolButton(
+        DesignR.drawable.ic_studyhub_lesson_tool_toggle,
+        localized.getString(StudyLocale.string.studyhub_common_schedule_tools),
+        45.dp, 24.dp,
+        RoundedCornerShape(shapes.medium),
+        colors.background.primary,
+        other.dateOutline,
+        colors.icon.primary,
+        4.dp,
+        ScheduleIntent.ToggleTools
+    )
+
+    val dates = ScheduleToolButton(
+        DesignR.drawable.ic_studyhub_schedule_dates,
+        localized.getString(StudyLocale.string.studyhub_common_date_strip),
+        44.dp, 24.dp,
+        CircleShape,
+        other.accentTint,
+        other.accentPressed,
+        colors.icon.primary,
+        0.dp,
+        ScheduleIntent.ShowDates
+    )
+
+    // ИСПОЛЬЗУЕМ ЦВЕТА НЕАКТИВНОЙ ЗАМЕТКИ ДЛЯ ФОНА КАЛЕНДАРЯ
+    val calendar = ScheduleToolButton(
+        DesignR.drawable.ic_studyhub_schedule_calendar,
+        localized.getString(StudyLocale.string.studyhub_common_calendar),
+        44.dp, 24.dp,
+        CircleShape,
+        fill = other.noteLowBackground,          // <-- Бекграунд color/note/low
+        border = other.noteLow.copy(alpha = 0.3f), // <-- Легкий бордер в тон
+        tint = colors.icon.tertiary,              // <-- Приглушенная иконка (или colors.text.tertiary)
+        0.dp,
+        null // отключен
+    )
+
+    val search = ScheduleToolButton(
+        DesignR.drawable.ic_studyhub_schedule_search,
+        localized.getString(StudyLocale.string.studyhub_common_search),
+        50.dp, 30.dp,
+        CircleShape,
+        other.accentTint,
+        other.accentPressed,
+        colors.icon.primary,
+        4.dp,
+        ScheduleIntent.ShowSearch
+    )
+
     val strip = if (mode == ScheduleToolsMode.Dates) {
         val anchor = selectedDate ?: today
         val first = anchor.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
@@ -50,6 +89,7 @@ internal fun ScheduleToolsState.toDisplay(localized: Resources, colors: ColorSch
             ))
         })
     } else null
+
     return when (mode) {
         ScheduleToolsMode.Expanded, ScheduleToolsMode.Search -> ScheduleToolsDisplay(listOf(search, calendar), listOf(dates, toggle), null)
         ScheduleToolsMode.Dates -> ScheduleToolsDisplay(emptyList(), listOf(toggle), strip)
