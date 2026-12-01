@@ -2,7 +2,6 @@ package ru.sdevo09.chats.presentation.screen
 
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ru.sdevo09.chats.presentation.component.ChatEffectHandler
 import ru.sdevo09.chats.presentation.component.ChatsContent
 import ru.sdevo09.chats.presentation.model.ChatScreenState
 import ru.sdevo09.chats.presentation.viewmodel.ChatViewModel

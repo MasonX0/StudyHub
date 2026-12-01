@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -31,7 +32,7 @@ fun SheetCloseHeader(title: String, onIntent: () -> Unit, modifier: Modifier = M
     val themeSpacing = AshinaTheme.spacing
     val themeTypography = AshinaTheme.typography
     val colors = AshinaTheme.colorScheme
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(themeSpacing.s200),
+    Row(modifier.fillMaxWidth().padding(start = 25.dp, end = 15.dp), horizontalArrangement = Arrangement.spacedBy(themeSpacing.s200),
         verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), style = themeTypography.title.emphasized, color = colors.text.secondary)
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(shapes.medium))
