@@ -21,7 +21,11 @@ fun <State> ScreenSlide(
         modifier = modifier.clipToBounds(),
         contentKey = screenKey,
         transitionSpec = {
-            val direction = if (depth(targetState) >= depth(initialState)) SlideDirection.Left else SlideDirection.Right
+            val direction = if (depth(targetState) >= depth(initialState)) {
+                SlideDirection.Left
+            } else {
+                SlideDirection.Right
+            }
             (slideIntoContainer(direction, tween(150)) togetherWith slideOutOfContainer(direction, tween(150)))
                 .using(null)
         },

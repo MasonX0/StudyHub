@@ -3,174 +3,399 @@ package ru.sdevo09.chats.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.receiveAsFlow
-import ru.sdevo09.chats.presentation.model.ChatEffect
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import ru.sdevo09.chats.domain.repository.ChatRepository
-import ru.sdevo09.chats.presentation.model.ChatIntent
-import ru.sdevo09.chats.presentation.model.ChatState
-
-import java.util.UUID
 import ru.sdevo09.chats.domain.model.ChatTopic
+import ru.sdevo09.chats.domain.repository.ChatRepository
+import ru.sdevo09.chats.presentation.model.ChatEffect
+import ru.sdevo09.chats.presentation.model.ChatIntent
+import ru.sdevo09.chats.presentation.model.ChatOverlay
+import ru.sdevo09.chats.presentation.model.ChatScreenState
+import ru.sdevo09.chats.presentation.model.ChatsListState
+import ru.sdevo09.chats.presentation.model.OpenChatState
+import ru.sdevo09.chats.presentation.viewmodel.util.contentOrNull
+import ru.sdevo09.chats.presentation.viewmodel.util.isSearchStillActual
+import ru.sdevo09.chats.presentation.viewmodel.util.previousContent
+import ru.sdevo09.chats.presentation.viewmodel.util.previousContentOrSelf
+import ru.sdevo09.chats.presentation.viewmodel.util.shouldKeepOpenChannel
+import java.util.UUID
 
 class ChatViewModel(private val repository: ChatRepository) : ViewModel() {
-    private val state = MutableStateFlow<ChatState>(ChatState.Loading())
-    val uiState = state.asStateFlow()
-    private val effectChannel = Channel<ChatEffect>(Channel.BUFFERED)
-    val effects = effectChannel.receiveAsFlow()
-    private var historyJob: Job? = null
-    private var searchJob: Job? = null
-    init { load(null) }
+
+    private val _uiState = MutableStateFlow<ChatScreenState>(ChatScreenState.Loading())
+    val uiState = _uiState.asStateFlow()
+
+    private val _effects = Channel<ChatEffect>(Channel.BUFFERED)
+    val effects = _effects.receiveAsFlow()
+
+    private var openChatJob: Job? = null
+    private var reloadListJob: Job? = null
+    private var reloadJob: Job? = null
+
+    init { reload(previous = null) }
+
+    // ---------- Единственная точка входа ----------
 
     fun dispatch(intent: ChatIntent) {
         when (intent) {
-            ChatIntent.DismissOverlay -> {
-                effectChannel.trySend(ChatEffect.DismissOverlay)
-                return
-            }
-            is ChatIntent.ShowOverlay -> {
-                effectChannel.trySend(ChatEffect.ShowOverlay(intent.overlay))
-                return
-            }
-            is ChatIntent.OpenTeacher -> {
-                effectChannel.trySend(ChatEffect.OpenTeacher(intent.name))
-                return
-            }
-            else -> Unit
+            is ChatIntent.List -> handleList(intent)
+            is ChatIntent.Selection -> handleSelection(intent)
+            is ChatIntent.Chat -> handleChat(intent)
+            is ChatIntent.Topics -> handleTopics(intent)
+            is ChatIntent.Channel -> handleChannel(intent)
+            is ChatIntent.Overlay -> handleOverlay(intent)
+            ChatIntent.NavigateBack -> handleBack()
+            ChatIntent.RetryLoad -> reload(previous = _uiState.value.previousContentOrSelf())
+            is ChatIntent.OpenTeacher -> _effects.trySend(ChatEffect.OpenTeacher(intent.name))
         }
-        val current = state.value
-        if (intent == ChatIntent.Retry) {
-            load((current as? ChatState.Error)?.previous)
-            return
-        }
-        val content = current as? ChatState.Content ?: return
+    }
+    private fun handleList(intent: ChatIntent.List) {
+        val content = _uiState.value.contentOrNull() ?: return
+        val list = content.list
         when (intent) {
-            ChatIntent.Retry, ChatIntent.DismissOverlay, is ChatIntent.ShowOverlay, is ChatIntent.OpenTeacher -> Unit
-            ChatIntent.ChooseTopic -> if (!content.archived && content.selected.isNotEmpty()) {
-                effectChannel.trySend(ChatEffect.DismissOverlay)
-                change(content.copy(assigningTopic = true))
+            is ChatIntent.List.SwitchTab -> applyFiltersAndSearch(
+                content.copy(
+                    list = list.copy(
+                        archived = intent.archived,
+                        selectedChannelIds = emptySet(),
+                        selectedTopicId = null,
+                    ),
+                    openChannelId = null,
+                    chat = OpenChatState.Idle,
+                )
+            )
+            is ChatIntent.List.ApplySort -> setContent(content.copy(list = list.copy(sort = intent.sort)))
+            is ChatIntent.List.SetQuery -> applyFiltersAndSearch(
+                content.copy(list = list.copy(query = intent.query, selectedChannelIds = emptySet()))
+            )
+            is ChatIntent.List.FilterByTopic -> applyFiltersAndSearch(
+                content.copy(list = list.copy(selectedTopicId = intent.topicId, selectedChannelIds = emptySet()))
+            )
+            ChatIntent.List.OpenSort -> _effects.trySend(ChatEffect.ShowOverlay(ChatOverlay.Sort))
+        }
+    }
+    private fun handleSelection(intent: ChatIntent.Selection) {
+        val content = _uiState.value.contentOrNull() ?: return
+        val list = content.list
+        when (intent) {
+            is ChatIntent.Selection.ToggleChannel -> {
+                val newSelected = if (intent.id in list.selectedChannelIds)
+                    list.selectedChannelIds - intent.id
+                else
+                    list.selectedChannelIds + intent.id
+                setContent(content.copy(list = list.copy(
+                    selectedChannelIds = newSelected,
+                    assigningTopic = list.assigningTopic && newSelected.isNotEmpty(),
+                )))
             }
-            is ChatIntent.ArchiveTab -> search(content.copy(archived = intent.enabled, selected = emptySet(), topic = null))
-            is ChatIntent.Sort -> change(content.copy(sort = intent.sort))
-            is ChatIntent.Search -> search(content.copy(query = intent.query, selected = emptySet()))
-            is ChatIntent.Topic -> search(content.copy(topic = intent.name, selected = emptySet()))
-            is ChatIntent.Select -> change(content.copy(selected = if (intent.id in content.selected)
-                content.selected - intent.id else content.selected + intent.id))
-            is ChatIntent.Open -> history(content, intent.id)
-            is ChatIntent.Archive -> load(content) { repository.update(content.selected, archived = intent.enabled) }
-            is ChatIntent.Pin -> if (if (intent.enabled) content.canPin else content.canUnpin) {
-                load(content) { repository.update(content.selected, pinned = intent.enabled, pinTopicId = content.topic) }
+            ChatIntent.Selection.StartTopicAssignment -> if (!list.archived && list.selectedChannelIds.isNotEmpty()) {
+                _effects.trySend(ChatEffect.DismissOverlay)
+                setContent(content.copy(list = list.copy(assigningTopic = true)))
             }
-            is ChatIntent.Assign -> if (content.assigningTopic && content.selectedChannels.any { it.topic != intent.topicId } && content.topics.any { it.id == intent.topicId }) {
-                load(content) { repository.update(content.selected, topic = intent.topicId) }
-            }
-            is ChatIntent.SaveTopic -> if (!content.archived && intent.name.isNotBlank()) {
-                load(content) {
-                    val id = intent.id ?: UUID.randomUUID().toString()
-                    repository.saveTopic(ChatTopic(id, intent.name.trim()))
-                    if (intent.assignSelected && content.selected.isNotEmpty()) {
-                        repository.update(content.selected, topic = id)
+            is ChatIntent.Selection.AssignTopic -> {
+                val canAssign = list.assigningTopic &&
+                        list.selectedChannels.any { it.topic != intent.topicId } &&
+                        list.topics.any { it.id == intent.topicId }
+                if (canAssign) {
+                    reload(content, keepOpenChannel = content.shouldKeepOpenChannel()) {
+                        repository.update(list.selectedChannelIds, topic = intent.topicId)
                     }
                 }
             }
-            is ChatIntent.DeleteTopic -> load(content.copy(topic = content.topic?.takeUnless { it == intent.id })) {
+            is ChatIntent.Selection.OpenArchiveConfirm ->
+                _effects.trySend(ChatEffect.ShowOverlay(ChatOverlay.ConfirmArchive(intent.archived)))
+            is ChatIntent.Selection.SetArchived -> reload(
+                content,
+                keepOpenChannel = content.shouldKeepOpenChannel(),
+            ) {
+                repository.update(list.selectedChannelIds, archived = intent.archived)
+            }
+            is ChatIntent.Selection.SetPinned -> {
+                val allowed = if (intent.pinned) list.canPin else list.canUnpin
+                if (allowed) {
+                    reload(content, keepOpenChannel = content.shouldKeepOpenChannel()) {
+                        repository.update(
+                            list.selectedChannelIds,
+                            pinned = intent.pinned,
+                            pinTopicId = list.selectedTopicId,
+                        )
+                    }
+                }
+            }
+        }
+    }
+    private fun handleChat(intent: ChatIntent.Chat) {
+        val content = _uiState.value.contentOrNull() ?: return
+        when (intent) {
+            is ChatIntent.Chat.OpenChannel -> openChat(content, intent.id)
+
+            is ChatIntent.Chat.OpenReactions ->
+                _effects.trySend(ChatEffect.ShowOverlay(ChatOverlay.Reactions(intent.messageId)))
+
+            is ChatIntent.Chat.ToggleReaction -> {
+                val chat = content.chat as? OpenChatState.Content ?: return
+                val openId = content.openChannelId ?: return
+                val message = chat.messages.firstOrNull { it.id == intent.messageId } ?: return
+                val emoji = intent.emoji.takeUnless { it == message.reaction }
+                openChat(content, openId) { repository.react(openId, message.id, emoji) }
+            }
+        }
+    }
+    private fun handleTopics(intent: ChatIntent.Topics) {
+        val content = _uiState.value.contentOrNull() ?: return
+        val list = content.list
+        when (intent) {
+            ChatIntent.Topics.OpenCreate ->
+                _effects.trySend(ChatEffect.ShowOverlay(ChatOverlay.CreateTopic))
+
+            is ChatIntent.Topics.OpenEdit ->
+                _effects.trySend(ChatEffect.ShowOverlay(ChatOverlay.EditTopic(intent.id)))
+
+            is ChatIntent.Topics.OpenDelete ->
+                _effects.trySend(ChatEffect.ShowOverlay(ChatOverlay.DeleteTopic(intent.id)))
+
+            is ChatIntent.Topics.Create -> if (!list.archived && intent.name.isNotBlank()) {
+                reload(content, keepOpenChannel = content.shouldKeepOpenChannel()) {
+                    val id = UUID.randomUUID().toString()
+                    repository.saveTopic(ChatTopic(id, intent.name.trim()))
+                    if (intent.assignSelected && list.selectedChannelIds.isNotEmpty()) {
+                        repository.update(list.selectedChannelIds, topic = id)
+                    }
+                }
+            }
+
+            is ChatIntent.Topics.Rename -> if (intent.name.isNotBlank()) {
+                reload(content, keepOpenChannel = content.shouldKeepOpenChannel()) {
+                    repository.saveTopic(ChatTopic(intent.id, intent.name.trim()))
+                }
+            }
+
+            is ChatIntent.Topics.Delete -> reload(
+                content.copy(list = list.copy(
+                    selectedTopicId = list.selectedTopicId?.takeUnless { it == intent.id }
+                )),
+                keepOpenChannel = content.shouldKeepOpenChannel(),
+            ) {
                 repository.deleteTopic(intent.id)
             }
-            is ChatIntent.React -> content.open?.takeUnless { content.historyLoading }?.let { id ->
-                val message = content.messages.firstOrNull { it.id == intent.messageId } ?: return
-                val emoji = intent.emoji.takeUnless { it == message.reaction }
-                history(content, id) { repository.react(id, message.id, emoji) }
-            }
-            ChatIntent.Back -> when {
-                content.assigningTopic -> change(content.copy(assigningTopic = false, selected = emptySet()))
-                content.open != null -> {
-                    historyJob?.cancel()
-                    change(content.copy(open = null, channelDetails = null, messages = emptyList(), isAuthorTyping = false,
-                        historyError = false, historyLoading = false))
+        }
+    }
+    private fun handleChannel(intent: ChatIntent.Channel) {
+        val content = _uiState.value.contentOrNull() ?: return
+        val list = content.list
+        when (intent) {
+            is ChatIntent.Channel.SelectSingle -> setContent(content.copy(list = list.copy(
+                selectedChannelIds = setOf(intent.id),
+                assigningTopic = false,
+            )))
+
+            is ChatIntent.Channel.StartTopicAssignmentFor -> {
+                if (!list.archived) {
+                    _effects.trySend(ChatEffect.DismissOverlay)
+                    setContent(content.copy(list = list.copy(
+                        selectedChannelIds = setOf(intent.id),
+                        assigningTopic = true,
+                    )))
                 }
-                content.selected.isNotEmpty() -> change(content.copy(selected = emptySet()))
-                content.query.isNotEmpty() -> search(content.copy(query = ""))
-                else -> search(content.copy(archived = false, topic = null))
+            }
+
+            is ChatIntent.Channel.SetPinned -> {
+                val channel = list.channels.firstOrNull { it.id == intent.id } ?: return
+                if (channel.pinned != intent.pinned) {
+                    reload(content, keepOpenChannel = intent.id != content.openChannelId) {
+                        repository.update(setOf(intent.id), pinned = intent.pinned, pinTopicId = list.selectedTopicId)
+                    }
+                }
+            }
+
+            is ChatIntent.Channel.SetArchived -> {
+                val channel = list.channels.firstOrNull { it.id == intent.id } ?: return
+                if (channel.archived != intent.archived) {
+                    reload(content, keepOpenChannel = intent.id != content.openChannelId) {
+                        repository.update(setOf(intent.id), archived = intent.archived)
+                    }
+                }
             }
         }
     }
 
-    private fun history(content: ChatState.Content, id: String, action: suspend () -> Unit = {}) {
-        historyJob?.cancel()
-        change(content.copy(open = id, selected = emptySet(), messages = if (content.open == id) content.messages
-            else emptyList(), channelDetails = content.channelDetails?.takeIf { it.id == id },
-            historyLoading = true, historyError = false, isAuthorTyping = content.open == id && content.isAuthorTyping))
-        historyJob = viewModelScope.launch {
+    private fun handleOverlay(intent: ChatIntent.Overlay) {
+        when (intent) {
+            ChatIntent.Overlay.Dismiss -> _effects.trySend(ChatEffect.DismissOverlay)
+        }
+    }
+    private fun handleBack() {
+        val content = _uiState.value.contentOrNull() ?: return
+        val list = content.list
+        when {
+            list.assigningTopic -> setContent(
+                content.copy(list = list.copy(assigningTopic = false, selectedChannelIds = emptySet()))
+            )
+            content.openChannelId != null -> {
+                openChatJob?.cancel()
+                setContent(content.copy(openChannelId = null, chat = OpenChatState.Idle))
+            }
+            list.selectedChannelIds.isNotEmpty() -> setContent(
+                content.copy(list = list.copy(selectedChannelIds = emptySet()))
+            )
+            list.query.isNotEmpty() -> applyFiltersAndSearch(content.copy(list = list.copy(query = "")))
+            else -> applyFiltersAndSearch(content.copy(list = list.copy(archived = false, selectedTopicId = null)))
+        }
+    }
+    // ---------- Открытие чата + загрузка истории ----------
+    private fun openChat(
+        content: ChatScreenState.Content,
+        channelId: String,
+        action: suspend () -> Unit = {},
+    ) {
+        openChatJob?.cancel()
+        val sameChannel = content.openChannelId == channelId
+        val prevChat = content.chat.previousContent()
+
+        setContent(content.copy(
+            openChannelId = channelId,
+            list = content.list.copy(selectedChannelIds = emptySet()),
+            chat = OpenChatState.Loading(previous = if (sameChannel) prevChat else null),
+        ))
+
+        openChatJob = viewModelScope.launch {
             try {
+                if (_uiState.value.contentOrNull()?.openChannelId != channelId) return@launch
                 action()
-                val details = content.channelDetails?.takeIf { it.id == id } ?: repository.channelDetails(id)
-                val history = repository.messages(id)
+                val details = prevChat?.channelDetails?.takeIf { it.id == channelId }
+                    ?: repository.channelDetails(channelId)
+                val history = repository.messages(channelId)
                 val remainingTypingTime = (details.typingUntil ?: 0L) - System.currentTimeMillis()
+
                 updateContent { current ->
-                    if (current.open == id) current.copy(
-                        messages = history, channelDetails = details, historyLoading = false,
+                    if (current.openChannelId != channelId) return@updateContent current
+                    current.copy(chat = OpenChatState.Content(
+                        messages = history,
+                        channelDetails = details,
                         isAuthorTyping = remainingTypingTime > 0,
-                    ) else current
+                    ))
                 }
+
                 if (remainingTypingTime > 0) {
                     delay(remainingTypingTime)
-                    updateContent { if (it.open == id) it.copy(isAuthorTyping = false) else it }
+                    updateContent { current ->
+                        if (current.openChannelId != channelId) return@updateContent current
+                        val chat = current.chat as? OpenChatState.Content ?: return@updateContent current
+                        current.copy(chat = chat.copy(isAuthorTyping = false))
+                    }
                 }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
-                updateContent { if (it.open == id) it.copy(historyLoading = false, historyError = true, isAuthorTyping = false) else it }
+                updateContent { current ->
+                    if (current.openChannelId != channelId) return@updateContent current
+                    current.copy(chat = OpenChatState.Error(previous = prevChat))
+                }
             }
         }
     }
+    // ---------- Применение фильтров + поиск ----------
+    private fun applyFiltersAndSearch(content: ChatScreenState.Content) {
+        reloadListJob?.cancel()
+        val query = content.list.query.trim()
+        val archived = content.list.archived
+        val topicId = content.list.selectedTopicId
 
-    private fun search(content: ChatState.Content) {
-        searchJob?.cancel()
-        val query = content.query.trim()
-        change(content.copy(matches = emptyList(), searchChannels = null, searchLoading = true, searchError = false))
-        searchJob = viewModelScope.launch {
+        setContent(content.copy(list = content.list.copy(
+            messageMatches = emptyList(),
+            searchChannels = null,
+            searchLoading = true,
+            searchError = false,
+        )))
+
+        reloadListJob = viewModelScope.launch {
             try {
                 if (query.isNotEmpty()) delay(250)
-                val channels = repository.channels(content.archived, content.topic)
-                val results = if (query.isEmpty()) null else repository.channels(content.archived, content.topic, query)
-                val matches = if (query.isEmpty()) emptyList() else repository.searchMessages(query, content.archived)
-                updateContent { it.copy(channels = channels, searchChannels = results, matches = matches, searchLoading = false) }
+                val channels = repository.channels(archived, topicId)
+                val results = if (query.isEmpty()) null else repository.channels(archived, topicId, query)
+                val matches = if (query.isEmpty()) emptyList() else repository.searchMessages(query, archived)
+                updateContent { current ->
+                    if (!current.isSearchStillActual(query, archived, topicId)) return@updateContent current
+                    current.copy(list = current.list.copy(
+                        channels = channels,
+                        searchChannels = results,
+                        messageMatches = matches,
+                        searchLoading = false,
+                    ))
+                }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
-                updateContent { it.copy(searchLoading = false, searchError = true) }
+                updateContent { current ->
+                    if (!current.isSearchStillActual(query, archived, topicId)) return@updateContent current
+                    current.copy(list = current.list.copy(searchLoading = false, searchError = true))
+                }
             }
         }
     }
+    // ---------- Перезагрузка экрана целиком ----------
+    private fun reload(
+        previous: ChatScreenState.Content?,
+        keepOpenChannel: Boolean = false,
+        action: suspend () -> Unit = {},
+    ) {
+        reloadListJob?.cancel()
+        reloadJob?.cancel()
+        _uiState.value = ChatScreenState.Loading(previous)
 
-    private fun updateContent(transform: (ChatState.Content) -> ChatState.Content) {
-        state.update { if (it is ChatState.Content) transform(it) else it }
-    }
-
-    private fun change(content: ChatState.Content) { state.value = content }
-
-    private fun load(previous: ChatState.Content?, action: suspend () -> Unit = {}) {
-        searchJob?.cancel()
-        state.value = ChatState.Loading(previous)
-        viewModelScope.launch {
-            state.value = try {
+        reloadJob = viewModelScope.launch {
+            _uiState.value = try {
                 action()
-                val channels = repository.channels(previous?.archived ?: false, previous?.topic)
+                val archived = previous?.list?.archived ?: false
+                val topicId = previous?.list?.selectedTopicId
+                val query = previous?.list?.query?.trim().orEmpty()
+                val channels = repository.channels(archived, topicId)
                 val topics = repository.topics()
-                previous?.copy(channels = channels, topics = topics, assigningTopic = false, selected = emptySet(), searchChannels = null,
-                    matches = emptyList(), searchLoading = false)
-                    ?: ChatState.Content(channels, topics)
+                val results = if (query.isEmpty()) null else repository.channels(archived, topicId, query)
+                val matches = if (query.isEmpty()) emptyList() else repository.searchMessages(query, archived)
+
+                val base = previous?.copy(
+                    list = previous.list.copy(
+                        channels = channels,
+                        topics = topics,
+                        assigningTopic = false,
+                        selectedChannelIds = emptySet(),
+                        searchChannels = results,
+                        messageMatches = matches,
+                        searchLoading = false,
+                        searchError = false,
+                    ),
+                ) ?: ChatScreenState.Content(
+                    list = ChatsListState(
+                        channels = channels,
+                        topics = topics,
+                        searchChannels = results,
+                        messageMatches = matches,
+                    ),
+                )
+
+                if (keepOpenChannel) base else base.copy(openChannelId = null, chat = OpenChatState.Idle)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
-                ChatState.Error(previous)
+                ChatScreenState.Error(previous)
             }
         }
+    }
+
+    // ---------- Утилиты ----------
+
+    private fun setContent(content: ChatScreenState.Content) {
+        _uiState.value = content
+    }
+
+    private fun updateContent(transform: (ChatScreenState.Content) -> ChatScreenState.Content) {
+        _uiState.update { if (it is ChatScreenState.Content) transform(it) else it }
     }
 }
