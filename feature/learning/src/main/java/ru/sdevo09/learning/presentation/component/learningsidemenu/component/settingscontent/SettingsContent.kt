@@ -1,4 +1,4 @@
-package ru.sdevo09.learning.presentation.component.settingscontent
+package ru.sdevo09.learning.presentation.component.learningsidemenu.component.settingscontent
 
 import androidx.compose.ui.res.stringResource
 
@@ -20,11 +20,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import ru.sdevo09.design_system.AshinaTheme
+import ru.sdevo09.design_system.component.atom.divider.EditorActionSurface
 
 @Composable
 internal fun SettingsContent(state: SettingsContentState, onIntent: (Boolean) -> Unit, modifier: Modifier = Modifier) {
@@ -34,7 +36,9 @@ internal fun SettingsContent(state: SettingsContentState, onIntent: (Boolean) ->
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.s300)) {
         val dark = state.darkTheme
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 58.dp).border(AshinaTheme.stroke.small, colors.other.borderDefault, androidx.compose.foundation.shape.RoundedCornerShape(AshinaTheme.shape.small)).toggleable(value = dark, role = Role.Switch, onValueChange = { onIntent(it) })
+            Modifier.fillMaxWidth().heightIn(min = 58.dp).border(AshinaTheme.stroke.small, colors.other.borderDefault,
+                RoundedCornerShape(AshinaTheme.shape.small)
+            ).toggleable(value = dark, role = Role.Switch, onValueChange = { onIntent(it) })
                 .padding(horizontal = spacing.s400),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -50,7 +54,7 @@ internal fun SettingsContent(state: SettingsContentState, onIntent: (Boolean) ->
                 Box(Modifier.size(22.dp).background(colors.background.secondary, CircleShape))
             }
         }
-        ru.sdevo09.design_system.component.atom.divider.EditorActionSurface(Modifier.align(Alignment.CenterHorizontally).width(100.dp))
+        EditorActionSurface(Modifier.align(Alignment.CenterHorizontally).width(100.dp))
     }
 }
 

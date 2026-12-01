@@ -1,4 +1,4 @@
-package ru.sdevo09.learning.presentation.component.accountidentity
+package ru.sdevo09.learning.presentation.component.profile.component.accountidentity
 
 import androidx.compose.ui.res.stringResource
 

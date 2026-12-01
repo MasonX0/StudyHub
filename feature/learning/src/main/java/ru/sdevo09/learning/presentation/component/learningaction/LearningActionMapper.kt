@@ -8,7 +8,7 @@ import ru.sdevo09.design_system.core.scheme.alias.scheme.ColorSchemeAlias
 internal data class LearningActionDisplay(val background: Color, val foreground: Color)
 
 internal fun LearningActionState.toDisplay(colors: ColorSchemeAlias): LearningActionDisplay = when {
+    !enabled -> LearningActionDisplay(colors.other.surfacePressed, colors.text.secondary)  // ← сначала disabled
     quick -> LearningActionDisplay(colors.other.noteLowBackground, colors.text.primary)
-    enabled -> LearningActionDisplay(colors.background.tertiary, colors.text.primary)
-    else -> LearningActionDisplay(colors.other.surfacePressed, colors.text.secondary)
+    else -> LearningActionDisplay(colors.background.tertiary, colors.text.primary)
 }

@@ -34,9 +34,6 @@ internal fun NoteEditorHeader(
         ActionIcon(ActionIconState(R.drawable.ic_studyhub_back, stringResource(StudyStrings.string.studyhub_common_back)), { onIntent(NoteEditorHeaderIntent.Back) })
         Text(state.title, Modifier.weight(1f), color = colors.text.primary,
             style = themeTypography.body.emphasized)
-        if (state.deleteBeforeSave) {
-            display.delete?.let { ActionIcon(it, { onIntent(NoteEditorHeaderIntent.Delete) }) }
-        }
         SaveIcon(display.save, onIntent = { onIntent(NoteEditorHeaderIntent.Save) })
         if (!state.deleteBeforeSave) {
             display.delete?.let { ActionIcon(it, { onIntent(NoteEditorHeaderIntent.Delete) }) }

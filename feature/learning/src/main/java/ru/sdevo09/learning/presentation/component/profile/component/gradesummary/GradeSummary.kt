@@ -1,4 +1,4 @@
-package ru.sdevo09.learning.presentation.component.gradesummary
+package ru.sdevo09.learning.presentation.component.profile.component.gradesummary
 
 import androidx.compose.ui.res.stringResource
 

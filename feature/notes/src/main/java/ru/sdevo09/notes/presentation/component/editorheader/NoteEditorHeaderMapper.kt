@@ -16,7 +16,7 @@ internal data class NoteEditorHeaderDisplay(
 
 internal fun NoteEditorHeaderState.toDisplay(localized: Resources) = NoteEditorHeaderDisplay(
     save = SaveIconState(SaveIconStatus.Ready, canSave),
-    delete = ActionIconState(R.drawable.ic_studyhub_notes_delete, localized.getString(StudyLocale.string.studyhub_common_remove), ActionIconStyle.Accent,
+    delete = ActionIconState(R.drawable.ic_studyhub_note_action_delete, localized.getString(StudyLocale.string.studyhub_common_remove), ActionIconStyle.Accent,
         interaction = if (canDelete) InteractionState.Default else InteractionState.Disabled, squared = true)
         .takeIf { showDelete },
 )

@@ -1,6 +1,6 @@
 package ru.sdevo09.learning.presentation.component
 
-import ru.sdevo09.learning.presentation.component.accountidentity.AccountIdentityState
+import ru.sdevo09.learning.presentation.component.profile.component.accountidentity.AccountIdentityState
 
 internal data class ProfileContentState(
     val identity: AccountIdentityState,

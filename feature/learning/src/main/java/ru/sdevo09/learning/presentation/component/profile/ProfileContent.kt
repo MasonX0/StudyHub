@@ -14,8 +14,8 @@ import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.R as DesignR
 import ru.sdevo09.design_system.component.atom.divider.EditorActionSurface
 import ru.sdevo09.learning.R
-import ru.sdevo09.learning.presentation.component.accountidentity.AccountIdentity
-import ru.sdevo09.learning.presentation.component.accountidentity.AccountIdentityState
+import ru.sdevo09.learning.presentation.component.profile.component.accountidentity.AccountIdentity
+import ru.sdevo09.learning.presentation.component.profile.component.accountidentity.AccountIdentityState
 import ru.sdevo09.learning.presentation.model.LearningIntent
 import ru.sdevo09.learning.presentation.model.LearningPage
 

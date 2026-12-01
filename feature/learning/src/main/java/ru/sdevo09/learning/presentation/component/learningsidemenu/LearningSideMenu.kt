@@ -1,4 +1,4 @@
-package ru.sdevo09.learning.presentation.component
+package ru.sdevo09.learning.presentation.component.learningsidemenu
 
 import androidx.compose.ui.res.stringResource
 
@@ -19,17 +19,18 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.R as DesignR
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.tooling.preview.Preview
 import ru.sdevo09.learning.R
+import ru.sdevo09.learning.presentation.component.LearningSideMenuIntent
+import ru.sdevo09.learning.presentation.component.LearningSideMenuState
+import ru.sdevo09.learning.presentation.component.toDisplay
 
 @Composable
-internal fun LearningMenuSheet(state: LearningMenuSheetState, onIntent: (LearningMenuSheetIntent) -> Unit,
-    modifier: Modifier = Modifier) {
+internal fun LearningSideMenu(state: LearningSideMenuState, onIntent: (LearningSideMenuIntent) -> Unit,
+                              modifier: Modifier = Modifier) {
     val (name, actions) = state.toDisplay()
     val colors = AshinaTheme.colorScheme
     val shapes = AshinaTheme.shape
@@ -48,10 +49,12 @@ internal fun LearningMenuSheet(state: LearningMenuSheetState, onIntent: (Learnin
         Row(Modifier.fillMaxWidth().padding(vertical = spacing.s400), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.s300)) {
             Image(painterResource(R.drawable.learning_drawer_profile), null, Modifier.size(60.dp)
-                .clip(RoundedCornerShape(shapes.medium)).clickable(role = Role.Button) { onIntent(LearningMenuSheetIntent.Profile) },
+                .clip(RoundedCornerShape(shapes.medium)).clickable(role = Role.Button) { onIntent(
+                    LearningSideMenuIntent.Profile) },
                 contentScale = ContentScale.Crop)
             Text(name, modifier = Modifier.weight(1f), style = typography.title.emphasized, color = colors.text.primary)
-            Box(Modifier.size(44.dp).clickable(role = Role.Button) { onIntent(LearningMenuSheetIntent.SignOut) },
+            Box(Modifier.size(44.dp).clickable(role = Role.Button) { onIntent(
+                LearningSideMenuIntent.SignOut) },
                 contentAlignment = Alignment.Center) {
                 Image(painterResource(DesignR.drawable.ic_studyhub_learning_drawer_logout), stringResource(R.string.learning_sign_out), Modifier.size(16.dp),
                     colorFilter = ColorFilter.tint(colors.icon.secondary))
@@ -67,5 +70,15 @@ internal fun LearningMenuSheet(state: LearningMenuSheetState, onIntent: (Learnin
                 Text(stringResource(action.label), style = typography.body.emphasized, color = colors.text.primary)
             }
         }
+    }
+}
+@Preview(widthDp = 350, heightDp = 700, showBackground = true)
+@Composable
+private fun LearningSideMenuPreview() {
+    AshinaTheme {
+        LearningSideMenu(
+            LearningSideMenuState(profileName = "Иван Иванов"),
+            onIntent = {},
+        )
     }
 }

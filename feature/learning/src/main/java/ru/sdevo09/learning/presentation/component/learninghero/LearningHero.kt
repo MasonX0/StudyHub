@@ -40,8 +40,8 @@ internal fun LearningHero(state: LearningHeroState, onIntent: () -> Unit, modifi
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.s300),
         ) {
-            Avatar(AvatarState(), modifier = Modifier.size(60.dp))
-            Column(Modifier.weight(1f)) {
+            Avatar(AvatarState(), modifier = Modifier.size(60.dp),rounded = false)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.learning_profile), style = typography.body.emphasized, color = colors.text.primary)
                 Text(display.subtitle, style = typography.label.regular, color = colors.text.secondary)
             }
