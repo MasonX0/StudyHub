@@ -2,9 +2,8 @@ package ru.sdevo09.studyhub.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import ru.sdevo09.auth.presentation.model.AuthIntent
+import ru.sdevo09.auth.presentation.model.AuthUiState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import ru.sdevo09.auth.di.authModule
@@ -22,23 +21,23 @@ import ru.sdevo09.schedule.di.scheduleModule
 fun MainScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
     val context = LocalContext.current.applicationContext
 
-    var previewSignedIn by rememberSaveable { mutableStateOf(false) }
     KoinApplication(application = {
         androidContext(context)
         modules(authModule, scheduleModule, notesModule, chatsModule, learningModule, lessonNotesModule)
     }) {
-        if (previewSignedIn) {
+        val auth: AuthViewModel = koinViewModel()
+        val state by auth.uiState.collectAsStateWithLifecycle()
+        val session = (state as? AuthUiState.SignedIn)?.session
+        if (session != null) {
             SignedInNavigation(
-                userId = "1",
-                sessionKey = 0L,
+                userId = session.userId,
+                sessionKey = session.expiresAt,
                 darkTheme = darkTheme,
                 onThemeChange = onThemeChange,
-                onSignOut = { previewSignedIn = false },
+                onSignOut = { auth.onIntent(AuthIntent.SignOut) },
             )
         } else {
-            val auth: AuthViewModel = koinViewModel()
-            val state by auth.uiState.collectAsStateWithLifecycle()
-            AuthScreen(state, auth::onIntent, auth.effects, onPreviewSignIn = { previewSignedIn = true })
+            AuthScreen(state, auth::onIntent, auth.effects)
         }
     }
 }

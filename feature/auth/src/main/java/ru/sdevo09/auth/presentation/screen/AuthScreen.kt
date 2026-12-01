@@ -68,7 +68,6 @@ fun AuthScreen(
     state: AuthUiState,
     onIntent: (AuthIntent) -> Unit,
     effects: Flow<AuthEffect>,
-    onPreviewSignIn: (() -> Unit)? = null,
 ) {
     val themeTypography = AshinaTheme.typography
     val display = state.toDisplayState(LocalContext.current.resources)
@@ -163,10 +162,9 @@ fun AuthScreen(
                 }
             }
             display.error?.let { Text(it, color = colors.other.noteHigh) }
-            val previewSignIn = onPreviewSignIn?.takeIf { state.form.step == AuthStep.Login }
             PrimaryButton(
                 display.submit,
-                onIntent = { if (previewSignIn != null) previewSignIn() else onIntent(AuthIntent.Submit) },
+                onIntent = { onIntent(AuthIntent.Submit) },
                 modifier = Modifier.fillMaxWidth(),
             )
             if (state.form.step == AuthStep.Email) {
@@ -273,7 +271,6 @@ private fun AuthUiState.toDisplayState(resources: Resources): AuthDisplayState {
         requirements = resources.getString(R.string.auth_requirements).takeIf { reset },
         error = error,
         action = when {
-            login -> AuthDisplayAction(resources.getString(R.string.auth_forgot), AuthIntent.ForgotPassword, !loading)
             code -> AuthDisplayAction(
                 if (form.resendIn > 0) resources.getString(R.string.auth_resend_in, form.resendIn) else resources.getString(R.string.auth_resend),
                 AuthIntent.Resend, !loading && form.resendIn == 0,

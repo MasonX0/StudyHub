@@ -8,7 +8,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 fun buildSessionRetrofit(origin: HttpUrl, store: SessionStore): Retrofit {
-    require(origin.isHttps) { "The API must use HTTPS" }
+    require(origin.isHttps || (ru.sdevo09.auth.BuildConfig.DEBUG && (origin.host() == "127.0.0.1" || origin.host() == "10.0.2.2"))) { "The API must use HTTPS" }
     val client = OkHttpClient.Builder()
         .followRedirects(false)
         .addInterceptor(SessionCookieInterceptor(store, origin))

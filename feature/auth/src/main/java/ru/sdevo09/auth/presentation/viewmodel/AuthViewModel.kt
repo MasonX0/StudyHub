@@ -120,6 +120,8 @@ class AuthViewModel(
                 action()
             } catch (exception: CancellationException) {
                 throw exception
+            } catch (_: java.io.IOException) {
+                state.value = AuthUiState.Error(form, R.string.auth_server_unavailable)
             } catch (_: Exception) {
                 state.value = AuthUiState.Error(state.value.form, R.string.auth_error)
             }

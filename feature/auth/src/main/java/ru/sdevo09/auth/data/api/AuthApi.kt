@@ -12,8 +12,8 @@ import ru.sdevo09.auth.data.dto.ResetPasswordDto
 import ru.sdevo09.auth.data.dto.SessionDto
 
 interface AuthApi {
-    @POST("auth/session") suspend fun signIn(@Body body: CredentialsDto): Response<SessionDto>
-    @DELETE("auth/session") suspend fun signOut()
+    @POST("login") suspend fun signIn(@Body body: CredentialsDto): Response<SessionDto>
+    @POST("logout") suspend fun signOut()
     @POST("auth/password/code") suspend fun sendCode(@Body body: EmailDto)
     @POST("auth/password/verify") suspend fun verifyCode(@Body body: CodeDto): ProofDto
     @POST("auth/password/reset") suspend fun resetPassword(@Body body: ResetPasswordDto)

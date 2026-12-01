@@ -26,7 +26,7 @@ class MockAuthApi : AuthApi {
             check(passwords[body.email]?.let { it == body.password } != false) { "Неверная почта или пароль" }
         }
         val headers = Headers.of("Set-Cookie", "session=${UUID.randomUUID()}; Max-Age=86400; Path=/; Secure; HttpOnly")
-        return Response.success(SessionDto("1", System.currentTimeMillis() + 86_400_000), headers)
+        return Response.success(SessionDto(1, java.time.LocalDateTime.now().plusDays(1).toString()), headers)
     }
 
     override suspend fun signOut() = Unit

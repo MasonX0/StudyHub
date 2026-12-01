@@ -8,7 +8,11 @@ android {
     namespace = "ru.sdevo09.auth"
     compileSdk { version = release(37) }
     defaultConfig { minSdk = 24 }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
+    val apiUrl = providers.gradleProperty("studyhubApiUrl")
+        .orElse("http://10.0.2.2:8080/")
+        .get()
+    defaultConfig { buildConfigField("String", "API_URL", "\"" + apiUrl + "\"") }
 }
 
 dependencies {

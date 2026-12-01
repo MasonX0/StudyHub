@@ -15,7 +15,11 @@ import ru.sdevo09.auth.presentation.viewmodel.AuthViewModel
 
 val authModule = module {
     single { SessionStore(androidContext()) }
-    single<AuthApi> { MockAuthApi() }
+    single {
+        val origin = requireNotNull(okhttp3.HttpUrl.parse(ru.sdevo09.auth.BuildConfig.API_URL))
+        ru.sdevo09.auth.data.session.buildSessionRetrofit(origin, get())
+    }
+    single<AuthApi> { get<retrofit2.Retrofit>().create(AuthApi::class.java) }
     single<AuthRepository> { ApiAuthRepository(get()) }
     viewModel { AuthViewModel(get(), get()) }
 }
