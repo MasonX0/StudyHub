@@ -1,4 +1,4 @@
-package org.svazi.contact.profile.model
+package ru.sdevo09.chats.presentation.viewmodel.util
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +13,7 @@ public object GlobalScope : CoroutineScope {
     /**
      * Returns [EmptyCoroutineContext].
      */
+
     override val coroutineContext: CoroutineContext
         get() = EmptyCoroutineContext
 }
