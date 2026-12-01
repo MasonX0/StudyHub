@@ -1,4 +1,4 @@
-package ru.sdevo09.schedule.presentation.component
+package ru.sdevo09.schedule.presentation.component.schedulesearchcontent
 import ru.sdevo09.design_system.R as StudyLocale
 import androidx.compose.ui.platform.LocalContext
 import ru.sdevo09.design_system.R as StudyStrings
@@ -16,11 +16,14 @@ import ru.sdevo09.design_system.component.atom.button.PrimaryButtonState
 import ru.sdevo09.design_system.component.molecule.search.NoResults
 import ru.sdevo09.design_system.component.molecule.search.SearchField
 import ru.sdevo09.design_system.component.molecule.search.SearchFieldIntent
+import ru.sdevo09.schedule.presentation.component.LessonCard
+import ru.sdevo09.schedule.presentation.component.LessonCardIntent
+import ru.sdevo09.schedule.presentation.component.ScheduleDisplayState
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleIntent
 
 @Composable
 internal fun ScheduleSearchContent(state: ScheduleDisplayState, onIntent: (ScheduleIntent) -> Unit,
-    modifier: Modifier = Modifier) {
+                                   modifier: Modifier = Modifier) {
     val display = state.toSearchDisplay(LocalContext.current.resources)
     val spacing = AshinaTheme.spacing
     LazyColumn(modifier, contentPadding = PaddingValues(start = spacing.s500, end = spacing.s500, top = 10.dp),
@@ -41,7 +44,7 @@ internal fun ScheduleSearchContent(state: ScheduleDisplayState, onIntent: (Sched
             LessonCard(lesson, onIntent = { intent ->
                 when (intent) {
                     is LessonCardIntent.CheckIn -> onIntent(ScheduleIntent.CheckInDemo(intent.lessonId))
-                            is LessonCardIntent.Open -> onIntent(ScheduleIntent.OpenLesson(intent.lessonId))
+                    is LessonCardIntent.Open -> onIntent(ScheduleIntent.OpenLesson(intent.lessonId))
                 }
             })
         }

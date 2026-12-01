@@ -1,4 +1,4 @@
-package ru.sdevo09.schedule.presentation.component
+package ru.sdevo09.schedule.presentation.component.scheduletools
 import androidx.compose.ui.platform.LocalContext
 import ru.sdevo09.schedule.R as FeatureStrings
 import androidx.compose.ui.res.stringResource
@@ -15,6 +15,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.Flow
 import ru.sdevo09.design_system.effect.EffectHandler
+import ru.sdevo09.schedule.presentation.component.LessonDetailsSheet
+import ru.sdevo09.schedule.presentation.component.toLessonSheetState
 import ru.sdevo09.schedule.presentation.model.ScheduleItemState
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleEffect
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleIntent
@@ -50,5 +52,10 @@ internal fun ScheduleEffectHandler(
             }
         }
     }
-    state.toLessonSheetState(LocalContext.current.resources, sheetId)?.let { LessonDetailsSheet(it, onIntent) }
+    state.toLessonSheetState(LocalContext.current.resources, sheetId)?.let {
+        LessonDetailsSheet(
+            it,
+            onIntent
+        )
+    }
 }

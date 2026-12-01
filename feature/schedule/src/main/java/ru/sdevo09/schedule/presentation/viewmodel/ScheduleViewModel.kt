@@ -201,11 +201,11 @@ class ScheduleViewModel(
                     } else emptyList(),
                 ).withActiveLesson()
             } catch (_: TimeoutCancellationException) {
-                ScheduleItemState.Error
+                ScheduleItemState.Error(isOwnGroup = requestedGroup == null)   // ← вот так
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
-                ScheduleItemState.Error
+                ScheduleItemState.Error(isOwnGroup = requestedGroup == null)   // ← и так
             }
         }
     }

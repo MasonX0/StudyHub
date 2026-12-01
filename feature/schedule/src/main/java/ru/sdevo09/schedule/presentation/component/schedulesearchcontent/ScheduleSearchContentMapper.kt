@@ -1,9 +1,10 @@
-package ru.sdevo09.schedule.presentation.component
+package ru.sdevo09.schedule.presentation.component.schedulesearchcontent
 import android.content.res.Resources
 import ru.sdevo09.design_system.R as StudyLocale
 
-import androidx.compose.foundation.layout.*
 import ru.sdevo09.design_system.component.molecule.search.SearchFieldState
+import ru.sdevo09.schedule.presentation.component.LessonCardState
+import ru.sdevo09.schedule.presentation.component.ScheduleDisplayState
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleIntent
 
 internal data class ScheduleSearchDisplay(

@@ -2,7 +2,7 @@ package ru.sdevo09.domain.model
 
 import java.util.Date
 
-data class Test(
+data class TTest(
     val id: String,
     val authorId: String,
     val title: String,

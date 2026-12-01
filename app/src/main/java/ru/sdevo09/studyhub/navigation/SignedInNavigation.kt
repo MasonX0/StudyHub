@@ -38,14 +38,16 @@ import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.component.organism.navigation.BottomBar
 import ru.sdevo09.design_system.component.organism.navigation.BottomBarIntent
 import ru.sdevo09.design_system.component.organism.navigation.BottomBarDestination
+import ru.sdevo09.design_system.component.screen.PlaceholderScreen
 import ru.sdevo09.schedule.presentation.model.ScheduleToolsMode
 import ru.sdevo09.learning.presentation.screen.LearningScreen
 import ru.sdevo09.learning.presentation.model.LearningPage
 import ru.sdevo09.learning.presentation.model.LearningState
 import ru.sdevo09.learning.presentation.viewmodel.LearningViewModel
 import ru.sdevo09.notes.presentation.screen.NotesScreen
-import ru.sdevo09.schedule.presentation.component.ScheduleScreen
-import ru.sdevo09.schedule.presentation.component.toBottomBarAppearance
+import ru.sdevo09.schedule.presentation.screen.ScheduleScreen
+import ru.sdevo09.schedule.presentation.component.scheduletools.toBottomBarAppearance
+import ru.sdevo09.schedule.presentation.model.ScheduleItemState
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleViewModel
 
 @Composable
@@ -114,7 +116,7 @@ internal fun SignedInNavigation(
                 composable<ScheduleRoute> {
                     ScheduleScreen(
                         onAddNote = { id ->
-                            val title = (scheduleState as? ru.sdevo09.schedule.presentation.model.ScheduleItemState.ScheduleContent)
+                            val title = (scheduleState as? ScheduleItemState.ScheduleContent)
                                 ?.schedule?.firstOrNull { it.id == id }?.discipline
                             navController.navigate(NotesRoute(lessonId = id, lessonTitle = title))
                         },
@@ -155,12 +157,9 @@ internal fun SignedInNavigation(
                     LaunchedEffect(route.title) {
                         Toast.makeText(context, route.title, Toast.LENGTH_SHORT).show()
                     }
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            stringResource(StudyLocale.string.studyhub_common_placeholder),
-                            color = colors.text.primary,
-                        )
-                    }
+                    PlaceholderScreen(
+                        onBack = { navController.popBackStack() },
+                    )
                 }
             }
             bottomBar?.let { state ->

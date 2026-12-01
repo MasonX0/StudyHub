@@ -18,6 +18,9 @@ import androidx.compose.ui.unit.dp
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.component.atom.button.PrimaryButton
 import ru.sdevo09.design_system.component.atom.button.PrimaryButtonState
+import ru.sdevo09.schedule.presentation.component.fields.DayHeading
+import ru.sdevo09.schedule.presentation.component.fields.ScheduleGroupHeader
+import ru.sdevo09.schedule.presentation.component.fields.WeekBadge
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleIntent
 
 @Composable
