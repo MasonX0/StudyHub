@@ -51,7 +51,7 @@ internal fun NoteViewer(state: NoteViewerState, onIntent: (NoteViewerIntent) -> 
                         val roleColor = if (state.role == NoteViewerRole.Teacher) colors.other.noteHigh else colors.other.successForeground
                         withStyle(SpanStyle(color = roleColor)) { append(role) }
                     }
-                }, style = typography.body.emphasized, color = colors.text.primary)
+                }, style = typography.title.emphasized, color = colors.text.primary)
             }
         }
         items(display.values) { (label, value) ->

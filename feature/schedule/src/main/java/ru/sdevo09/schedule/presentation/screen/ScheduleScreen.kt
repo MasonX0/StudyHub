@@ -5,11 +5,15 @@ import ru.sdevo09.design_system.R as StudyStrings
 import androidx.compose.ui.res.stringResource
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import ru.sdevo09.design_system.component.atom.button.PrimaryButton
 import ru.sdevo09.design_system.component.atom.button.PrimaryButtonState
 import androidx.compose.material3.Text
@@ -17,6 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import ru.sdevo09.schedule.presentation.model.ScheduleToolsMode
@@ -24,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import ru.sdevo09.design_system.AshinaTheme
+import ru.sdevo09.design_system.R
 import ru.sdevo09.schedule.presentation.component.ScheduleContent
 import ru.sdevo09.schedule.presentation.component.scheduletools.ScheduleEffectHandler
 import ru.sdevo09.schedule.presentation.component.schedulesearchcontent.ScheduleSearchContent
@@ -49,11 +57,32 @@ fun ScheduleScreen(
     val colors = AshinaTheme.colorScheme
     when (val current = state) {
         ScheduleItemState.Loading -> ScheduleLoadingList()
-        ScheduleItemState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+
+        is ScheduleItemState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(start= spacing.s500, end = spacing.s500, bottom = 200.dp),
+                verticalArrangement = Arrangement.spacedBy(spacing.s300),
+            ) {
+                Image(
+                    painter = painterResource(ru.sdevo09.schedule.R.drawable.mockcat),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(300.dp)
+                )
                 Text(stringResource(FeatureStrings.string.schedule_load_failed))
-                PrimaryButton(PrimaryButtonState(stringResource(StudyStrings.string.studyhub_common_retry)), onIntent = { viewModel.onIntent(ScheduleIntent.Retry) }, modifier = Modifier.fillMaxWidth())
-                PrimaryButton(PrimaryButtonState(stringResource(FeatureStrings.string.schedule_own_group)), onIntent = { viewModel.onIntent(ScheduleIntent.OwnGroup) }, modifier = Modifier.fillMaxWidth())
+                PrimaryButton(
+                    PrimaryButtonState(stringResource(StudyStrings.string.studyhub_common_retry)),
+                    onIntent = { viewModel.onIntent(ScheduleIntent.Retry) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (!current.isOwnGroup) {
+                    PrimaryButton(
+                        PrimaryButtonState(stringResource(FeatureStrings.string.schedule_own_group)),
+                        onIntent = { viewModel.onIntent(ScheduleIntent.OwnGroup) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
         is ScheduleItemState.ScheduleContent -> {

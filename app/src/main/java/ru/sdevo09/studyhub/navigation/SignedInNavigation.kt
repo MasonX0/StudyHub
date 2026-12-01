@@ -38,6 +38,7 @@ import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.component.organism.navigation.BottomBar
 import ru.sdevo09.design_system.component.organism.navigation.BottomBarIntent
 import ru.sdevo09.design_system.component.organism.navigation.BottomBarDestination
+import ru.sdevo09.design_system.component.screen.PlaceholderScreen
 import ru.sdevo09.schedule.presentation.model.ScheduleToolsMode
 import ru.sdevo09.learning.presentation.screen.LearningScreen
 import ru.sdevo09.learning.presentation.model.LearningPage
@@ -156,12 +157,9 @@ internal fun SignedInNavigation(
                     LaunchedEffect(route.title) {
                         Toast.makeText(context, route.title, Toast.LENGTH_SHORT).show()
                     }
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            stringResource(StudyLocale.string.studyhub_common_placeholder),
-                            color = colors.text.primary,
-                        )
-                    }
+                    PlaceholderScreen(
+                        onBack = { navController.popBackStack() },
+                    )
                 }
             }
             bottomBar?.let { state ->
