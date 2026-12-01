@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.R
 
@@ -44,5 +45,33 @@ internal fun EditorTextBlock(state: EditorTextBlockState, onIntent: () -> Unit, 
             if (state.text.isNotBlank()) Text(state.text, style = typography.label.regular, color = colors.text.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(painterResource(R.drawable.ic_studyhub_chevron), null, Modifier.size(spacing.s400), tint = colors.icon.secondary)
+    }
+}
+@Preview(widthDp = 350, showBackground = true)
+@Composable
+private fun EditorTextBlockPreview() {
+    AshinaTheme {
+        val spacing = AshinaTheme.spacing
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(spacing.s200),
+        ) {
+            EditorTextBlock(
+                EditorTextBlockState(emoji = "📝", title = "Заголовок блока", text = "Короткое описание содержимого"),
+                onIntent = {},
+            )
+            EditorTextBlock(
+                EditorTextBlockState(emoji = "📌", title = "Без описания", text = ""),
+                onIntent = {},
+            )
+            EditorTextBlock(
+                EditorTextBlockState(
+                    emoji = "🔥",
+                    title = "Очень длинный заголовок, который должен обрезаться многоточием",
+                    text = "И очень длинный текст описания, который тоже обрезается",
+                ),
+                onIntent = {},
+            )
+        }
     }
 }

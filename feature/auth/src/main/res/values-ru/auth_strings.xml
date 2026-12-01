@@ -30,7 +30,7 @@
     <string name="auth_ok">ОК</string>
     <string name="auth_error">Не удалось выполнить действие. Попробуйте ещё раз.</string>
     <string name="auth_language">Язык</string>
-    <string name="auth_version">0.0812 - alpha</string>
+    <string name="auth_version">0.0.1-alpha</string>
     <string name="auth_restore_access">Восстановить доступ</string>
     <string name="auth_change_password">Изменение пароля</string>
     <string name="auth_recovery_email_hint">Укажите почту, к которой привязан ваш аккаунт.</string>

@@ -30,7 +30,7 @@
     <string name="auth_ok">OK</string>
     <string name="auth_error">Could not complete the action. Try again.</string>
     <string name="auth_language">Language</string>
-    <string name="auth_version">0.0812 - alpha</string>
+    <string name="auth_version">0.0.1-alpha</string>
     <string name="auth_restore_access">Restore access</string>
     <string name="auth_change_password">Change password</string>
     <string name="auth_recovery_email_hint">Enter the email associated with your account.</string>
