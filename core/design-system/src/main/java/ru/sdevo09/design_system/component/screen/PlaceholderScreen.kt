@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,19 +64,25 @@ import ru.sdevo09.design_system.component.atom.iconbutton.ActionIconState
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween,
+
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(bottom = 400.dp, top = 40.dp, start = 40.dp, end = 40.dp),
+                    .fillMaxWidth()
+                    .padding(top = 60.dp)
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = themeSpacing.s400), // 40.dp по бокам
             ) {
                 Image(
                     painter = painterResource(R.drawable.mock4),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(300.dp)
+                        .fillMaxWidth()
+                        .aspectRatio(3f / 4)   // всегда 4:3, высота считается от ширины
                         .clip(RoundedCornerShape(40.dp)),
                 )
+
+                Spacer(Modifier.height(themeSpacing.s400)) // отступ между картинкой и подписью
+
                 Text(
                     "В разработке",
                     color = colors.text.primary,
