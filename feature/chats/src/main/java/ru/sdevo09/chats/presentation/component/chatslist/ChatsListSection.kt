@@ -130,7 +130,9 @@ internal fun ChatsListSection(
                             }
                         }
                         ChatTopicFilterIntent.Edit ->
-                            send(ChatIntent.Topics.OpenEdit(list.selectedTopicId ?: ""))
+                            send(ChatIntent.Topics.OpenCreate)
+                        is ChatTopicFilterIntent.Rename -> send(ChatIntent.Topics.OpenEdit(intent.id))
+                        is ChatTopicFilterIntent.Remove -> send(ChatIntent.Topics.OpenDelete(intent.id))
                         ChatTopicFilterIntent.Sort -> send(ChatIntent.List.OpenSort)
                     }
                 },

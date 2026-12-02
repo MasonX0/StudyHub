@@ -14,6 +14,7 @@ android {
 dependencies {
     testImplementation(libs.junit)
     implementation(project(":core:design-system"))
+    implementation(project(":feature:notes"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -23,5 +24,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation("io.insert-koin:koin-compose-viewmodel:4.2.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation("com.squareup.okhttp3:okhttp-sse:3.14.9")
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
 }

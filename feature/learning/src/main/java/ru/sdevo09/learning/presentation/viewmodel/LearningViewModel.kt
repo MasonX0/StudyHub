@@ -67,6 +67,26 @@ class LearningViewModel(private val repository: LearningRepository) : ViewModel(
             }
         }
     }
+    fun refresh() {
+        val current = state.value as? LearningState.Content ?: return
+        if (current.pageLoad == LearningPageLoad.Loading) return
+        pageJob?.cancel()
+        state.value = current.copy(pageLoad = LearningPageLoad.Loading)
+        pageJob = viewModelScope.launch {
+            try {
+                val learning = Learning(repository.profile())
+                val page = current.pages.last()
+                val updated = when (page) {
+                    LearningPage.Group -> learning.copy(classmates = repository.group())
+                    LearningPage.Course, LearningPage.Materials, LearningPage.Courses -> learning.copy(courses = repository.courses())
+                    else -> learning
+                }
+                state.value = current.copy(learning = updated, pageLoad = LearningPageLoad.Ready)
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { state.value = current.copy(pageLoad = LearningPageLoad.Error) }
+        }
+    }
+
     private fun loadPage(content: LearningState.Content) {
         pageJob?.cancel()
         val page = content.pages.last()

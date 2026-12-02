@@ -50,8 +50,8 @@
     <string name="learning_preview_grade">4,6</string>
     <string name="learning_preview_grade_detail">Средний балл · 6 завершённых работ</string>
     <string name="learning_version">0.0812 - alpha</string>
-    <string name="learning_frontend">Android</string>
-    <string name="learning_backend">Бэкенд</string>
+    <string name="learning_frontend">frontend</string>
+    <string name="learning_backend">backend</string>
     <string name="learning_copy_username">Скопировать имя пользователя</string>
     <string name="profile_academic">Учебные данные</string>
     <string name="profile_institute">Институт</string>

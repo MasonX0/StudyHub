@@ -20,7 +20,11 @@ internal fun NoteListState.toDisplay(localized: Resources): NoteListDisplay {
     }
     val sorted = data.notes.sortedByDescending { it.pinned }
     val notes = sorted.mapIndexed { index, note ->
-        NoteListCard(note, NoteCardState(note.title, note.preview.takeIf(String::isNotBlank), note.pinned),
+        NoteListCard(note, NoteCardState(note.title, note.preview.takeIf(String::isNotBlank), note.pinned,
+            date = note.updatedAt?.let { time ->
+                java.text.DateFormat.getDateInstance(java.text.DateFormat.SHORT, localized.configuration.locales[0])
+                    .format(java.util.Date(time))
+            }),
             startsUnpinnedGroup = index > 0 && !note.pinned && sorted[index - 1].pinned)
     }
     val empty = when {

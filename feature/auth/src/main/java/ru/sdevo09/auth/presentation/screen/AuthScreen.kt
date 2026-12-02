@@ -1,6 +1,4 @@
 package ru.sdevo09.auth.presentation.screen
-import ru.sdevo09.design_system.component.molecule.loading.LoadingSkeleton
-import ru.sdevo09.design_system.component.molecule.loading.LoadingSkeletonState
 import ru.sdevo09.design_system.component.atom.pill.Pill
 import ru.sdevo09.design_system.component.atom.pill.PillState
 import ru.sdevo09.design_system.component.state.InteractionState
@@ -68,6 +66,7 @@ fun AuthScreen(
     state: AuthUiState,
     onIntent: (AuthIntent) -> Unit,
     effects: Flow<AuthEffect>,
+    onLanguageChange: (String) -> Unit,
 ) {
     val themeTypography = AshinaTheme.typography
     val display = state.toDisplayState(LocalContext.current.resources)
@@ -91,8 +90,18 @@ fun AuthScreen(
                         ActionIconState(StudyStrings.drawable.ic_studyhub_auth_info, stringResource(R.string.auth_about)),
                         onIntent = { onIntent(AuthIntent.ShowInformation) },
                     )
-                    Box(Modifier.size(44.dp).background(colors.other.accentTint, RoundedCornerShape(shapes.medium)),
+                    val languageMenu = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                    Box(Modifier.size(44.dp).background(colors.other.accentTint, RoundedCornerShape(shapes.medium))
+                        .clickable(role = Role.Button) { languageMenu.value = true },
                         contentAlignment = Alignment.Center) {
+                        androidx.compose.material3.DropdownMenu(languageMenu.value, { languageMenu.value = false }) {
+                            listOf("ru" to "Русский", "en" to "English").forEach { (tag, label) ->
+                                androidx.compose.material3.DropdownMenuItem(text = { Text(label) }, onClick = {
+                                    languageMenu.value = false
+                                    onLanguageChange(tag)
+                                })
+                            }
+                        }
                         Image(painterResource(StudyStrings.drawable.ic_studyhub_auth_language),
                             contentDescription = stringResource(R.string.auth_language),
                             modifier = Modifier.size(spacing.s600), colorFilter = ColorFilter.tint(colors.icon.primary))
@@ -172,7 +181,6 @@ fun AuthScreen(
                 Text(stringResource(R.string.auth_recovery_code_hint), Modifier.align(Alignment.End),
                     style = themeTypography.body.regular, color = colors.text.secondary)
             }
-            if (display.loading) LoadingSkeleton(LoadingSkeletonState(stringResource(StudyStrings.string.studyhub_common_loading), rows = 1))
             display.footer?.let {
                 Text(it, modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = 300.dp),
                     textAlign = TextAlign.Center,

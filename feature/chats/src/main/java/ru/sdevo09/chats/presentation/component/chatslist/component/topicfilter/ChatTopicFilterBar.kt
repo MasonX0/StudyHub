@@ -26,6 +26,21 @@ internal fun ChatTopicFilterBar(
     onIntent: (ChatTopicFilterIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val menuTopic = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    menuTopic.value?.let { id ->
+        ru.sdevo09.design_system.component.organism.sheet.AshinaSheet(
+            ru.sdevo09.design_system.component.organism.sheet.AshinaSheetState(true),
+            onIntent = { menuTopic.value = null }
+        ) {
+            listOf(StudyLocale.string.studyhub_common_edit to ChatTopicFilterIntent.Rename(id),
+                StudyLocale.string.studyhub_common_remove to ChatTopicFilterIntent.Remove(id)).forEach { (label, action) ->
+                androidx.compose.material3.TextButton(onClick = {
+                    menuTopic.value = null
+                    onIntent(action)
+                }, modifier = Modifier.fillMaxWidth()) { androidx.compose.material3.Text(stringResource(label)) }
+            }
+        }
+    }
     val shapes = AshinaTheme.shape
     val themeStroke = AshinaTheme.stroke
     val display = state.toDisplay(LocalContext.current.resources)
@@ -54,7 +69,11 @@ internal fun ChatTopicFilterBar(
             horizontalArrangement = Arrangement.spacedBy(spacing.s200),
         ) {
             items(display.choices) { choice ->
-                Pill(choice.pill, onIntent = { onIntent(choice.intent) })
+                val topicId = choice.intent.id
+                Pill(choice.pill, onIntent = { onIntent(choice.intent) },
+                    onLongClick = if (topicId != null && state.mode == ChatTopicFilterMode.Browse) {
+                        { menuTopic.value = topicId }
+                    } else null)
             }
         }
         ActionIcon(display.create, onIntent = { onIntent(ChatTopicFilterIntent.Edit) })

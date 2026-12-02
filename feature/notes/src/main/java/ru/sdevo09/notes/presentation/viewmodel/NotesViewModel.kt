@@ -169,6 +169,11 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
     )
     private fun change(content: NotesState.Content) { state.value = content }
 
+    fun refresh() {
+        val current = state.value as? NotesState.Content ?: return
+        if (current.note == null && current.topic == null) persist(current) {}
+    }
+
     private fun load() = request(null) {
         val existing = noteId?.let { repository.openNote(it) }
         val initialNote = existing ?: lessonId?.let { newNote() }

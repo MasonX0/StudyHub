@@ -31,6 +31,7 @@ import ru.sdevo09.learning.presentation.model.LearningPage
 import ru.sdevo09.learning.presentation.model.LearningState
 import ru.sdevo09.learning.presentation.viewmodel.LearningViewModel
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun LearningScreen(
     viewModel: LearningViewModel,
@@ -62,43 +63,45 @@ fun LearningScreen(
     }
 
     LearningEffectHandler(viewModel.effects, send, onNotes, onSignOut, onMock, onMenuVisibility) {
-        Scaffold(containerColor = colors.background.secondary,
-            topBar = { LearningHeader(header, onIntent = send) },
-        ) { innerPadding ->
-            Column(
-                Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(
-                        start = spacing.s500,
-                        top = if (isProfile) spacing.s0 else spacing.s500,
-                        end = spacing.s500,
-                        bottom = if (isProfile) spacing.s300 else spacing.s1200 + spacing.s1000,
-                    ),
-                verticalArrangement = Arrangement.spacedBy(spacing.s300),
-            ) {
-                when (current) {
-                    LearningState.Loading -> {
-                        Text(stringResource(R.string.learning_title), style = themeTypography.headline.emphasized, color = colors.text.primary)
-                        LearningHomeSkeleton()
-                    }
-                    LearningState.Error -> {
-                        Text(stringResource(R.string.learning_error), color = colors.text.primary, style = themeTypography.body.regular)
-                        PrimaryButton(
-                            PrimaryButtonState(stringResource(R.string.learning_retry)),
-                            onIntent = { send(LearningIntent.Retry) },
+        androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = current == LearningState.Loading || content?.pageLoad == ru.sdevo09.learning.presentation.model.LearningPageLoad.Loading, onRefresh = { viewModel.refresh() }) {
+            Scaffold(containerColor = colors.background.secondary,
+                topBar = { LearningHeader(header, onIntent = send) },
+            ) { innerPadding ->
+                Column(
+                    Modifier
+                        .padding(innerPadding)
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(
+                            start = spacing.s500,
+                            top = if (isProfile) spacing.s0 else spacing.s500,
+                            end = spacing.s500,
+                            bottom = if (isProfile) spacing.s300 else spacing.s1200 + spacing.s1000,
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(spacing.s300),
+                ) {
+                    when (current) {
+                        LearningState.Loading -> {
+                            Text(stringResource(R.string.learning_title), style = themeTypography.headline.emphasized, color = colors.text.primary)
+                            LearningHomeSkeleton()
+                        }
+                        LearningState.Error -> {
+                            Text(stringResource(R.string.learning_error), color = colors.text.primary, style = themeTypography.body.regular)
+                            PrimaryButton(
+                                PrimaryButtonState(stringResource(R.string.learning_retry)),
+                                onIntent = { send(LearningIntent.Retry) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        is LearningState.Content -> ScreenSlide(
+                            current,
+                            depth = { it.pages.size },
+                            screenKey = { it.pages.last() },
                             modifier = Modifier.fillMaxWidth(),
-                        )
+                        ) { page -> LearningContent(page, send, darkTheme, onThemeChange) }
                     }
-                    is LearningState.Content -> ScreenSlide(
-                        current,
-                        depth = { it.pages.size },
-                        screenKey = { it.pages.last() },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { page -> LearningContent(page, send, darkTheme, onThemeChange) }
                 }
             }
-        }
+    }
     }
 }

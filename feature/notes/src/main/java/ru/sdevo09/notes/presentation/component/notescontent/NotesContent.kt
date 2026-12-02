@@ -67,6 +67,15 @@ internal fun NotesContent(state: NotesState.Content, onIntent: (NotesIntent) -> 
         NoteList(NoteListState(state.data, state.query, state.selectedTopicId, state.selectedNoteIds, state.searchLoading, state.searchFailed), onIntent, modifier)
         return
     }
+    if (display.isTopicEditor) {
+        val controls = requireNotNull(display.controls)
+        TopicEditorScreen(display.title, display.inputValue, controls.canSave,
+            onChange = { onIntent(display.onEdit(it)) }, onBack = { onIntent(NotesIntent.Back) },
+            onSave = { onIntent(controls.save) },
+            onDelete = controls.delete?.let { action -> { onIntent(NotesIntent.AskDelete(action)) } },
+            modifier = modifier)
+        return
+    }
     val spacing = AshinaTheme.spacing
     Box(modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(spacing.s300),
@@ -120,13 +129,6 @@ internal fun NotesContent(state: NotesState.Content, onIntent: (NotesIntent) -> 
                     }
                 }
             }
-            if (display.isTopicEditor) {
-                item {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        EditorActionSurface(Modifier.width(150.dp))
-                    }
-                }
-            }
             display.secondary?.let { action ->
                 item {
                     BlocksHeading(stringResource(StudyStrings.string.studyhub_common_note_blocks))
@@ -155,6 +157,26 @@ internal fun NotesContent(state: NotesState.Content, onIntent: (NotesIntent) -> 
                         onIntent = { onIntent(action.action) })
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun TopicEditorScreen(title: String, name: String, canSave: Boolean,
+    onChange: (String) -> Unit, onBack: () -> Unit, onSave: () -> Unit,
+    onDelete: (() -> Unit)?, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(AshinaTheme.spacing.s300)) {
+        NoteEditorHeader(NoteEditorHeaderState(title, canSave, onDelete != null), onIntent = {
+            when (it) {
+                NoteEditorHeaderIntent.Back -> onBack()
+                NoteEditorHeaderIntent.Save -> onSave()
+                NoteEditorHeaderIntent.Delete -> onDelete?.invoke()
+            }
+        })
+        TextInput(TextInputState(stringResource(StudyStrings.string.studyhub_common_name), name,
+            singleLine = true, placeholder = "-"), onIntent = onChange)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            EditorActionSurface(Modifier.width(150.dp))
         }
     }
 }

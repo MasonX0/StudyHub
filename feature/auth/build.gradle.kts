@@ -9,8 +9,10 @@ android {
     compileSdk { version = release(37) }
     defaultConfig { minSdk = 24 }
     buildFeatures { compose = true; buildConfig = true }
+
+    // Возвращаем 127.0.0.1 для работы через adb reverse
     val apiUrl = providers.gradleProperty("studyhubApiUrl")
-        .orElse("http://10.0.2.2:8080/")
+        .orElse("http://127.0.0.1:8080/")
         .get()
     defaultConfig { buildConfigField("String", "API_URL", "\"" + apiUrl + "\"") }
 }

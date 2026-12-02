@@ -89,7 +89,7 @@
     <string name="studyhub_common_schedule_search_help">Попробуйте фамилию преподавателя, название предмета или дату.</string>
     <string name="studyhub_common_find_group">Найти группу</string>
     <string name="studyhub_common_search_lessons">Поиск занятий</string>
-    <string name="studyhub_common_no_lessons">Нет занятий</string>
+    <string name="studyhub_common_no_lessons">Нет расписания</string>
     <string name="studyhub_common_week">%1$s неделя</string>
     <string name="studyhub_common_subgroup">Подгруппа %1$d</string>
     <string name="studyhub_common_subgroup_room">Подгруппа %1$d · %2$s</string>

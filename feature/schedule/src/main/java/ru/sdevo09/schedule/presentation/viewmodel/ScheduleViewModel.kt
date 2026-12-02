@@ -74,7 +74,7 @@ class ScheduleViewModel(
                 date = intent.date
                 loadSchedule()
             }
-            ScheduleIntent.Retry -> if (state.value is ScheduleItemState.Error) loadSchedule()
+            ScheduleIntent.Retry -> if (state.value != ScheduleItemState.Loading) loadSchedule()
             is ScheduleIntent.OpenLesson -> {
                 selectLesson(intent.id)
                 effectChannel.trySend(ScheduleEffect.ShowLessonDetails(intent.id))
@@ -194,6 +194,7 @@ class ScheduleViewModel(
                     selectedDate = requestedDate,
                     selectedDay = requestedDate?.dayOfWeek,
                     isOwnGroup = requestedGroup == null,
+                    changesById = result.changes.associate { it.id to it.summary },
                     changeSummaries = if (requestedGroup == null) {
                         val now = System.currentTimeMillis()
                         result.changes.filter { it.changedAt in (now - 7 * 86_400_000L)..now }

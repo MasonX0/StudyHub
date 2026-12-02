@@ -24,9 +24,9 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import ru.sdevo09.design_system.AshinaTheme
-import ru.sdevo09.design_system.component.organism.sheet.AshinaSheet
-import ru.sdevo09.design_system.component.organism.sheet.AshinaSheetState
-import ru.sdevo09.design_system.component.molecule.sheetheader.SheetCloseHeader
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Column
 import kotlinx.coroutines.flow.Flow
 import ru.sdevo09.design_system.effect.EffectHandler
 import ru.sdevo09.learning.presentation.component.LearningSideMenuIntent
@@ -89,8 +89,9 @@ internal fun LearningEffectHandler(effects: Flow<LearningEffect>, onIntent: (Lea
             val context = LocalContext.current
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             val copyLabel = stringResource(R.string.learning_copy_username)
-            AshinaSheet(AshinaSheetState(true), onIntent = { dismiss() }) {
-                SheetCloseHeader(stringResource(value.title), onIntent = dismiss)
+            AlertDialog(onDismissRequest = dismiss, title = { Text(stringResource(value.title)) },
+                confirmButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.learning_ok)) } },
+                text = { Column {
                 val contacts = listOf(R.string.learning_backend to "@quandale7dingle", R.string.learning_frontend to "@masonrb")
                 contacts.forEach { (role, username) ->
                     val colors = AshinaTheme.colorScheme
@@ -102,7 +103,7 @@ internal fun LearningEffectHandler(effects: Flow<LearningEffect>, onIntent: (Lea
                             onIntent = { clipboard.setPrimaryClip(ClipData.newPlainText(copyLabel, username)) })
                     }
                 }
-            }
+            } })
         } else {
             NoticeDialog(NoticeDialogState(stringResource(value.title), stringResource(value.message),
                 stringResource(R.string.learning_ok)), onIntent = dismiss)

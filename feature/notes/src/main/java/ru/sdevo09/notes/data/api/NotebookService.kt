@@ -9,7 +9,7 @@ private const val TAG = "NotesAPI" // Тег для фильтрации в Logc
 
 @Serializable internal data class TopicRow(val id: Int? = null, val title: String? = null)
 @Serializable internal data class PreviewRow(val id: Int, val title: String, val preview: String? = null,
-                                             val ownerRole: String? = null, val lessonId: Int? = null, val topicId: Int? = null)
+                                             val ownerRole: String? = null, val lessonId: Int? = null, val topicId: Int? = null, val updatedAt: Long? = null)
 @Serializable internal data class NoteRow(val id: Int? = null, val title: String, val content: String? = null,
                                           val emoji: String? = null, val ownerRole: String? = null, val lesson_id: Int? = null, val topicDto: TopicRow? = null)
 
@@ -17,8 +17,14 @@ internal interface NotebookService {
     @GET("notes/previews") suspend fun previews(): List<PreviewRow>
     @GET("topics/{id}/notes/previews") suspend fun byTopic(@Path("id") id: String): List<PreviewRow>
     @GET("notes/{id}") suspend fun note(@Path("id") id: String): NoteRow
-    @POST("notes") suspend fun create(@Body note: NoteRow): Int
+    @POST("notebook/notes") suspend fun create(@Body note: NoteWriteDto): Int
+    @PUT("notebook/notes/{id}") suspend fun update(@Path("id") id: String, @Body note: NoteWriteDto)
+    @DELETE("notebook/notes/{id}") suspend fun deleteNote(@Path("id") id: String)
+    @GET("notebook/notes/{id}/blocks") suspend fun blocks(@Path("id") id: String): List<BlockDto>
     @PATCH("notes/{id}") suspend fun link(@Path("id") id: String, @Query("lessonId") lesson: Int)
+    @DELETE("notebook/topics/{id}") suspend fun deleteTopic(@Path("id") id: String)
+    @PUT("notebook/topics/{id}") suspend fun renameTopic(@Path("id") id: String, @Body topic: TopicDto)
+    @PUT("notebook/assign-topic") suspend fun assignTopic(@Body assignment: NoteTopicAssignmentDto)
     @GET("topics") suspend fun topics(): List<TopicRow>
     @POST("topics") suspend fun createTopic(@Body topic: TopicRow): Int
 }
@@ -30,7 +36,7 @@ private fun unavailable(operation: String): Nothing {
 
 private fun role(value: String?) = when (value) {
     "TEACHER" -> "teacher"
-    "GROUP_LEADER" -> "group_lead"
+    "STUDENT_LEADER", "GROUP_LEADER" -> "group_lead"
     else -> "personal"
 }
 
@@ -47,7 +53,7 @@ internal class ServerNotes(private val api: NotebookService) : NoteApi {
             Log.d(TAG, "🔍 После фильтрации осталось: ${filtered.size}")
 
             filtered.map { NotePreviewDto(it.id.toString(), it.title, it.preview.orEmpty(), topicId = it.topicId?.toString(),
-                lessonId = it.lessonId?.toString(), authorRole = role(it.ownerRole)) }
+                lessonId = it.lessonId?.toString(), authorRole = role(it.ownerRole), updatedAt = it.updatedAt) }
         } catch (e: Exception) {
             Log.e(TAG, "💥 Ошибка при загрузке списка заметок", e)
             throw e
@@ -60,7 +66,7 @@ internal class ServerNotes(private val api: NotebookService) : NoteApi {
             val note = api.note(id)
             Log.d(TAG, "✅ Заметка получена: ${note.title}")
             NoteDetailsDto(id, note.title, note.topicDto?.id?.toString(), note.lesson_id?.toString(), note.content.orEmpty(),
-                authorRole = role(note.ownerRole))
+                authorRole = role(note.ownerRole), description = note.content.orEmpty())
         } catch (e: Exception) {
             Log.e(TAG, "💥 Ошибка при получении заметки $id", e)
             throw e
@@ -68,25 +74,7 @@ internal class ServerNotes(private val api: NotebookService) : NoteApi {
     }
 
     override suspend fun save(id: String, body: NoteWriteDto) {
-        Log.d(TAG, "▶️ Сохранение заметки. id=$id, title=${body.title}")
-        if (id.toIntOrNull() != null) unavailable("Редактирование существующей заметки (id=$id)")
-
-        try {
-            val content = (listOf(body.description) + body.blocks.flatMap { listOf(it.title, it.text) })
-                .filter { it.isNotBlank() }.joinToString("\n\n")
-
-            val topic = body.topicId?.let { selected ->
-                Log.d(TAG, "🔍 Ищем тему по id=$selected")
-                api.topics().first { it.id.toString() == selected }
-            }
-
-            val newNoteId = api.create(NoteRow(title = body.title, content = content, emoji = body.blocks.firstOrNull()?.emoji,
-                lesson_id = body.lessonId?.toInt(), topicDto = topic))
-            Log.d(TAG, "✅ Заметка создана. Новый ID: $newNoteId")
-        } catch (e: Exception) {
-            Log.e(TAG, "💥 Ошибка при сохранении заметки", e)
-            throw e
-        }
+        if (id.toIntOrNull() == null) api.create(body) else api.update(id, body)
     }
 
     override suspend fun setLesson(id: String, body: NoteLessonUpdateDto) {
@@ -100,24 +88,13 @@ internal class ServerNotes(private val api: NotebookService) : NoteApi {
         }
     }
 
-    override suspend fun assignTopic(body: NoteTopicAssignmentDto): Unit = unavailable("Массовое назначение темы")
+    override suspend fun assignTopic(body: NoteTopicAssignmentDto): Unit = api.assignTopic(body)
     override suspend fun setPinned(id: String, body: NotePinDto): Unit = unavailable("Закрепление заметки")
-    override suspend fun delete(id: String): Unit = unavailable("Удаление заметки")
+    override suspend fun delete(id: String) = api.deleteNote(id)
 }
 
 internal class ServerBlocks(private val api: NotebookService) : NoteBlockApi {
-    override suspend fun list(id: String): List<BlockDto> {
-        Log.d(TAG, "▶️ Запрос блоков для заметки id=$id")
-        return try {
-            val note = api.note(id)
-            val block = BlockDto(id, note.content.orEmpty(), emoji = note.emoji)
-            Log.d(TAG, "✅ Получен 1 блок (контент объединен)")
-            listOf(block)
-        } catch (e: Exception) {
-            Log.e(TAG, "💥 Ошибка при получении блоков", e)
-            throw e
-        }
-    }
+    override suspend fun list(id: String): List<BlockDto> = api.blocks(id)
     override suspend fun replace(id: String, body: List<BlockDto>): Unit = unavailable("Замена блоков")
 }
 
@@ -136,7 +113,7 @@ internal class ServerTopics(private val api: NotebookService) : NoteTopicApi {
 
     override suspend fun save(id: String, body: TopicDto) {
         Log.d(TAG, "▶️ Сохранение темы. id=$id, name=${body.name}")
-        if (id.toIntOrNull() != null) unavailable("Редактирование существующей темы (id=$id)")
+        if (id.toIntOrNull() != null) return api.renameTopic(id, body)
 
         try {
             val newId = api.createTopic(TopicRow(title = body.name))
@@ -147,5 +124,5 @@ internal class ServerTopics(private val api: NotebookService) : NoteTopicApi {
         }
     }
 
-    override suspend fun delete(id: String): Unit = unavailable("Удаление темы")
+    override suspend fun delete(id: String): Unit = api.deleteTopic(id)
 }

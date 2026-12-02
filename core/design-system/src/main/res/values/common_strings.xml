@@ -89,7 +89,7 @@
     <string name="studyhub_common_schedule_search_help">Try a teacher’s surname, subject, or date.</string>
     <string name="studyhub_common_find_group">Find group</string>
     <string name="studyhub_common_search_lessons">Search lessons</string>
-    <string name="studyhub_common_no_lessons">No lessons</string>
+    <string name="studyhub_common_no_lessons">No schedule</string>
     <string name="studyhub_common_week">Week %1$s</string>
     <string name="studyhub_common_subgroup">Subgroup %1$d</string>
     <string name="studyhub_common_subgroup_room">Subgroup %1$d · %2$s</string>

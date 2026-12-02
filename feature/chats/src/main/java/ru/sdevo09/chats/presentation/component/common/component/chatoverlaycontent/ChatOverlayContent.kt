@@ -65,22 +65,15 @@ internal fun ChatOverlayContent(
             )
         }
 
-        ChatOverlay.CreateTopic, is ChatOverlay.EditTopic -> Dialog(
-            onDismissRequest = close,
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-        ) {
-            ChatTopicEditor(
-                ChatTopicEditorState(display.title, draft, display.action != null, display.delete != null),
+        ChatOverlay.CreateTopic, is ChatOverlay.EditTopic -> {
+            androidx.activity.compose.BackHandler(onBack = close)
+            ru.sdevo09.notes.presentation.component.TopicEditorScreen(
+                title = display.title, name = draft, canSave = display.action != null,
+                onChange = { draft = it }, onBack = close,
+                onSave = { display.action?.let(submit) },
+                onDelete = display.delete?.let { action -> { onIntent(action) } },
                 modifier = Modifier.fillMaxSize().background(colors.background.secondary)
                     .safeDrawingPadding().padding(themeSpacing.s500),
-                onIntent = { intent ->
-                    when (intent) {
-                        is ChatTopicEditorIntent.Change -> draft = intent.value
-                        ChatTopicEditorIntent.Close -> close()
-                        ChatTopicEditorIntent.Save -> display.action?.let(submit)
-                        ChatTopicEditorIntent.Delete -> display.delete?.let(onIntent)
-                    }
-                },
             )
         }
 

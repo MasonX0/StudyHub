@@ -29,14 +29,14 @@ internal fun ChatOverlay.toOverlayDisplayState(
         ChatOverlay.CreateTopic -> ChatOverlayDisplayState(
             title = localized.getString(StudyLocale.string.studyhub_common_creating_topic),
             action = name
-                .takeIf { it.isNotEmpty() }
+                .takeIf { it.length in 1..255 }
                 ?.let { ChatIntent.Topics.Create(it) },
         )
 
         is ChatOverlay.EditTopic -> ChatOverlayDisplayState(
             title = localized.getString(StudyLocale.string.studyhub_common_editing_topic),
             action = name
-                .takeIf { it.isNotEmpty() && it != selected?.name }
+                .takeIf { it.length in 1..255 && it != selected?.name }
                 ?.let { ChatIntent.Topics.Rename(id, it) },
             delete = ChatIntent.Topics.OpenDelete(id),
         )

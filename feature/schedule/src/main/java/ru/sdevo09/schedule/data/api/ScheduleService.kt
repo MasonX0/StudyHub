@@ -18,6 +18,7 @@ internal data class Entry(val id: Int, val subject: String, val start: String, v
             "PRACTICE" -> "Практика"
             "LABORATORY" -> "Лабораторная"
             "EXAM" -> "Экзамен"
+            "CONFERENCE" -> "Конференция"
             else -> lessonType
         }
         return LessonPreviewDto(id.toString(), subject, day.dayOfWeek.name, start.take(5) + " - " + end.take(5),
@@ -26,7 +27,12 @@ internal data class Entry(val id: Int, val subject: String, val start: String, v
     }
 }
 
+@Serializable internal data class GroupInfo(val id: Int, val name: String)
+@Serializable internal data class ChangeRow(val id: String, val lessonId: String, val changedAt: Long, val summary: String)
+
 internal interface ScheduleService {
+    @GET("directory/group") suspend fun groupInfo(@Query("query") query: String?): GroupInfo
+    @GET("directory/schedule-changes") suspend fun changes(): List<ChangeRow>
     @GET("schedule") suspend fun own(@Query("from") from: String, @Query("to") to: String): List<Entry>
     @GET("schedule/{id}") suspend fun group(@Path("id") id: Int, @Query("from") from: String, @Query("to") to: String): List<Entry>
 }
@@ -36,10 +42,12 @@ internal class ServerScheduleApi(private val service: ScheduleService) : Schedul
     private suspend fun schedule(group: String?, date: String?): ScheduleDto {
         val from = date?.let(LocalDate::parse) ?: LocalDate.now().with(DayOfWeek.MONDAY)
         val to = if (date == null) from.plusDays(6) else from
+        val info = service.groupInfo(group)
         val rows = if (group == null) service.own(from.toString(), to.toString())
-            else service.group(requireNotNull(group.toIntOrNull()) { "Введите числовой ID группы" }, from.toString(), to.toString())
+            else service.group(info.id, from.toString(), to.toString())
         rows.forEach { entries[it.id.toString()] = it }
-        return ScheduleDto(group.orEmpty(), group.orEmpty(), rows.map { it.preview() })
+        val changes = if (group == null) service.changes().map { ScheduleChangeDto(it.id, it.lessonId, it.changedAt, it.summary) } else emptyList()
+        return ScheduleDto(info.id.toString(), info.name, rows.map { it.preview() }, changes)
     }
     override suspend fun getSchedule(userId: String, date: String?) = schedule(null, date)
     override suspend fun getGroupSchedule(groupName: String, date: String?) = schedule(groupName, date)

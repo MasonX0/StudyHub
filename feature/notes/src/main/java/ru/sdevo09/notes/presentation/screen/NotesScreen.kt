@@ -34,6 +34,7 @@ import ru.sdevo09.notes.presentation.model.NotesIntent
 import ru.sdevo09.notes.presentation.model.NotesState
 import ru.sdevo09.notes.presentation.viewmodel.NotesViewModel
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun NotesScreen(lessonId: String?, noteId: String? = null, userId: String, lessonTitle: String? = null, onBack: () -> Unit) {
     val themeSpacing = AshinaTheme.spacing
@@ -60,7 +61,10 @@ fun NotesScreen(lessonId: String?, noteId: String? = null, userId: String, lesso
                     Text(stringResource(FeatureStrings.string.notes_load_failed))
                     PrimaryButton(PrimaryButtonState(stringResource(StudyStrings.string.studyhub_common_retry)), { send(NotesIntent.Retry) })
                 }
-                is NotesState.Content -> NotesContent(current, send)
+                is NotesState.Content -> if (current.note == null && current.topic == null) {
+                    androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = current.searchLoading,
+                        onRefresh = viewModel::refresh) { NotesContent(current, send) }
+                } else NotesContent(current, send)
             }
         }
     }

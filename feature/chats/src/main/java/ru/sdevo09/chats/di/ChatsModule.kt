@@ -16,9 +16,9 @@ import ru.sdevo09.chats.data.api.ChatTopicApi
 
 val chatsModule = module {
     single { get<retrofit2.Retrofit>().create(ChatService::class.java) }
-    single<ChatTopicApi> { ServerChatTopics() }
+    single<ChatTopicApi> { get<retrofit2.Retrofit>().create(ChatTopicApi::class.java) }
     single<ChannelApi> { ServerChannels(get()) }
     single<MessageApi> { ServerMessages(get()) }
     single<ChatRepository> { ApiChatRepository(get(), get(), get()) }
-    viewModel { ChatViewModel(get()) }
+    viewModel { ChatViewModel(get(), messageEvents(get())) }
 }

@@ -15,6 +15,7 @@ sealed interface ScheduleItemState {
         val selectedDay: java.time.DayOfWeek? = null,
         val isOwnGroup: Boolean = true,
         val changeSummaries: List<String> = emptyList(),
+        val changesById: Map<String, String> = emptyMap(),
         val demoActiveLessonId: String? = null,
         val activeLessonId: String? = null,
     ) : ScheduleItemState

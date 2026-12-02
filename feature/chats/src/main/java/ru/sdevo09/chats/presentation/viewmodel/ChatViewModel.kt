@@ -26,7 +26,30 @@ import ru.sdevo09.chats.presentation.viewmodel.util.previousContentOrSelf
 import ru.sdevo09.chats.presentation.viewmodel.util.shouldKeepOpenChannel
 import java.util.UUID
 
-class ChatViewModel(private val repository: ChatRepository) : ViewModel() {
+class ChatViewModel(private val repository: ChatRepository,
+    private val events: kotlinx.coroutines.flow.Flow<String> = kotlinx.coroutines.flow.emptyFlow()) : ViewModel() {
+
+    suspend fun observeMessages(id: String) {
+        events.collect { channel ->
+            if (channel.isEmpty() || channel == id) {
+                val messages = try { repository.messages(id) }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { return@collect }
+                updateContent { current ->
+                    val chat = current.chat as? OpenChatState.Content
+                    if (current.openChannelId == id && chat != null) current.copy(chat = chat.copy(messages = messages))
+                    else current
+                }
+            }
+        }
+    }
+
+    fun refresh() {
+        val content = _uiState.value as? ChatScreenState.Content
+        val id = content?.openChannelId
+        if (content != null && id != null) openChat(content, id)
+        else if (_uiState.value !is ChatScreenState.Loading) reload(content ?: _uiState.value.previousContentOrSelf())
+    }
 
     private val _uiState = MutableStateFlow<ChatScreenState>(ChatScreenState.Loading())
     val uiState = _uiState.asStateFlow()

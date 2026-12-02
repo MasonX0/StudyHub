@@ -50,7 +50,20 @@ internal fun ScheduleContent(
             if (state.showOwnGroup) PrimaryButton(PrimaryButtonState(stringResource(StudyLocale.string.studyhub_ui_own_group)), onIntent = { onIntent(ScheduleIntent.OwnGroup) }, modifier = Modifier.fillMaxWidth())
 
         }
-        state.emptyMessage?.let { item { Text(it) } }
+        state.emptyMessage?.let { message ->
+            item {
+                if (state.findGroup == null) {
+                    Column(Modifier.fillMaxWidth().fillParentMaxHeight(0.5f),
+                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center) {
+                        androidx.compose.foundation.Image(
+                            androidx.compose.ui.res.painterResource(ru.sdevo09.schedule.R.drawable.mockcat),
+                            contentDescription = null, modifier = Modifier.weight(1f).fillMaxWidth())
+                        Text(message)
+                    }
+                } else Text(message)
+            }
+        }
         items(state.days, key = { it.date.toEpochDay() }) { day ->
             val colors = AshinaTheme.colorScheme
             Column(

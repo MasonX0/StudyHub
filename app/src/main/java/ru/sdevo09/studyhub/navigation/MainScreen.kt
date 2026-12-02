@@ -18,7 +18,7 @@ import ru.sdevo09.notes.di.notesModule
 import ru.sdevo09.schedule.di.scheduleModule
 
 @Composable
-fun MainScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
+fun MainScreen(darkTheme: Boolean, onLanguageChange: (String) -> Unit, onThemeChange: (Boolean) -> Unit) {
     val context = LocalContext.current.applicationContext
 
     KoinApplication(application = {
@@ -37,7 +37,7 @@ fun MainScreen(darkTheme: Boolean, onThemeChange: (Boolean) -> Unit) {
                 onSignOut = { auth.onIntent(AuthIntent.SignOut) },
             )
         } else {
-            AuthScreen(state, auth::onIntent, auth.effects)
+            AuthScreen(state, auth::onIntent, auth.effects, onLanguageChange)
         }
     }
 }

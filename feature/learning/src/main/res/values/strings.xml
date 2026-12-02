@@ -50,8 +50,8 @@
     <string name="learning_preview_grade">4.6</string>
     <string name="learning_preview_grade_detail">Average grade · 6 completed assignments</string>
     <string name="learning_version">0.0812 - alpha</string>
-    <string name="learning_frontend">Android</string>
-    <string name="learning_backend">Backend</string>
+    <string name="learning_frontend">frontend</string>
+    <string name="learning_backend">backend</string>
     <string name="learning_copy_username">Copy username</string>
     <string name="profile_academic">Academic details</string>
     <string name="profile_institute">Institute</string>

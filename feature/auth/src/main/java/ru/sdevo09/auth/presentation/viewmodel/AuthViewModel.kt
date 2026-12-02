@@ -120,6 +120,15 @@ class AuthViewModel(
                 action()
             } catch (exception: CancellationException) {
                 throw exception
+            } catch (error: retrofit2.HttpException) {
+                val message = when {
+                    form.step == AuthStep.Login && error.code() == 401 -> R.string.auth_invalid_credentials
+                    error.code() >= 500 -> R.string.auth_service_error
+                    else -> R.string.auth_error
+                }
+                state.value = AuthUiState.Error(form, message)
+            } catch (_: java.net.SocketTimeoutException) {
+                state.value = AuthUiState.Error(form, R.string.auth_timeout)
             } catch (_: java.io.IOException) {
                 state.value = AuthUiState.Error(form, R.string.auth_server_unavailable)
             } catch (_: Exception) {

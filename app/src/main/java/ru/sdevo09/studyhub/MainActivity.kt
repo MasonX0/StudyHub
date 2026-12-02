@@ -19,7 +19,7 @@ import ru.sdevo09.studyhub.navigation.MainScreen
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
         val configuration = Configuration(newBase.resources.configuration)
-        configuration.setLocale(Locale.forLanguageTag("ru"))
+        configuration.setLocale(Locale.forLanguageTag(newBase.getSharedPreferences("studyhub_appearance", MODE_PRIVATE).getString("language", "ru") ?: "ru"))
         super.attachBaseContext(newBase.createConfigurationContext(configuration))
     }
 
@@ -37,7 +37,12 @@ class MainActivity : ComponentActivity() {
             }
             val darkTheme = darkOverride ?: systemDark
             AshinaTheme(isDarkTheme = darkTheme) {
-                MainScreen(darkTheme = darkTheme, onThemeChange = { dark ->
+                MainScreen(darkTheme = darkTheme, onLanguageChange = { language ->
+                    if (language != resources.configuration.locales[0].language) {
+                        preferences.edit().putString("language", language).apply()
+                        recreate()
+                    }
+                }, onThemeChange = { dark ->
                     preferences.edit().putBoolean("dark_theme", dark).apply()
                     darkOverride = dark
                 })

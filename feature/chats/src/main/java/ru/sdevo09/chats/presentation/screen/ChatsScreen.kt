@@ -1,12 +1,14 @@
 package ru.sdevo09.chats.presentation.screen
 
 import androidx.compose.runtime.*
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.sdevo09.chats.presentation.component.ChatsContent
 import ru.sdevo09.chats.presentation.model.ChatScreenState
 import ru.sdevo09.chats.presentation.viewmodel.ChatViewModel
 import ru.sdevo09.design_system.component.organism.navigation.ScreenSlide
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun ChatsScreen(
     viewModel: ChatViewModel,
@@ -21,6 +23,14 @@ fun ChatsScreen(
             is ChatScreenState.Error -> s.previous
         }
     }
+    val channelId = context?.openChannelId
+    val ready = context?.chat is ru.sdevo09.chats.presentation.model.OpenChatState.Content
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(channelId, ready, lifecycle) {
+        if (channelId != null && ready) lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            viewModel.observeMessages(channelId)
+        }
+    }
     val frame = remember(state, context) { ChatScreenFrame(state, context) }
 
     // Локальное состояние для меню канала — НЕ через ViewModel
@@ -28,20 +38,22 @@ fun ChatsScreen(
     var contextChannelId by remember { mutableStateOf<String?>(null) }
 
     ChatEffectHandler(viewModel.effects, state, viewModel::dispatch, onTeacher) {
-        ScreenSlide(
-            state = frame,
-            depth = { it.depth },
-            screenKey = { it.key },
-        ) { f ->
-            ChatsContent(
-                state = f.state,
-                context = f.content,
-                send = viewModel::dispatch,
-                contextChannelId = contextChannelId,
-                onContextChannelChange = { contextChannelId = it },
-                reserveBottomBarSpace = reserveBottomBarSpace,
-            )
-        }
+        androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = state is ChatScreenState.Loading, onRefresh = { viewModel.refresh() }) {
+            ScreenSlide(
+                state = frame,
+                depth = { it.depth },
+                screenKey = { it.key },
+            ) { f ->
+                ChatsContent(
+                    state = f.state,
+                    context = f.content,
+                    send = viewModel::dispatch,
+                    contextChannelId = contextChannelId,
+                    onContextChannelChange = { contextChannelId = it },
+                    reserveBottomBarSpace = reserveBottomBarSpace,
+                )
+            }
+    }
     }
 }
 

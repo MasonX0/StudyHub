@@ -33,7 +33,7 @@ internal fun ChatEffectHandler(
         }
     }
 
-    content()
+    if (overlay != ChatOverlay.CreateTopic && overlay !is ChatOverlay.EditTopic) content()
 
     overlay?.let {
         ChatOverlayContent(it, currentState as? ChatScreenState.Content, onIntent)
