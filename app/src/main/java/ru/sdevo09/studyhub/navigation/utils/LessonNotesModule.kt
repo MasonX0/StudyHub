@@ -1,4 +1,4 @@
-package ru.sdevo09.studyhub.navigation
+package ru.sdevo09.studyhub.navigation.utils
 
 import org.koin.dsl.module
 import ru.sdevo09.notes.domain.model.NoteLessonOption

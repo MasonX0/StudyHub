@@ -33,8 +33,6 @@ fun ChatsScreen(
     }
     val frame = remember(state, context) { ChatScreenFrame(state, context) }
 
-    // Локальное состояние для меню канала — НЕ через ViewModel
-
     var contextChannelId by remember { mutableStateOf<String?>(null) }
 
     ChatEffectHandler(viewModel.effects, state, viewModel::dispatch, onTeacher) {

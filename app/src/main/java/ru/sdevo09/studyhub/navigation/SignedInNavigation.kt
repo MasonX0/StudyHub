@@ -1,8 +1,5 @@
 package ru.sdevo09.studyhub.navigation
 
-import androidx.compose.ui.res.stringResource
-import ru.sdevo09.design_system.R as StudyLocale
-
 import android.widget.Toast
 import ru.sdevo09.studyhub.BuildConfig
 import androidx.compose.animation.core.tween
@@ -13,7 +10,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +45,14 @@ import ru.sdevo09.schedule.presentation.screen.ScheduleScreen
 import ru.sdevo09.schedule.presentation.component.scheduletools.toBottomBarAppearance
 import ru.sdevo09.schedule.presentation.model.ScheduleItemState
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleViewModel
+import ru.sdevo09.studyhub.navigation.rout.ChatsRoute
+import ru.sdevo09.studyhub.navigation.rout.LearningRoute
+import ru.sdevo09.studyhub.navigation.rout.NotesRoute
+import ru.sdevo09.studyhub.navigation.rout.PlaceholderRoute
+import ru.sdevo09.studyhub.navigation.rout.ScheduleRoute
+import ru.sdevo09.studyhub.navigation.utils.slideDirectionTo
+import ru.sdevo09.studyhub.presentation.utls.toBottomBarState
+import ru.sdevo09.studyhub.presentation.utls.toRoute
 
 @Composable
 internal fun SignedInNavigation(
@@ -77,7 +81,6 @@ internal fun SignedInNavigation(
     val menuVisible = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val learningPage = (learningState as? LearningState.Content)?.pages?.lastOrNull()
 
-    // archived — в list; открытый чат — openChannelId
     val chatShowsBar = chatContent?.list?.archived != true && chatContent?.openChannelId == null
 
     val bottomBar = entry?.destination.toBottomBarState(scheduleState.toBottomBarAppearance())

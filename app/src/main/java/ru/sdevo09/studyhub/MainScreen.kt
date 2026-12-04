@@ -1,4 +1,4 @@
-package ru.sdevo09.studyhub.navigation
+package ru.sdevo09.studyhub
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,6 +16,8 @@ import ru.sdevo09.chats.di.chatsModule
 import ru.sdevo09.learning.di.learningModule
 import ru.sdevo09.notes.di.notesModule
 import ru.sdevo09.schedule.di.scheduleModule
+import ru.sdevo09.studyhub.navigation.SignedInNavigation
+import ru.sdevo09.studyhub.navigation.utils.lessonNotesModule
 
 @Composable
 fun MainScreen(darkTheme: Boolean, onLanguageChange: (String) -> Unit, onThemeChange: (Boolean) -> Unit) {
@@ -23,7 +25,9 @@ fun MainScreen(darkTheme: Boolean, onLanguageChange: (String) -> Unit, onThemeCh
 
     KoinApplication(application = {
         androidContext(context)
-        modules(authModule, scheduleModule, notesModule, chatsModule, learningModule, lessonNotesModule)
+        modules(authModule, scheduleModule, notesModule, chatsModule, learningModule,
+            lessonNotesModule
+        )
     }) {
         val auth: AuthViewModel = koinViewModel()
         val state by auth.uiState.collectAsStateWithLifecycle()

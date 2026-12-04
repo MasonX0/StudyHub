@@ -14,7 +14,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import ru.sdevo09.design_system.AshinaTheme
-import ru.sdevo09.studyhub.navigation.MainScreen
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {

@@ -1,4 +1,4 @@
-package ru.sdevo09.studyhub.navigation
+package ru.sdevo09.studyhub.navigation.rout
 
 import kotlinx.serialization.Serializable
 

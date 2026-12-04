@@ -74,7 +74,6 @@ internal fun ChatsListSection(
             })
         }
 
-        // Search + Archive icon
         if (!list.archived && list.selectedChannelIds.isEmpty()) {
             Row(
                 Modifier.height(68.dp),
