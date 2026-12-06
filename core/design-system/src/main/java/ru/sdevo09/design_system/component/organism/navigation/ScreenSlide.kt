@@ -26,7 +26,7 @@ fun <State> ScreenSlide(
             } else {
                 SlideDirection.Right
             }
-            (slideIntoContainer(direction, tween(150)) togetherWith slideOutOfContainer(direction, tween(150)))
+            (slideIntoContainer(direction, tween(260)) togetherWith slideOutOfContainer(direction, tween(260)))
                 .using(null)
         },
         label = "Screen slide",

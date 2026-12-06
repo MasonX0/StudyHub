@@ -1,5 +1,7 @@
 package ru.sdevo09.notes.presentation.viewmodel
 
+import ru.sdevo09.design_system.component.atom.saveicon.SaveIconStatus
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.util.UUID
@@ -34,7 +36,9 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
     init { load() }
 
     fun dispatch(intent: NotesIntent) {
-        val content = state.value as? NotesState.Content
+        val current = state.value as? NotesState.Content
+        if (current?.saveStatus == SaveIconStatus.Loading) return
+        val content = current?.copy(saveStatus = SaveIconStatus.Ready)
         if (intent == NotesIntent.Navigation.Retry) {
             val previous = (state.value as? NotesState.Error)?.previous
             if (previous != null) state.value = previous else load()
@@ -137,7 +141,7 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
                 change(content.copy(overlay = NotesOverlay.PickLesson(note.lessonId != null)))
             }
             is NotesIntent.Editor.SetNoteLesson -> content.originalNote?.takeIf { it.authorRole == NoteAuthorRole.Personal }?.let { original ->
-                request(content) {
+                updateEditor(content) {
                     repository.setLesson(original.id, intent.lessonId)
                     val saved = repository.openNote(original.id)
                     content.copy(note = content.note?.copy(lessonId = saved.lessonId, lessonContext = saved.lessonContext), originalNote = saved, viewing = false)
@@ -157,10 +161,11 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
             }
             NotesIntent.Editor.SaveNote -> content.note?.takeIf { it.title.isNotBlank() }?.let { draft ->
                 val normalized = draft.copy(title = draft.title.trim())
-                request(content) {
+                updateEditor(content) {
                     val savedId = repository.save(normalized)
-                    val saved = repository.openNote(savedId)
-                    content.copy(data = repository.load(), note = saved, originalNote = saved, viewing = false)
+                    val saved = normalized.copy(id = savedId)
+                    val notes = listOf(saved) + content.data.notes.filter { it.id != savedId }
+                    content.copy(data = content.data.copy(notes = notes), note = saved, originalNote = saved, viewing = false)
                 }
             }
             NotesIntent.Editor.ShowBlockPicker -> if (content.note != null && !content.viewing) {
@@ -251,6 +256,23 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
             } catch (_: Exception) {
                 val current = state.value as? NotesState.Content ?: return@launch
                 change(current.copy(searchLoading = false, searchFailed = true))
+            }
+        }
+    }
+
+    /** Сохраняет черновик, оставляя открытым тот же редактор. */
+    private fun updateEditor(previous: NotesState.Content, work: suspend () -> NotesState.Content) {
+        searchJob?.cancel()
+        change(previous.copy(saveStatus = SaveIconStatus.Loading))
+        viewModelScope.launch {
+            try {
+                change(work().copy(saveStatus = SaveIconStatus.Saved))
+                effectChannel.send(NotesEffect.Feedback())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                change(previous.copy(saveStatus = SaveIconStatus.Error))
+                effectChannel.send(NotesEffect.Feedback(error.localizedMessage ?: error.javaClass.simpleName))
             }
         }
     }

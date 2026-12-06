@@ -75,9 +75,9 @@ fun NotesScreen(lessonId: String?, noteId: String? = null, userId: String, lesso
 private data class NotesScreenFrame(val state: NotesState, val content: NotesState.Content?) {
     val depth: Int get() = when {
         content?.block != null -> if (content.viewing) 2 else 3
-        content?.note != null -> if (content.viewing || content.originalNote == null) 1 else 2
+        content?.note != null -> if (content.viewing) 1 else 2
         content?.topic != null -> 1
         else -> 0
     }
-    val key: Any get() = listOf(content?.note?.id, content?.topic?.id, content?.block?.id, content?.viewing == true)
+    val key: Any get() = listOf(content?.note != null, content?.topic?.id, content?.block?.id, content?.viewing == true)
 }

@@ -59,7 +59,7 @@ internal fun ProfileState.Content.toDisplayState(resources: Resources): ProfileD
                 GradeSummaryState(NumberFormat.getNumberInstance().format(grade.score), resources.getString(R.string.profile_grade_completed, grade.completed))
             },
         )
-        ProfilePage.Group -> display.copy(section = profile.group, members = overview.classmates.orEmpty().map { GroupMemberRowState(it.name, it.birthDate, it.role) })
+        ProfilePage.Group -> display.copy(section = profile.group, members = overview.classmates.orEmpty().map { GroupMemberRowState(it.name, it.birthDate, it.role, it.avatarUrl) })
         ProfilePage.Courses -> display.copy(actions = overview.courses.orEmpty().map {
             ProfileDisplayAction(it.title, ProfileIntent.Navigation.OpenPage(ProfilePage.Course, it.id))
         })

@@ -30,7 +30,7 @@ internal fun NotesState.Content.toNotesDisplayState(localized: Resources): Notes
             if (originalNote == null) localized.getString(StudyLocale.string.studyhub_common_creating_note) else localized.getString(StudyLocale.string.studyhub_common_editing_note),
             localized.getString(StudyLocale.string.studyhub_common_name), draft.title, NotesIntent.Editor::EditNoteTitle,
             description = draft.description,
-            lessonTitle = draft.lessonContext?.title,
+            lessonTitle = draft.lessonContext?.let { listOfNotNull(it.title, it.date, it.room).joinToString(" · ") },
             deleteBeforeSave = true,
             topicLabel = data.topics.firstOrNull { it.id == draft.topicId }?.name ?: localized.getString(StudyLocale.string.studyhub_common_general),
             rows = draft.blocks.map { NotesDisplayRow(it.title.ifBlank { localized.getString(StudyLocale.string.studyhub_common_text_block) }, NotesIntent.Blocks.OpenBlock(it), it.id, it.text, it.emoji) },

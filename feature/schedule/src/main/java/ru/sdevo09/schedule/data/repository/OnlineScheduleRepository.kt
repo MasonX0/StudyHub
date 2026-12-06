@@ -13,20 +13,12 @@ class OnlineScheduleRepository(private val api: ScheduleApi) : ScheduleRepositor
 
     override suspend fun getSchedule(userId: String, date: LocalDate?): Schedule {
         val result = api.getSchedule(userId, date?.toString())
-        return Schedule(
-            result.groupId, result.title, result.lessons.map { it.toDomain() },
-            result.changes.map { ScheduleChange(it.id, it.lessonId, it.changedAt, it.summary) },
-            weekNumber = result.weekNumber ?: result.lessons.firstOrNull()?.weekNumber,
-        )
+        return result.toDomain()
     }
 
     override suspend fun getGroupSchedule(groupName: String, date: LocalDate?): Schedule {
         val result = api.getGroupSchedule(groupName, date?.toString())
-        return Schedule(
-            result.groupId, result.title, result.lessons.map { it.toDomain() },
-            result.changes.map { ScheduleChange(it.id, it.lessonId, it.changedAt, it.summary) },
-            weekNumber = result.weekNumber ?: result.lessons.firstOrNull()?.weekNumber,
-        )
+        return result.toDomain()
     }
 
     override suspend fun getLessonDetails(lessonId: String): LessonDetails =

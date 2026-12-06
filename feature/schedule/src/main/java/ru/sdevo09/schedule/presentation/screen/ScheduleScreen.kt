@@ -18,7 +18,9 @@ import ru.sdevo09.design_system.component.atom.button.PrimaryButton
 import ru.sdevo09.design_system.component.atom.button.PrimaryButtonState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import ru.sdevo09.design_system.component.organism.navigation.ScreenSlide
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,25 +92,32 @@ fun ScheduleScreen(
                 }
             }
             is ScheduleItemState.ScheduleContent -> {
-                val display = current.toDisplayState(LocalContext.current.resources)
-                if (mode == ScheduleToolsMode.Search) {
-                    BackHandler { viewModel.dispatch(ScheduleIntent.Tools.ToggleTools) }
-                    ScheduleSearchContent(display, viewModel::dispatch, Modifier.fillMaxSize())
-                } else {
-                    Box(Modifier.fillMaxSize()) {
-                        ScheduleContent(
-                            display,
-                            onIntent = viewModel::dispatch,
-                            modifier = Modifier.fillMaxSize(),
-                            hasChanges = false,
-                            allowDemoLesson = allowDemoLesson && current.isOwnGroup,
-                        )
-                        ScheduleTools(
-                            ScheduleToolsState(mode, current.selectedDate, LocalDate.now()),
-                            onIntent = viewModel::dispatch,
-                            modifier = Modifier.align(Alignment.BottomEnd)
-                                .padding(start = 26.dp, end = spacing.s600, bottom = 102.dp)
-                        )
+                val resources = LocalContext.current.resources
+                val today = LocalDate.now()
+                val display = remember(current, LocalConfiguration.current, today) {
+                    current.toDisplayState(resources, today)
+                }
+                val searching = mode == ScheduleToolsMode.Search
+                BackHandler(enabled = searching) { viewModel.dispatch(ScheduleIntent.Tools.ToggleTools) }
+                ScreenSlide(searching, depth = { if (it) 1 else 0 }, screenKey = { it }) { search ->
+                    if (search) {
+                        ScheduleSearchContent(display, viewModel::dispatch, Modifier.fillMaxSize())
+                    } else {
+                        Box(Modifier.fillMaxSize()) {
+                            ScheduleContent(
+                                display,
+                                onIntent = viewModel::dispatch,
+                                modifier = Modifier.fillMaxSize(),
+                                hasChanges = false,
+                                allowDemoLesson = allowDemoLesson && current.isOwnGroup,
+                            )
+                            ScheduleTools(
+                                ScheduleToolsState(mode, current.selectedDate, LocalDate.now()),
+                                onIntent = viewModel::dispatch,
+                                modifier = Modifier.align(Alignment.BottomEnd)
+                                    .padding(start = 26.dp, end = spacing.s600, bottom = 102.dp)
+                            )
+                        }
                     }
                 }
             }

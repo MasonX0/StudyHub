@@ -6,6 +6,7 @@ import ru.sdevo09.design_system.component.atom.saveicon.SaveIconState
 internal data class NoteEditorHeaderState(val title: String, val canSave: Boolean, val canDelete: Boolean,
     val deleteBeforeSave: Boolean = false,
     val showDelete: Boolean = canDelete,
+    val saveStatus: ru.sdevo09.design_system.component.atom.saveicon.SaveIconStatus = ru.sdevo09.design_system.component.atom.saveicon.SaveIconStatus.Ready,
 )
 
 internal enum class NoteEditorHeaderIntent { Back, Save, Delete }

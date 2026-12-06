@@ -20,6 +20,7 @@ sealed interface NotesState {
         val selectedTopicId: String? = null,
         val selectedNoteIds: Set<String> = emptySet(),
         val searchLoading: Boolean = false,
+        val saveStatus: ru.sdevo09.design_system.component.atom.saveicon.SaveIconStatus = ru.sdevo09.design_system.component.atom.saveicon.SaveIconStatus.Ready,
         val overlay: NotesOverlay? = null,
         val searchFailed: Boolean = false,
     ) : NotesState

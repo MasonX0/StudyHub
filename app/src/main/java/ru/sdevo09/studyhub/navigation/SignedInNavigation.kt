@@ -4,6 +4,7 @@ import ru.sdevo09.design_system.gesture.horizontalSwipe
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
@@ -51,8 +54,10 @@ internal fun SignedInNavigation(
     var menuVisible by remember { mutableStateOf(false) }
     val bottomBar = entry?.let { current ->
         val schedule = sessionSchedule(navController, current, userId)
-        val scheduleState by schedule.schedule.collectAsStateWithLifecycle()
-        val bar = current.destination.toBottomBarState(scheduleState.toBottomBarAppearance())
+        val appearance by remember(schedule) {
+            schedule.schedule.map { it.toBottomBarAppearance() }.distinctUntilChanged()
+        }.collectAsStateWithLifecycle(schedule.schedule.value.toBottomBarAppearance())
+        val bar = current.destination.toBottomBarState(appearance)
         bar?.takeIf {
             when (it.selected) {
                 BottomBarDestination.Schedule -> {
@@ -61,8 +66,10 @@ internal fun SignedInNavigation(
                 }
                 BottomBarDestination.Chats -> {
                     val chat: ChatViewModel = koinViewModel(viewModelStoreOwner = current)
-                    val state by chat.uiState.collectAsStateWithLifecycle()
-                    state.showsBottomBar()
+                    val visible by remember(chat) {
+                        chat.uiState.map { it.showsBottomBar() }.distinctUntilChanged()
+                    }.collectAsStateWithLifecycle(chat.uiState.value.showsBottomBar())
+                    visible
                 }
                 BottomBarDestination.Profile -> {
                     val profile: ProfileViewModel = koinViewModel(viewModelStoreOwner = current)
@@ -89,7 +96,7 @@ internal fun SignedInNavigation(
         Box(Modifier.fillMaxSize()) {
             StudyHubNavHost(navController, userId, darkTheme, onThemeChange, onSignOut,
                 onMenuVisibility = { menuVisible = it },
-                modifier = Modifier.padding(padding).imePadding().clipToBounds().horizontalSwipe(bottomBar != null) { right ->
+                modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding().clipToBounds().horizontalSwipe(bottomBar != null) { right ->
                     bottomBar?.selected?.let { current ->
                         val next = BottomBarDestination.ordered.indexOf(current) + if (right) -1 else 1
                         BottomBarDestination.ordered.getOrNull(next)?.let(::switchTab)

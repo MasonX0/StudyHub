@@ -1,6 +1,6 @@
 package ru.sdevo09.studyhub.navigation
 
-import android.widget.Toast
+import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,17 +47,27 @@ internal fun StudyHubNavHost(
         enterTransition = {
             slideIntoContainer(
                 initialState.destination.slideDirectionTo(targetState.destination, false),
-                tween(200),
+                tween(260),
             )
         },
-        exitTransition = { androidx.compose.animation.fadeOut(tween(140)) },
+        exitTransition = {
+            slideOutOfContainer(
+                initialState.destination.slideDirectionTo(targetState.destination, false),
+                tween(260),
+            )
+        },
         popEnterTransition = {
             slideIntoContainer(
                 initialState.destination.slideDirectionTo(targetState.destination, true),
-                tween(200),
+                tween(260),
             )
         },
-        popExitTransition = { androidx.compose.animation.fadeOut(tween(140)) },
+        popExitTransition = {
+            slideOutOfContainer(
+                initialState.destination.slideDirectionTo(targetState.destination, true),
+                tween(260),
+            )
+        },
     ) {
         composable<ScheduleRoute> { entry ->
             val schedule = sessionSchedule(navController, entry, userId)
@@ -103,10 +113,8 @@ internal fun StudyHubNavHost(
         }
         composable<PlaceholderRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<PlaceholderRoute>()
-            val context = LocalContext.current
-            LaunchedEffect(route.title) {
-                Toast.makeText(context, route.title, Toast.LENGTH_SHORT).show()
-            }
+            var showFeedback by androidx.compose.runtime.remember(route.title) { androidx.compose.runtime.mutableStateOf(true) }
+            if (showFeedback) ru.sdevo09.design_system.component.molecule.feedbacktoast.TransientFeedbackToast(route.title) { showFeedback = false }
             PlaceholderScreen(
                 onBack = { navController.popBackStack() },
             )

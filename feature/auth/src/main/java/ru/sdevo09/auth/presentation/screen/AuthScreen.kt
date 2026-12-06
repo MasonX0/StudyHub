@@ -11,10 +11,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,7 +25,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -75,10 +72,9 @@ fun AuthScreen(
     val spacing = AshinaTheme.spacing
     val back = { onIntent(AuthIntent.Navigation.Back) }
     BackHandler(enabled = display.back, onBack = back)
-    BoxWithConstraints(Modifier.fillMaxSize().background(colors.background.secondary).safeDrawingPadding().imePadding()) {
-        val availableHeight = maxHeight
+    Box(Modifier.fillMaxSize().background(colors.background.secondary).safeDrawingPadding()) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = availableHeight)
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(start = spacing.s500, end = spacing.s500, bottom = spacing.s500,
                     top = if (display.avatar != null) spacing.s0 else spacing.s500),
             verticalArrangement = Arrangement.spacedBy(spacing.s300),

@@ -48,11 +48,10 @@ internal fun MessageBubble(
     val open = { onIntent(MessageBubbleIntent.ShowReactions(state.message.id)) }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.Bottom) {
-        Image(
-            painterResource(if (state.message.role == MessageRole.Teacher)
-                R.drawable.chat_teacher else R.drawable.chat_lead),
-            contentDescription = display.author, modifier = Modifier.size(40.dp).clickable { onIntent(MessageBubbleIntent.OpenAuthor(display.author)) },
-        )
+        val placeholder = painterResource(if (state.message.role == MessageRole.Teacher) R.drawable.chat_teacher else R.drawable.chat_lead)
+        coil.compose.AsyncImage(model = state.message.avatarUrl, placeholder = placeholder, error = placeholder, fallback = placeholder,
+            contentDescription = display.author, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).clickable { onIntent(MessageBubbleIntent.OpenAuthor(display.author)) })
         Column(
             Modifier.widthIn(max = 280.dp).clip(shape).background(display.background)
                 .then(display.accent?.let { Modifier.border(themeStroke.small, it, shape) } ?: Modifier)

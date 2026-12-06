@@ -18,7 +18,7 @@ val chatsModule = module {
     single { get<retrofit2.Retrofit>().create(OnlineChatApi::class.java) }
     single<ChatTopicApi> { get<retrofit2.Retrofit>().create(OnlineChatTopicApi::class.java) }
     single<ChannelApi> { OnlineChannelDataSource(get()) }
-    single<MessageApi> { OnlineMessageDataSource(get()) }
+    single<MessageApi> { OnlineMessageDataSource(get(), get<retrofit2.Retrofit>().baseUrl()) }
     single<ChatRepository> { OnlineChatRepository(get(), get(), get()) }
     viewModel { ChatViewModel(get(), messageEvents(get())) }
 }

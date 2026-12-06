@@ -9,7 +9,11 @@ internal fun SaveIconState.toSaveIconDisplayState(themeColors: ColorSchemeAlias)
         icon = status.icon,
         description = status.description,
         enabled = this.enabled && status in setOf(SaveIconStatus.Ready, SaveIconStatus.Error),
-        tint = if (this.enabled) colors.icon.primary else colors.other.disabledForeground,
+        tint = when (status) {
+            SaveIconStatus.Saved -> colors.other.successForeground
+            SaveIconStatus.Error -> colors.other.noteHigh
+            else -> if (this.enabled) colors.icon.primary else colors.other.disabledForeground
+        },
         background = colors.other.accentTint,
     )
 }

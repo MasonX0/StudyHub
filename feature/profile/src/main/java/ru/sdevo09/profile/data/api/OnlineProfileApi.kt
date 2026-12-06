@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import retrofit2.http.GET
 import ru.sdevo09.profile.data.dto.*
-import ru.sdevo09.profile.domain.model.GroupMember
+import ru.sdevo09.profile.data.toDomain
 
 @Serializable
 internal data class UserResponse(val name: String, val surname: String, val middleName: String? = null,
@@ -12,7 +12,7 @@ internal data class UserResponse(val name: String, val surname: String, val midd
     val groupName: String? = null, val faculty: String? = null, val program: String? = null, val studyForm: String? = null,
     val academicPerformance: List<AcademicPerformanceDto> = emptyList())
 
-@Serializable internal data class MemberRow(val name: String, val birthDate: String? = null, val role: String)
+@Serializable internal data class MemberRow(val name: String, val birthDate: String? = null, val role: String, val avatarUrl: String? = null)
 
 /** HTTP-контракт для доступа к данным через Retrofit. */
 internal interface OnlineProfileApi {
@@ -27,6 +27,7 @@ internal interface OnlineProfileApi {
 internal class OnlineProfileDataSource(
     private val service: OnlineProfileApi,
     private val resolver: android.content.ContentResolver,
+    private val origin: okhttp3.HttpUrl,
 ) : ProfileApi {
     override suspend fun changeAvatar(uri: String) {
         val image = android.net.Uri.parse(uri)
@@ -46,8 +47,8 @@ internal class OnlineProfileDataSource(
     override suspend fun profile() = service.current().let {
         ProfileDto(listOfNotNull(it.surname, it.name, it.middleName).joinToString(" "), it.groupName.orEmpty(), it.course ?: 0, 0, 0,
             academicPerformance = it.academicPerformance, institute = it.faculty, program = it.program, studyForm = it.studyForm,
-            avatarUrl = it.profilePicture, email = it.email)
+            avatarUrl = it.profilePicture?.let { url -> origin.resolve(url)?.toString() }, email = it.email)
     }
-    override suspend fun group() = service.members().map { GroupMember(it.name, it.birthDate.orEmpty(), it.role.takeIf { role -> role == "STUDENT_LEADER" }?.let { "Староста" }) }
+    override suspend fun group() = service.members().map { it.toDomain(origin) }
     override suspend fun courses() = emptyList<CourseDto>()
 }

@@ -11,7 +11,7 @@ import ru.sdevo09.profile.presentation.viewmodel.ProfileViewModel
 
 val profileModule = module {
     single { get<retrofit2.Retrofit>().create(OnlineProfileApi::class.java) }
-    single<ProfileApi> { OnlineProfileDataSource(get(), get<android.content.Context>().contentResolver) }
+    single<ProfileApi> { OnlineProfileDataSource(get(), get<android.content.Context>().contentResolver, get<retrofit2.Retrofit>().baseUrl()) }
     single<ProfileRepository> { OnlineProfileRepository(get()) }
     viewModel { ProfileViewModel(get()) }
 }

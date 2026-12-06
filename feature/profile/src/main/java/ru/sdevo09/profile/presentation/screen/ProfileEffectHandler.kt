@@ -32,6 +32,7 @@ import ru.sdevo09.design_system.AshinaTheme
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Column
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import ru.sdevo09.design_system.effect.EffectHandler
 import ru.sdevo09.profile.presentation.component.profilesidemenu.ProfileSideMenuIntent
@@ -44,36 +45,34 @@ import ru.sdevo09.profile.presentation.model.ProfilePage
 @Composable
 internal fun ProfileEffectHandler(effects: Flow<ProfileEffect>, onIntent: (ProfileIntent) -> Unit,
     onNotes: () -> Unit, onSignOut: () -> Unit, onMock: (String) -> Unit, onMenuVisibility: (Boolean) -> Unit, profile: ru.sdevo09.profile.domain.model.Profile?, content: @Composable () -> Unit) {
-    var menu by remember { mutableStateOf<ProfileSideMenuState?>(null) }
+    val drawer = key(profile != null) { rememberDrawerState(DrawerValue.Closed) }
+    val scope = rememberCoroutineScope()
     var notice by remember { mutableStateOf<ProfileEffect.Notice?>(null) }
     EffectHandler(effects) { effect ->
         when (effect) {
-            is ProfileEffect.ShowMenu -> menu = ProfileSideMenuState(effect.profileName, profile?.avatarUrl)
-            ProfileEffect.DismissMenu -> { menu = null; notice = null }
+            is ProfileEffect.ShowMenu -> { if (profile != null) scope.launch { drawer.open() } }
+            ProfileEffect.DismissMenu -> { scope.launch { drawer.close() }; notice = null }
             ProfileEffect.OpenNotes -> onNotes()
             ProfileEffect.SignOut -> onSignOut()
             is ProfileEffect.OpenPlaceholder -> onMock(effect.title)
-            is ProfileEffect.Notice -> { menu = null; notice = effect }
+            is ProfileEffect.Notice -> { scope.launch { drawer.close() }; notice = effect }
         }
     }
-    val drawer = rememberDrawerState(DrawerValue.Closed)
 
     DisposableEffect(drawer.currentValue) {
         onMenuVisibility(drawer.currentValue == DrawerValue.Open)
         onDispose { onMenuVisibility(false) }
     }
-    LaunchedEffect(menu) {
-        if (menu == null) drawer.close() else {
-            drawer.open()
-            snapshotFlow { drawer.currentValue }.collect { value ->
-                if (value == DrawerValue.Closed) onIntent(ProfileIntent.Menu.DismissMenu)
-            }
-        }
-    }
-    ModalNavigationDrawer(drawerState = drawer, modifier = Modifier.horizontalSwipe(profile != null && !drawer.isOpen, edgeOnly = true) { onIntent(ProfileIntent.Menu.ShowMenu) }, gesturesEnabled = drawer.isOpen, drawerContent = {
-        (profile?.let { ProfileSideMenuState(it.name, it.avatarUrl) } ?: menu)?.let { state ->
+    ModalNavigationDrawer(
+        drawerState = drawer,
+        modifier = Modifier.horizontalSwipe(profile != null && !drawer.isOpen, edgeOnly = true) {
+            onIntent(ProfileIntent.Menu.ShowMenu)
+        },
+        gesturesEnabled = drawer.isOpen,
+        drawerContent = {
+            val state = profile?.let { ProfileSideMenuState(it.name, it.avatarUrl) }
             androidx.compose.material3.ModalDrawerSheet(modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth(.84f)) {
-                ProfileSideMenu(state, onIntent = { event ->
+                if (state != null) ProfileSideMenu(state, onIntent = { event ->
                     onIntent(
                         when (event) {
                             ProfileSideMenuIntent.Dismiss -> ProfileIntent.Menu.DismissMenu
@@ -86,11 +85,9 @@ internal fun ProfileEffectHandler(effects: Flow<ProfileEffect>, onIntent: (Profi
                     )
                 })
             }
-        }
-    }, content = content)
-    LaunchedEffect(drawer.currentValue) {
-        if (drawer.currentValue == DrawerValue.Open && menu == null) onIntent(ProfileIntent.Menu.ShowMenu)
-    }
+        },
+        content = content,
+    )
     BackHandler(drawer.isOpen) { onIntent(ProfileIntent.Menu.DismissMenu) }
     notice?.let { value ->
         val dismiss = { onIntent(ProfileIntent.Menu.DismissMenu) }

@@ -10,7 +10,7 @@ import ru.sdevo09.design_system.component.atom.saveicon.SaveIconState
 import ru.sdevo09.design_system.component.atom.saveicon.SaveIconStatus
 
 internal fun NoteEditorHeaderState.toDisplay(localized: Resources) = NoteEditorHeaderDisplay(
-    save = SaveIconState(SaveIconStatus.Ready, canSave),
+    save = SaveIconState(saveStatus, canSave),
     delete = ActionIconState(R.drawable.ic_studyhub_note_action_delete, localized.getString(StudyLocale.string.studyhub_common_remove), ActionIconStyle.Accent,
         interaction = if (canDelete) InteractionState.Default else InteractionState.Disabled, squared = true)
         .takeIf { showDelete },

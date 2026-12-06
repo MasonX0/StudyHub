@@ -4,6 +4,8 @@ import androidx.compose.ui.res.stringResource
 
 import ru.sdevo09.profile.R
 
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +44,7 @@ internal fun FeatureRow(state: FeatureRowState, onIntent: () -> Unit, modifier: 
     Row(
         modifier.fillMaxWidth().heightIn(min = 58.dp).clip(shape)
             .background(background).border(stroke.small, colors.other.borderDefault, shape)
+            .clickable(enabled = state.enabled, role = Role.Button, onClick = onIntent)
             .padding(horizontal = spacing.s500),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(spacing.s400),

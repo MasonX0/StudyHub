@@ -39,6 +39,6 @@ class OnlineNotesRepository(
     override suspend fun save(note: Note) = notes.save(note.id, note.toDto())
     override suspend fun setPinned(id: String, pinned: Boolean, pinTopicId: String?) = notes.setPinned(id, NotePinDto(pinned, pinTopicId))
     override suspend fun deleteNote(id: String) = notes.delete(id)
-    override suspend fun save(topic: Topic) = topics.save(topic.id, TopicDto(topic.id, topic.name))
+    override suspend fun save(topic: Topic) = topics.save(topic.id, topic.toDto())
     override suspend fun deleteTopic(id: String) = topics.delete(id)
 }

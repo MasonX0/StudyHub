@@ -94,6 +94,7 @@ internal fun NotesContent(state: NotesState.Content, onIntent: (NotesIntent) -> 
                     Heading(display.title)
                 } else {
                     NoteEditorHeader(NoteEditorHeaderState(display.title, controls.canSave, controls.delete != null,
+                    saveStatus = if (state.block == null) state.saveStatus else ru.sdevo09.design_system.component.atom.saveicon.SaveIconStatus.Ready,
                     deleteBeforeSave = display.deleteBeforeSave, showDelete = controls.delete != null || display.lessonTitle != null),
                         onIntent = { intent ->
                             when (intent) {

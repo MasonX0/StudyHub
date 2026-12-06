@@ -118,7 +118,7 @@ internal fun ProfilePageContent(
                     FeatureRow(
                         FeatureRowState(
                             label = action.label,
-                            enabled = false,
+                            enabled = action.enabled,
                             icon = action.icon,
                         ),
                         onIntent = { onIntent(action.intent) },

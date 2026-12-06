@@ -12,6 +12,7 @@ android {
 }
 
 dependencies {
+    implementation("io.coil-kt:coil-compose:2.7.0")
     testImplementation(libs.junit)
     implementation(project(":core:design-system"))
     implementation(project(":feature:notes"))

@@ -1,5 +1,10 @@
 package ru.sdevo09.profile.presentation.component.profile.component.groupmember
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+
 import androidx.compose.ui.res.stringResource
 
 import ru.sdevo09.profile.R
@@ -26,6 +31,7 @@ internal fun GroupMemberRow(state: GroupMemberRowState, modifier: Modifier = Mod
     val clipboard = LocalClipboardManager.current
     Column(modifier.fillMaxWidth().clickable { clipboard.setText(AnnotatedString(listOfNotNull(state.name, state.details).joinToString(" "))) }.padding(spacing.s300),
         verticalArrangement = Arrangement.spacedBy(spacing.s100)) {
+        state.avatarUrl?.let { ru.sdevo09.profile.presentation.component.profileavatar.ProfileAvatar(it, R.drawable.learning_drawer_profile, Modifier.size(40.dp).clip(CircleShape)) }
         Text(state.name, style = typography.body.emphasized, color = colors.text.primary)
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.s200)) {
             state.details?.let { Text(it, style = typography.label.regular, color = colors.text.secondary) }

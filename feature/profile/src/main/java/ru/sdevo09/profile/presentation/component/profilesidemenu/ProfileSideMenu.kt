@@ -41,10 +41,8 @@ internal fun ProfileSideMenu(state: ProfileSideMenuState, onIntent: (ProfileSide
             .verticalScroll(rememberScrollState()).padding(spacing.s500),
             verticalArrangement = Arrangement.spacedBy(spacing.s200),
         ) {
-        Image(painterResource(R.drawable.learning_drawer_brand), null,
-            Modifier.align(Alignment.CenterHorizontally).size(100.dp).clip(CircleShape), contentScale = ContentScale.Crop)
-        Text(stringResource(R.string.profile_brand), Modifier.align(Alignment.CenterHorizontally), style = typography.display.emphasized,
-            color = colors.other.accentPrimary)
+        Text(stringResource(R.string.profile_brand), style = typography.title.emphasized,
+            color = colors.text.primary)
         Row(Modifier.fillMaxWidth().padding(vertical = spacing.s400), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.s300)) {
             ProfileAvatar(state.avatarUrl, R.drawable.learning_drawer_profile, Modifier.size(60.dp)
@@ -58,6 +56,7 @@ internal fun ProfileSideMenu(state: ProfileSideMenuState, onIntent: (ProfileSide
                     colorFilter = ColorFilter.tint(colors.icon.secondary))
             }
         }
+        androidx.compose.material3.HorizontalDivider()
         actions.forEach { action ->
             Row(Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(shapes.small))
                 .background(colors.other.noteLowBackground).clickable(role = Role.Button) { onIntent(action.intent) }

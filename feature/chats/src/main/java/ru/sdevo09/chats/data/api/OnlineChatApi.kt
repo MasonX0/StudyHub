@@ -10,7 +10,7 @@ import java.time.*
     val teacher get() = listOfNotNull(surname, name, middleName).joinToString(" ")
 }
 @Serializable internal data class MessageRow(val id: Int, val text: String, val priority: String? = null, val sentTime: String? = null,
-    val author: String? = null, val role: String? = null)
+    val author: String? = null, val role: String? = null, val avatarUrl: String? = null)
 @Serializable internal data class Membership(val channelId: Int, val topic: String)
 @Serializable internal data class Assignment(val topic: String?, val ids: List<Int>)
 
@@ -45,11 +45,12 @@ internal class OnlineChannelDataSource(private val api: OnlineChatApi) : Channel
         if (body.pinned != null || body.archived != null) api.updatePreferences(PreferenceUpdate(ids, body.archived, body.pinned, body.pinTopicId))
     }
 }
-internal class OnlineMessageDataSource(private val api: OnlineChatApi) : MessageApi {
+internal class OnlineMessageDataSource(private val api: OnlineChatApi, private val origin: okhttp3.HttpUrl) : MessageApi {
     override suspend fun list(id: String): List<MessageDto> {
         return api.messages(id).map { MessageDto(it.id.toString(), it.author.orEmpty(), it.text,
             role = if (it.role == "STUDENT_LEADER") "group_lead" else "teacher",
             priority = when (it.priority) { "HIGH" -> 3; "MEDIUM" -> 2; "LOW" -> 1; else -> 0 },
+            avatarUrl = it.avatarUrl?.let { url -> origin.resolve(url)?.toString() },
             sentAt = it.sentTime?.let { time -> LocalDateTime.parse(time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() }) }
     }
     override suspend fun search(query: String, archived: Boolean): List<MessageMatchDto> =

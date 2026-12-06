@@ -1,5 +1,8 @@
 package ru.sdevo09.notes.presentation.component
 
+import androidx.compose.runtime.*
+import ru.sdevo09.design_system.component.molecule.feedbacktoast.TransientFeedbackToast
+
 import ru.sdevo09.notes.presentation.component.notecontextmenu.NoteContextMenu
 import ru.sdevo09.notes.presentation.component.notecontextmenu.NoteContextMenuIntent
 import ru.sdevo09.notes.presentation.component.notecontextmenu.NoteContextMenuState
@@ -29,7 +32,19 @@ import ru.sdevo09.notes.presentation.model.NotesIntent
 internal fun NotesEffectHandler(effects: Flow<NotesEffect>, active: NotesOverlay?,
     loadLessons: suspend (java.time.LocalDate) -> List<ru.sdevo09.notes.domain.model.NoteLessonOption>, onIntent: (NotesIntent) -> Unit, onBack: () -> Unit) {
     val dismiss = { onIntent(NotesIntent.Navigation.DismissOverlay) }
-    EffectHandler(effects) { onBack() }
+    var feedback by remember { mutableStateOf<NotesEffect.Feedback?>(null, neverEqualPolicy()) }
+    var sequence by remember { mutableIntStateOf(0) }
+    EffectHandler(effects) { effect ->
+        when (effect) {
+            NotesEffect.NavigateBack -> onBack()
+            is NotesEffect.Feedback -> { feedback = effect; sequence++ }
+        }
+    }
+    feedback?.let { notice ->
+        key(sequence) {
+            TransientFeedbackToast(notice.error ?: stringResource(StudyLocale.string.studyhub_common_saved)) { feedback = null }
+        }
+    }
     when (val overlay = active) {
         is NotesOverlay.NoteMenu -> NoteContextMenu(NoteContextMenuState(overlay.note.pinned, canDetach = overlay.canDetach), onIntent = { intent ->
             dismiss()

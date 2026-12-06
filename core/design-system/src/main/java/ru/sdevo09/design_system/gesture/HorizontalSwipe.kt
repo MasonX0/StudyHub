@@ -1,6 +1,9 @@
 package ru.sdevo09.design_system.gesture
 
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
@@ -18,20 +21,19 @@ fun Modifier.horizontalSwipe(enabled: Boolean, edgeOnly: Boolean = false, onSwip
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             if (edgeOnly && down.position.x > 32.dp.toPx()) return@awaitEachGesture
-            var dragging = false
-            while (true) {
-                val event = awaitPointerEvent()
-                val change = event.changes.singleOrNull() ?: break
-                if (change.id != down.id || change.isConsumed) break
-                val delta = change.position - down.position
-                if (!dragging && abs(delta.y) > viewConfiguration.touchSlop && abs(delta.y) >= abs(delta.x)) break
-                if (!dragging && abs(delta.x) > viewConfiguration.touchSlop && abs(delta.x) > abs(delta.y) &&
-                    (!edgeOnly || delta.x > 0)) dragging = true
-                if (dragging) change.consume()
-                if (!change.pressed) {
-                    if (dragging && abs(delta.x) >= 56.dp.toPx()) action.value(delta.x > 0)
-                    break
+            var distance = 0f
+            val start = awaitHorizontalTouchSlopOrCancellation(down.id) { change, overSlop ->
+                if (!edgeOnly || overSlop > 0f) {
+                    distance = change.position.x - down.position.x
+                    change.consume()
                 }
+            } ?: return@awaitEachGesture
+            val released = horizontalDrag(start.id) { change ->
+                distance += change.positionChange().x
+                change.consume()
+            }
+            if (released && abs(distance) >= 56.dp.toPx() && (!edgeOnly || distance > 0f)) {
+                action.value(distance > 0f)
             }
         }
     }

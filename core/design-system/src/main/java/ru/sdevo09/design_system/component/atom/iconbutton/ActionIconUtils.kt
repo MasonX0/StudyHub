@@ -55,5 +55,5 @@ internal fun ActionIconState.toActionIconDisplayState(hovered: Boolean, pressed:
     val shape = if (style == ActionIconStyle.Accent && !state.squared) CircleShape else RoundedCornerShape(themeShape.medium)
     return ActionIconDisplayState(state.icon, state.description, enabled,
         if (style == ActionIconStyle.Subtle) 34.dp else 44.dp, shape, color, border,
-        if (enabled || style != ActionIconStyle.Surface) colors.icon.primary else other.disabledForeground)
+        if (enabled) colors.icon.primary else other.disabledForeground)
 }
