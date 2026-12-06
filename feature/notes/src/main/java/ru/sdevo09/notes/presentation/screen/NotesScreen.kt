@@ -28,21 +28,22 @@ import org.koin.core.parameter.parametersOf
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.component.molecule.navigation.BackTitleBar
 import ru.sdevo09.design_system.component.molecule.navigation.BackTitleBarState
-import ru.sdevo09.notes.presentation.component.NotesContent
+import ru.sdevo09.notes.presentation.component.notescontent.NotesContent
 import ru.sdevo09.notes.presentation.component.NotesEffectHandler
 import ru.sdevo09.notes.presentation.model.NotesIntent
 import ru.sdevo09.notes.presentation.model.NotesState
 import ru.sdevo09.notes.presentation.viewmodel.NotesViewModel
 
+/** Displays the notebook or a lesson-linked note editor. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun NotesScreen(lessonId: String?, noteId: String? = null, userId: String, lessonTitle: String? = null, onBack: () -> Unit) {
+fun NotesScreen(lessonId: String?, noteId: String? = null, userId: String, lessonTitle: String? = null, createNote: Boolean = false, onBack: () -> Unit) {
     val themeSpacing = AshinaTheme.spacing
     val colors = AshinaTheme.colorScheme
-    val viewModel: NotesViewModel = koinViewModel { parametersOf(lessonId.orEmpty(), noteId.orEmpty(), userId, lessonTitle.orEmpty()) }
+    val viewModel: NotesViewModel = koinViewModel { parametersOf(lessonId.orEmpty(), noteId.orEmpty(), userId, lessonTitle.orEmpty(), createNote) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val send = viewModel::dispatch
-    val back = { send(NotesIntent.Back) }
+    val back = { send(NotesIntent.Navigation.Back) }
     BackHandler(onBack = back)
     var previous by remember { mutableStateOf<NotesState.Content?>(null) }
     val current = state
@@ -59,16 +60,16 @@ fun NotesScreen(lessonId: String?, noteId: String? = null, userId: String, lesso
                 NotesState.Loading -> LoadingSkeleton(LoadingSkeletonState(stringResource(StudyStrings.string.studyhub_common_loading)))
                 is NotesState.Error -> {
                     Text(stringResource(FeatureStrings.string.notes_load_failed))
-                    PrimaryButton(PrimaryButtonState(stringResource(StudyStrings.string.studyhub_common_retry)), { send(NotesIntent.Retry) })
+                    PrimaryButton(PrimaryButtonState(stringResource(StudyStrings.string.studyhub_common_retry)), { send(NotesIntent.Navigation.Retry) })
                 }
                 is NotesState.Content -> if (current.note == null && current.topic == null) {
                     androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = current.searchLoading,
-                        onRefresh = viewModel::refresh) { NotesContent(current, send) }
+                        onRefresh = { send(NotesIntent.Notebook.Refresh) }) { NotesContent(current, send) }
                 } else NotesContent(current, send)
             }
         }
     }
-    NotesEffectHandler(viewModel.effects, send, onBack)
+    NotesEffectHandler(viewModel.effects, content?.overlay, viewModel::lessonOptions, send, onBack)
 }
 
 private data class NotesScreenFrame(val state: NotesState, val content: NotesState.Content?) {

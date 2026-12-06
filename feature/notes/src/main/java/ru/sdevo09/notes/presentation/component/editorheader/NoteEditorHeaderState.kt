@@ -1,8 +1,16 @@
 package ru.sdevo09.notes.presentation.component.editorheader
 
+import ru.sdevo09.design_system.component.atom.iconbutton.ActionIconState
+import ru.sdevo09.design_system.component.atom.saveicon.SaveIconState
+
 internal data class NoteEditorHeaderState(val title: String, val canSave: Boolean, val canDelete: Boolean,
     val deleteBeforeSave: Boolean = false,
     val showDelete: Boolean = canDelete,
 )
 
 internal enum class NoteEditorHeaderIntent { Back, Save, Delete }
+
+internal data class NoteEditorHeaderDisplay(
+    val save: SaveIconState,
+    val delete: ActionIconState?,
+)

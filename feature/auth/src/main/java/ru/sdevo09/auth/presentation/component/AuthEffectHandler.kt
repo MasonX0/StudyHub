@@ -24,7 +24,7 @@ internal fun AuthEffectHandler(effects: Flow<AuthEffect>, onIntent: (AuthIntent)
         }
     }
     info?.let { message ->
-        val close = { onIntent(AuthIntent.DismissInformation) }
+        val close = { onIntent(AuthIntent.Navigation.DismissInformation) }
         NoticeDialog(NoticeDialogState(stringResource(R.string.auth_app_name), stringResource(message),
             stringResource(R.string.auth_ok)), onIntent = close)
     }

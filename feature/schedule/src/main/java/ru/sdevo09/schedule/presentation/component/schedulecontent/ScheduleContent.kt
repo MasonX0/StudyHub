@@ -1,4 +1,8 @@
-package ru.sdevo09.schedule.presentation.component
+package ru.sdevo09.schedule.presentation.component.schedulecontent
+
+import ru.sdevo09.schedule.presentation.component.lessoncard.LessonCard
+import ru.sdevo09.schedule.presentation.component.lessoncard.LessonCardIntent
+import ru.sdevo09.schedule.presentation.component.lessoncard.toLessonAppearance
 import androidx.compose.ui.res.stringResource
 import ru.sdevo09.design_system.R as StudyLocale
 
@@ -18,9 +22,9 @@ import androidx.compose.ui.unit.dp
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.component.atom.button.PrimaryButton
 import ru.sdevo09.design_system.component.atom.button.PrimaryButtonState
-import ru.sdevo09.schedule.presentation.component.fields.DayHeading
-import ru.sdevo09.schedule.presentation.component.fields.ScheduleGroupHeader
-import ru.sdevo09.schedule.presentation.component.fields.WeekBadge
+import ru.sdevo09.schedule.presentation.component.fields.dayheading.DayHeading
+import ru.sdevo09.schedule.presentation.component.fields.schedulegroupheader.ScheduleGroupHeader
+import ru.sdevo09.schedule.presentation.component.fields.weekbadge.WeekBadge
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleIntent
 
 @Composable
@@ -43,11 +47,11 @@ internal fun ScheduleContent(
             ScheduleGroupHeader(
                 state.title,
                 showChanges = hasChanges,
-                onChanges = { onIntent(ScheduleIntent.ShowChanges) },
-                onDemoLesson = { onIntent(ScheduleIntent.CycleDemoActiveLesson) }.takeIf { allowDemoLesson },
+                onChanges = { onIntent(ScheduleIntent.Tools.ShowChanges) },
+                onDemoLesson = { onIntent(ScheduleIntent.Calendar.CycleDemoActiveLesson) }.takeIf { allowDemoLesson },
             )
             state.week?.let { WeekBadge(it) }
-            if (state.showOwnGroup) PrimaryButton(PrimaryButtonState(stringResource(StudyLocale.string.studyhub_ui_own_group)), onIntent = { onIntent(ScheduleIntent.OwnGroup) }, modifier = Modifier.fillMaxWidth())
+            if (state.showOwnGroup) PrimaryButton(PrimaryButtonState(stringResource(StudyLocale.string.studyhub_ui_own_group)), onIntent = { onIntent(ScheduleIntent.Tools.OpenOwnGroup) }, modifier = Modifier.fillMaxWidth())
 
         }
         state.emptyMessage?.let { message ->
@@ -77,8 +81,8 @@ internal fun ScheduleContent(
                 day.lessons.forEach { lesson ->
                     LessonCard(lesson, onIntent = { intent ->
                         when (intent) {
-                            is LessonCardIntent.CheckIn -> onIntent(ScheduleIntent.CheckInDemo(intent.lessonId))
-                            is LessonCardIntent.Open -> onIntent(ScheduleIntent.OpenLesson(intent.lessonId))
+                            is LessonCardIntent.CheckIn -> onIntent(ScheduleIntent.Lesson.CheckInDemo(intent.lessonId))
+                            is LessonCardIntent.Open -> onIntent(ScheduleIntent.Lesson.OpenLesson(intent.lessonId))
                         }
                     })
                 }

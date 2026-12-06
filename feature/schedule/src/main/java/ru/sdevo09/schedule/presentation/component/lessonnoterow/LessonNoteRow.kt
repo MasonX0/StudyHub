@@ -1,4 +1,8 @@
-package ru.sdevo09.schedule.presentation.component
+package ru.sdevo09.schedule.presentation.component.lessonnoterow
+
+import ru.sdevo09.schedule.presentation.component.lessonnotedivider.LessonNoteDivider
+import ru.sdevo09.schedule.presentation.component.lessonteacherrow.toDisplay
+import ru.sdevo09.schedule.presentation.component.scheduletools.toDisplay
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

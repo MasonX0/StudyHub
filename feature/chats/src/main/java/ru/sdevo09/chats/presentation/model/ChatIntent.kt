@@ -1,5 +1,6 @@
 package ru.sdevo09.chats.presentation.model
 
+/** Действия пользователя: каналы, темы и сообщения. */
 sealed interface ChatIntent {
 
     sealed interface List : ChatIntent {
@@ -11,6 +12,7 @@ sealed interface ChatIntent {
     }
     sealed interface Selection : ChatIntent {
         data class ToggleChannel(val id: String) : Selection
+        data object RemoveFromTopic : Selection
         data object StartTopicAssignment : Selection
         data class AssignTopic(val topicId: String) : Selection
         data class OpenArchiveConfirm(val archived: Boolean) : Selection
@@ -32,6 +34,8 @@ sealed interface ChatIntent {
         data class Delete(val id: String) : Topics
     }
     sealed interface Channel : ChatIntent {
+        data class RemoveFromTopic(val id: String) : Channel
+        data class ConfirmArchive(val id: String, val archived: Boolean) : Channel
         data class SelectSingle(val id: String) : Channel
         data class StartTopicAssignmentFor(val id: String) : Channel
         data class SetPinned(val id: String, val pinned: Boolean) : Channel

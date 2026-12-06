@@ -26,6 +26,7 @@ import ru.sdevo09.chats.presentation.viewmodel.util.previousContentOrSelf
 import ru.sdevo09.chats.presentation.viewmodel.util.shouldKeepOpenChannel
 import java.util.UUID
 
+/** Управляет выбором каналов, темами и историей сообщений. */
 class ChatViewModel(private val repository: ChatRepository,
     private val events: kotlinx.coroutines.flow.Flow<String> = kotlinx.coroutines.flow.emptyFlow()) : ViewModel() {
 
@@ -116,6 +117,9 @@ class ChatViewModel(private val repository: ChatRepository,
                     selectedChannelIds = newSelected,
                     assigningTopic = list.assigningTopic && newSelected.isNotEmpty(),
                 )))
+            }
+            ChatIntent.Selection.RemoveFromTopic -> if (list.selectedTopicId != null && list.selectedChannelIds.isNotEmpty()) {
+                reload(content, keepOpenChannel = content.shouldKeepOpenChannel()) { repository.update(list.selectedChannelIds) }
             }
             ChatIntent.Selection.StartTopicAssignment -> if (!list.archived && list.selectedChannelIds.isNotEmpty()) {
                 _effects.trySend(ChatEffect.DismissOverlay)
@@ -213,6 +217,15 @@ class ChatViewModel(private val repository: ChatRepository,
         val content = _uiState.value.contentOrNull() ?: return
         val list = content.list
         when (intent) {
+            is ChatIntent.Channel.RemoveFromTopic -> if (list.selectedTopicId != null) {
+                reload(content, keepOpenChannel = content.shouldKeepOpenChannel()) {
+                    repository.update(setOf(intent.id))
+                }
+            }
+            is ChatIntent.Channel.ConfirmArchive -> {
+                setContent(content.copy(list = list.copy(selectedChannelIds = setOf(intent.id), assigningTopic = false)))
+                _effects.trySend(ChatEffect.ShowOverlay(ChatOverlay.ConfirmArchive(intent.archived)))
+            }
             is ChatIntent.Channel.SelectSingle -> setContent(content.copy(list = list.copy(
                 selectedChannelIds = setOf(intent.id),
                 assigningTopic = false,

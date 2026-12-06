@@ -4,12 +4,12 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 import ru.sdevo09.auth.data.mock.MockAuthApi
-import ru.sdevo09.auth.data.repository.ApiAuthRepository
+import ru.sdevo09.auth.data.repository.OnlineAuthRepository
 
 class AuthContractTest {
     @Test
     fun signsInWithSessionCookieAndAcceptsAnySixDigitMockCode() = runBlocking {
-        val auth = ApiAuthRepository(MockAuthApi())
+        val auth = OnlineAuthRepository(MockAuthApi())
         val email = "student@example.com"
         val earlier = System.currentTimeMillis()
         val session = auth.signIn(email, "initial")

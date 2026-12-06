@@ -16,5 +16,5 @@ internal fun NotesState.Content.hasUnsavedDraft(): Boolean {
     val draft = note ?: return false
     return originalNote?.let { it != draft }
         ?: (draft.title.isNotBlank() || draft.description.isNotBlank() || draft.blocks.isNotEmpty() ||
-            draft.topicId != selectedTopicId)
+            draft.emoji != null || draft.topicId != selectedTopicId)
 }

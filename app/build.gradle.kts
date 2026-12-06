@@ -49,7 +49,7 @@ dependencies {
     implementation(project(":feature:auth"))
     implementation(project(":feature:notes"))
     implementation(project(":feature:chats"))
-    implementation(project(":feature:learning"))
+    implementation(project(":feature:profile"))
     implementation("io.insert-koin:koin-android:4.2.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
     implementation(platform(libs.androidx.compose.bom))

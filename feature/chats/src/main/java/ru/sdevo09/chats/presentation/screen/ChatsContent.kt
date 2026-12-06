@@ -1,4 +1,4 @@
-package ru.sdevo09.chats.presentation.component
+package ru.sdevo09.chats.presentation.screen
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background

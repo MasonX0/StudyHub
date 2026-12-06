@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import ru.sdevo09.chats.presentation.component.chat.component.ReadOnlyFooter
+import ru.sdevo09.chats.presentation.component.chat.component.readonlyfooter.ReadOnlyFooter
 import ru.sdevo09.chats.R as FeatureStrings
 import ru.sdevo09.chats.presentation.component.chat.component.channelheader.ChannelHeader
 import ru.sdevo09.chats.presentation.component.chat.component.channelheader.ChannelHeaderIntent
@@ -17,8 +17,8 @@ import ru.sdevo09.chats.presentation.component.chat.component.channelheader.Chan
 import ru.sdevo09.chats.presentation.component.chat.component.messagebubble.MessageBubble
 import ru.sdevo09.chats.presentation.component.chat.component.messagebubble.MessageBubbleIntent
 import ru.sdevo09.chats.presentation.component.chat.component.messagebubble.MessageBubbleState
-import ru.sdevo09.chats.presentation.component.toChannelDate
-import ru.sdevo09.chats.presentation.component.toChannelDateLabel
+import ru.sdevo09.chats.presentation.component.common.utils.toChannelDate
+import ru.sdevo09.chats.presentation.component.common.utils.toChannelDateLabel
 import ru.sdevo09.chats.presentation.model.ChatIntent
 import ru.sdevo09.chats.presentation.model.OpenChatState
 import ru.sdevo09.chats.presentation.model.ChatScreenState

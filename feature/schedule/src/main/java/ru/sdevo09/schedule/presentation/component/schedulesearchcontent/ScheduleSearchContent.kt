@@ -1,4 +1,6 @@
 package ru.sdevo09.schedule.presentation.component.schedulesearchcontent
+
+import ru.sdevo09.schedule.presentation.model.GroupSearchStatus
 import ru.sdevo09.design_system.R as StudyLocale
 import androidx.compose.ui.platform.LocalContext
 import ru.sdevo09.design_system.R as StudyStrings
@@ -16,9 +18,9 @@ import ru.sdevo09.design_system.component.atom.button.PrimaryButtonState
 import ru.sdevo09.design_system.component.molecule.search.NoResults
 import ru.sdevo09.design_system.component.molecule.search.SearchField
 import ru.sdevo09.design_system.component.molecule.search.SearchFieldIntent
-import ru.sdevo09.schedule.presentation.component.LessonCard
-import ru.sdevo09.schedule.presentation.component.LessonCardIntent
-import ru.sdevo09.schedule.presentation.component.ScheduleDisplayState
+import ru.sdevo09.schedule.presentation.component.lessoncard.LessonCard
+import ru.sdevo09.schedule.presentation.component.lessoncard.LessonCardIntent
+import ru.sdevo09.schedule.presentation.component.schedulecontent.ScheduleDisplayState
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleIntent
 
 @Composable
@@ -31,20 +33,31 @@ internal fun ScheduleSearchContent(state: ScheduleDisplayState, onIntent: (Sched
         item {
             SearchField(display.field, autoFocus = true, onIntent = { intent ->
                 when (intent) {
-                    is SearchFieldIntent.Change -> onIntent(ScheduleIntent.Search(intent.query))
+                    is SearchFieldIntent.Change -> onIntent(ScheduleIntent.Tools.Search(intent.query))
                     SearchFieldIntent.Submit -> display.submit?.let(onIntent)
-                    SearchFieldIntent.Close -> onIntent(ScheduleIntent.ToggleTools)
+                    SearchFieldIntent.Close -> onIntent(ScheduleIntent.Tools.ToggleTools)
                 }
             }, modifier = Modifier.fillMaxWidth().padding(end = spacing.s400))
         }
-        if (display.empty) item {
+        items(display.groups) { name ->
+            PrimaryButton(PrimaryButtonState(name),
+                { onIntent(ScheduleIntent.Tools.FindGroup(name)) }, Modifier.fillMaxWidth())
+        }
+        if (display.status == GroupSearchStatus.Loading) item {
+            androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
+        if (display.status == GroupSearchStatus.Failed) item {
+            PrimaryButton(PrimaryButtonState(stringResource(ru.sdevo09.schedule.R.string.schedule_retry_group_search)),
+                { onIntent(ScheduleIntent.Tools.Search(display.field.query)) }, Modifier.fillMaxWidth())
+        }
+        if (display.showEmpty) item {
             NoResults(stringResource(StudyStrings.string.studyhub_common_no_results), stringResource(StudyLocale.string.studyhub_common_schedule_search_help))
         }
         items(display.lessons, key = { it.id }) { lesson ->
             LessonCard(lesson, onIntent = { intent ->
                 when (intent) {
-                    is LessonCardIntent.CheckIn -> onIntent(ScheduleIntent.CheckInDemo(intent.lessonId))
-                    is LessonCardIntent.Open -> onIntent(ScheduleIntent.OpenLesson(intent.lessonId))
+                    is LessonCardIntent.CheckIn -> onIntent(ScheduleIntent.Lesson.CheckInDemo(intent.lessonId))
+                    is LessonCardIntent.Open -> onIntent(ScheduleIntent.Lesson.OpenLesson(intent.lessonId))
                 }
             })
         }

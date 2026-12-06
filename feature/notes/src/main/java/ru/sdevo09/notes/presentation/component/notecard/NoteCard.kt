@@ -1,4 +1,4 @@
-package ru.sdevo09.notes.presentation.component
+package ru.sdevo09.notes.presentation.component.notecard
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

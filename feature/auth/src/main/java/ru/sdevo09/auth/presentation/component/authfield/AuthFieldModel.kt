@@ -1,4 +1,7 @@
-package ru.sdevo09.auth.presentation.component
+package ru.sdevo09.auth.presentation.component.authfield
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.VisualTransformation
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -20,3 +23,11 @@ internal sealed interface AuthFieldIntent {
     data class Edit(val text: String) : AuthFieldIntent
     data object ToggleVisibility : AuthFieldIntent
 }
+
+internal data class AuthFieldDisplayState(
+    val placeholder: String?,
+    val caption: String?,
+    val outline: Color,
+    val foreground: Color,
+    val transformation: VisualTransformation,
+)

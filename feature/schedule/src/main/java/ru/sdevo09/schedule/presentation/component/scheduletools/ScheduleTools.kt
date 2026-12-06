@@ -21,9 +21,11 @@ import java.time.LocalDate
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.component.molecule.calendar.DateStrip
 import ru.sdevo09.design_system.component.molecule.calendar.DateStripIntent
-import ru.sdevo09.schedule.presentation.component.ScheduleToolButton
-import ru.sdevo09.schedule.presentation.component.ScheduleToolsState
-import ru.sdevo09.schedule.presentation.component.toDisplay
+import ru.sdevo09.schedule.presentation.component.scheduletools.ScheduleToolButton
+import ru.sdevo09.schedule.presentation.component.scheduletools.ScheduleToolsState
+import ru.sdevo09.schedule.presentation.component.lessonnoterow.toDisplay
+import ru.sdevo09.schedule.presentation.component.lessonteacherrow.toDisplay
+import ru.sdevo09.schedule.presentation.component.scheduletools.toDisplay
 import ru.sdevo09.schedule.presentation.model.ScheduleToolsMode
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleIntent
 
@@ -60,7 +62,7 @@ internal fun ScheduleTools(
                     strip,
                     onIntent = { event ->
                         when (event) {
-                            is DateStripIntent.Select -> onIntent(ScheduleIntent.SelectDate(LocalDate.parse(event.key)))
+                            is DateStripIntent.Select -> onIntent(ScheduleIntent.Calendar.SelectDate(LocalDate.parse(event.key)))
                         }
                     },
                     modifier = Modifier.weight(1f),
@@ -87,7 +89,7 @@ private fun ScheduleTool(
     val stroke = themeStroke.small
     val isEnabled = button.action != null
 
-    val isToggle = button.action == ScheduleIntent.ToggleTools
+    val isToggle = button.action == ScheduleIntent.Tools.ToggleTools
     val rotation = if (isToggle) {
         if (expanded) 0f else 180f
     } else 0f

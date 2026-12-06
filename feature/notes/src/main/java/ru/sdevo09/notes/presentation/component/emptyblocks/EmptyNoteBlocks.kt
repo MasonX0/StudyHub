@@ -1,4 +1,4 @@
-package ru.sdevo09.notes.presentation.component
+package ru.sdevo09.notes.presentation.component.emptyblocks
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable

@@ -7,6 +7,10 @@ import ru.sdevo09.schedule.data.dto.LessonDetailsDto
 import ru.sdevo09.schedule.data.dto.ScheduleDto
 
 interface ScheduleApi {
+    /** Finds groups matching the entered name or ID. */
+    @GET("directory/groups")
+    suspend fun searchGroups(@Query("query") query: String): List<String>
+
     @GET("users/{userId}/schedule")
     suspend fun getSchedule(@Path("userId") userId: String, @Query("date") date: String?): ScheduleDto
 

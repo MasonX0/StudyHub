@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import ru.sdevo09.design_system.AshinaTheme
 
+/** Hosts the application and applies the saved appearance settings. */
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
         val configuration = Configuration(newBase.resources.configuration)
@@ -36,7 +37,7 @@ class MainActivity : ComponentActivity() {
             }
             val darkTheme = darkOverride ?: systemDark
             AshinaTheme(isDarkTheme = darkTheme) {
-                MainScreen(darkTheme = darkTheme, onLanguageChange = { language ->
+                StudyHubApp(darkTheme = darkTheme, onLanguageChange = { language ->
                     if (language != resources.configuration.locales[0].language) {
                         preferences.edit().putString("language", language).apply()
                         recreate()

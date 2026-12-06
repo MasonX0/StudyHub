@@ -26,8 +26,8 @@ import ru.sdevo09.design_system.component.atom.divider.EditorActionSurface
 import ru.sdevo09.design_system.component.atom.iconbutton.ActionIcon
 import ru.sdevo09.design_system.component.atom.iconbutton.ActionIconState
 import ru.sdevo09.notes.domain.model.Block
-import ru.sdevo09.notes.presentation.component.BlocksHeading
-import ru.sdevo09.notes.presentation.component.NoteBlockRow
+import ru.sdevo09.notes.presentation.component.blocksheading.BlocksHeading
+import ru.sdevo09.notes.presentation.component.noteblockrow.NoteBlockRow
 
 @Composable
 internal fun NoteViewer(state: NoteViewerState, onIntent: (NoteViewerIntent) -> Unit, modifier: Modifier = Modifier) {

@@ -1,5 +1,8 @@
 package ru.sdevo09.design_system.component.atom.saveicon
 
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+
 import androidx.annotation.DrawableRes
 import ru.sdevo09.design_system.R
 
@@ -13,3 +16,11 @@ enum class SaveIconStatus(@param:DrawableRes val icon: Int, val description: Int
 }
 
 enum class SaveIconIntent { Save }
+
+internal data class SaveIconDisplayState(
+    val icon: Int,
+    val description: Int,
+    val enabled: Boolean,
+    val tint: Color,
+    val background: Color,
+)

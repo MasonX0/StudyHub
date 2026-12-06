@@ -23,7 +23,7 @@ interface NoteApi {
     @PUT("notes/topic")
     suspend fun assignTopic(@Body body: NoteTopicAssignmentDto)
     @GET("notes/{id}") suspend fun get(@Path("id") id: String): NoteDetailsDto
-    @PUT("notes/{id}") suspend fun save(@Path("id") id: String, @Body body: NoteWriteDto)
+    @PUT("notes/{id}") suspend fun save(@Path("id") id: String, @Body body: NoteWriteDto): String
     @PUT("notes/{id}/pin") suspend fun setPinned(@Path("id") id: String, @Body body: NotePinDto)
     @DELETE("notes/{id}") suspend fun delete(@Path("id") id: String)
 }

@@ -1,4 +1,11 @@
-package ru.sdevo09.schedule.presentation.component
+package ru.sdevo09.schedule.presentation.component.lessondetailssheet
+
+import ru.sdevo09.schedule.presentation.model.LessonType
+import ru.sdevo09.schedule.presentation.component.lessoncard.toLessonAppearance
+import ru.sdevo09.schedule.presentation.component.lessonnoterow.LessonNoteRow
+import ru.sdevo09.schedule.presentation.component.lessonnoterow.LessonNoteRowState
+import ru.sdevo09.schedule.presentation.component.lessonteacherrow.LessonTeacherRow
+import ru.sdevo09.schedule.presentation.component.lessonteacherrow.LessonTeacherRowState
 import ru.sdevo09.design_system.R as StudyLocale
 import ru.sdevo09.design_system.R as StudyStrings
 import androidx.compose.ui.res.stringResource
@@ -30,7 +37,7 @@ internal fun LessonDetailsSheet(
     onIntent: (ScheduleIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AshinaSheet(AshinaSheetState(visible = true), onIntent = { onIntent(ScheduleIntent.CloseLesson) }, modifier = modifier) {
+    AshinaSheet(AshinaSheetState(visible = true), onIntent = { onIntent(ScheduleIntent.Lesson.CloseLesson) }, modifier = modifier) {
         LessonDetailsContent(state, onIntent)
     }
 }
@@ -42,7 +49,7 @@ private fun LessonDetailsContent(state: LessonSheetState, onIntent: (ScheduleInt
     val spacing = AshinaTheme.spacing
     val shapes = AshinaTheme.shape
     val appearance = state.appearance.toLessonAppearance(colors)
-    val close = { onIntent(ScheduleIntent.CloseLesson) }
+    val close = { onIntent(ScheduleIntent.Lesson.CloseLesson) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.s300)) {
         SheetCloseHeader(stringResource(StudyLocale.string.studyhub_common_lesson_about), onIntent = close)
         Text(state.title, style = typography.headline.emphasized, color = colors.text.primary)
@@ -63,14 +70,14 @@ private fun LessonDetailsContent(state: LessonSheetState, onIntent: (ScheduleInt
             }
         }
         state.status?.let { Text(it) }
-        state.rows.forEach { row -> LessonTeacherRow(row, onIntent = { onIntent(ScheduleIntent.OpenTeacher(it)) }) }
+        state.rows.forEach { row -> LessonTeacherRow(row, onIntent = { onIntent(ScheduleIntent.Lesson.OpenTeacher(it)) }) }
         state.retry?.let { intent -> PrimaryButton(PrimaryButtonState(stringResource(StudyLocale.string.studyhub_common_retry_load)), onIntent = { onIntent(intent) }, modifier = Modifier.fillMaxWidth()) }
         if (state.addNote != null || state.notes.isNotEmpty()) {
             EditorActionSurface()
             Text(stringResource(StudyStrings.string.studyhub_common_notes), style = typography.title.regular, color = colors.text.primary)
         }
         state.notes.forEach { note ->
-            LessonNoteRow(note, onIntent = { onIntent(ScheduleIntent.OpenLessonNote(it)) })
+            LessonNoteRow(note, onIntent = { onIntent(ScheduleIntent.Lesson.OpenLessonNote(it)) })
         }
         if (state.notesFailed) Text(stringResource(StudyLocale.string.studyhub_common_notes_error))
         state.addNote?.let { intent ->
@@ -104,7 +111,7 @@ private fun LessonDetailsSheetPreview() {
                 rows = listOf(LessonTeacherRowState(stringResource(StudyLocale.string.studyhub_ui_preview_teacher), "1-333", 0)),
                 notes = listOf(LessonNoteRowState("note", stringResource(StudyLocale.string.studyhub_ui_preview_exam),
                     stringResource(StudyLocale.string.studyhub_ui_preview_review), NoteType.LECTOR)),
-                notesFailed = false, status = null, retry = null, addNote = ScheduleIntent.AddNote("lesson"),
+                notesFailed = false, status = null, retry = null, addNote = ScheduleIntent.Lesson.AddNote("lesson"),
             ),
             onIntent = {},
         )

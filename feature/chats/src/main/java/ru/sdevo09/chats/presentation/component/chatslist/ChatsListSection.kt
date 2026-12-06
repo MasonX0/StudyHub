@@ -65,6 +65,7 @@ internal fun ChatsListSection(
                 send(when (intent) {
                     ChatActionBarIntent.Back -> ChatIntent.NavigateBack
                     ChatActionBarIntent.Sort -> ChatIntent.List.OpenSort
+                    ChatActionBarIntent.RemoveFromTopic -> ChatIntent.Selection.RemoveFromTopic
                     ChatActionBarIntent.AssignTopic -> ChatIntent.Selection.StartTopicAssignment
                     ChatActionBarIntent.Pin -> ChatIntent.Selection.SetPinned(true)
                     ChatActionBarIntent.Unpin -> ChatIntent.Selection.SetPinned(false)
@@ -204,7 +205,7 @@ internal fun ChatsListSection(
                     // Popup — в composable-дереве, один раз, вне onIntent
                     if (contextChannelId == row.id) {
                         ChannelActionPopup(
-                            ChannelActionPopupState(row.id, row.pinned, list.archived),
+                            ChannelActionPopupState(row.id, row.pinned, list.archived, canDetach = list.selectedTopicId != null),
                             onIntent = { intent ->
                                 onContextChannelChange(null)
                                 send(intent)

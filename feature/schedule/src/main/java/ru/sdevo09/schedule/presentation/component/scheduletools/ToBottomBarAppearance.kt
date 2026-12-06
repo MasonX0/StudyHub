@@ -1,7 +1,7 @@
 package ru.sdevo09.schedule.presentation.component.scheduletools
 
-import ru.sdevo09.design_system.component.organism.navigation.BottomBarAppearance
-import ru.sdevo09.schedule.presentation.component.LessonType
+import ru.sdevo09.design_system.component.organism.navigation.bottombar.BottomBarAppearance
+import ru.sdevo09.schedule.presentation.model.LessonType
 import ru.sdevo09.schedule.presentation.model.ScheduleItemState
 
 fun ScheduleItemState.toBottomBarAppearance(): BottomBarAppearance {

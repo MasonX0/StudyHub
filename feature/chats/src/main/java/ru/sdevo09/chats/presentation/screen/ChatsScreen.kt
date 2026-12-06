@@ -3,11 +3,12 @@ package ru.sdevo09.chats.presentation.screen
 import androidx.compose.runtime.*
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ru.sdevo09.chats.presentation.component.ChatsContent
+import ru.sdevo09.chats.presentation.screen.ChatsContent
 import ru.sdevo09.chats.presentation.model.ChatScreenState
 import ru.sdevo09.chats.presentation.viewmodel.ChatViewModel
 import ru.sdevo09.design_system.component.organism.navigation.ScreenSlide
 
+/** Displays channel lists and the selected conversation. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun ChatsScreen(

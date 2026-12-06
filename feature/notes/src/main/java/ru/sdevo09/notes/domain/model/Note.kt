@@ -11,5 +11,6 @@ data class Note(
     val authorRole: NoteAuthorRole = NoteAuthorRole.Personal,
     val lessonContext: NoteLessonContext? = null,
     val description: String = "",
+    val emoji: String? = null,
     val updatedAt: Long? = null,     // ← добавить
 )

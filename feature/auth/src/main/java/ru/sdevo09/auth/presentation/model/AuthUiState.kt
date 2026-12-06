@@ -2,6 +2,7 @@ package ru.sdevo09.auth.presentation.model
 
 import ru.sdevo09.auth.domain.model.Session
 
+/** Represents the active sign-in or recovery step. */
 sealed interface AuthUiState {
     val form: AuthForm
     data class Content(override val form: AuthForm) : AuthUiState

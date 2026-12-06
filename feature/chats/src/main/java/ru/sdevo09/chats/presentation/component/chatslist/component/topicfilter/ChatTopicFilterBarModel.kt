@@ -1,5 +1,8 @@
 package ru.sdevo09.chats.presentation.component.chatslist.component.topicfilter
 
+import ru.sdevo09.design_system.component.atom.iconbutton.ActionIconState
+import ru.sdevo09.design_system.component.atom.pill.PillState
+
 import ru.sdevo09.chats.domain.model.ChatTopic
 
 internal enum class ChatTopicFilterMode { Browse, Selection, Assignment }
@@ -11,3 +14,11 @@ internal sealed interface ChatTopicFilterIntent {
     data object Edit : ChatTopicFilterIntent
     data object Sort : ChatTopicFilterIntent
 }
+
+internal data class ChatTopicChoice(val pill: PillState, val intent: ChatTopicFilterIntent.Select)
+
+internal data class ChatTopicFilterDisplay(
+    val choices: List<ChatTopicChoice>,
+    val create: ActionIconState,
+    val sort: ActionIconState,
+)

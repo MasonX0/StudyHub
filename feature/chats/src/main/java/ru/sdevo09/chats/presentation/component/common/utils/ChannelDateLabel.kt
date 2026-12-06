@@ -1,4 +1,4 @@
-package ru.sdevo09.chats.presentation.component
+package ru.sdevo09.chats.presentation.component.common.utils
 
 import android.content.res.Resources
 import java.time.LocalDate

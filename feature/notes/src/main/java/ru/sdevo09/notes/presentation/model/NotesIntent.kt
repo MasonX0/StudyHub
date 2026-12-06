@@ -4,40 +4,72 @@ import ru.sdevo09.notes.domain.model.Block
 import ru.sdevo09.notes.domain.model.Note
 import ru.sdevo09.notes.domain.model.Topic
 
+/** Действия пользователя: заметки, блоки и связи с темами и занятиями. */
 sealed interface NotesIntent {
-    data object Retry : NotesIntent
-    data object Back : NotesIntent
-    data class ShowNoteMenu(val id: String) : NotesIntent
-    data object ShowTopics : NotesIntent
-    data object DismissOverlay : NotesIntent
-    data class SetNoteTopic(val id: String?) : NotesIntent
-    data class EditNoteTitle(val title: String) : NotesIntent
-    sealed interface Delete : NotesIntent
-    data class AskDelete(val action: Delete) : NotesIntent
-    data class ToggleNoteSelection(val id: String) : NotesIntent
-    data object ClearNoteSelection : NotesIntent
-    data object AssignSelectedNotes : NotesIntent
-    data class FilterTopic(val id: String?) : NotesIntent
-    data class Search(val query: String) : NotesIntent
-    data class OpenNote(val note: Note?, val edit: Boolean = false) : NotesIntent
-    data object BeginEdit : NotesIntent
-    data object ShowLessonPicker : NotesIntent
-    data class SetNoteLesson(val lessonId: String?) : NotesIntent
-    data class EditNoteDescription(val description: String) : NotesIntent
-    data object SaveNote : NotesIntent
-    data class PinNote(val id: String, val pinned: Boolean) : NotesIntent
-    data class DeleteNote(val id: String) : Delete
-    data object ShowBlockPicker : NotesIntent
-    data class OpenBlock(val block: Block?) : NotesIntent
-    data class EditBlock(val text: String) : NotesIntent
-    data class EditBlockTitle(val title: String) : NotesIntent
-    data object ShowEmojiPicker : NotesIntent
-    data class EditBlockEmoji(val emoji: String) : NotesIntent
-    data object SaveBlock : NotesIntent
-    data class DeleteBlock(val id: String) : Delete
-    data class OpenTopic(val topic: Topic?) : NotesIntent
-    data class EditTopic(val name: String) : NotesIntent
-    data object SaveTopic : NotesIntent
-    data class DeleteTopic(val id: String) : Delete
-    data object Close : NotesIntent
+
+    /** Handles screen navigation and session actions. */
+    sealed interface Navigation : NotesIntent {
+        data object Retry : Navigation
+        data object Back : Navigation
+        data object Close : Navigation
+        data object DismissOverlay : Navigation
+        data class ConfirmDeletion(val action: Delete) : Navigation
+    }
+
+    /** Handles multi-item selection. */
+    sealed interface Selection : NotesIntent {
+        data class ToggleNoteSelection(val id: String) : Selection
+        data object ClearNoteSelection : Selection
+        data object AssignSelectedNotes : Selection
+    }
+
+    /** Handles notebook browsing. */
+    sealed interface Notebook : NotesIntent {
+        data object Refresh : Notebook
+        /** Removes a single note from its topic. */
+        data class RemoveFromTopic(val id: String) : Notebook
+        data class ShowNoteMenu(val id: String) : Notebook
+        data object ShowTopics : Notebook
+        data class SetNoteTopic(val id: String?) : Notebook
+        data class FilterTopic(val id: String?) : Notebook
+        data class Search(val query: String) : Notebook
+        data class OpenNote(val note: Note?, val edit: Boolean = false) : Notebook
+        data class SetPinned(val id: String, val pinned: Boolean) : Notebook
+    }
+
+    /** Handles note editing. */
+    sealed interface Editor : NotesIntent {
+        data class EditNoteTitle(val title: String) : Editor
+        data object BeginEdit : Editor
+        data object ShowLessonPicker : Editor
+        data class SetNoteLesson(val lessonId: String?) : Editor
+        data class EditNoteDescription(val description: String) : Editor
+        data object ShowEmojiPicker : Editor
+        data class SelectEmoji(val emoji: String?) : Editor
+        data object SaveNote : Editor
+        data object ShowBlockPicker : Editor
+    }
+
+    /** Handles block editing. */
+    sealed interface Blocks : NotesIntent {
+        data class OpenBlock(val block: Block?) : Blocks
+        data class EditBlock(val text: String) : Blocks
+        data class EditBlockTitle(val title: String) : Blocks
+        data object ShowEmojiPicker : Blocks
+        data object SaveBlock : Blocks
+    }
+
+    /** Handles topic editing. */
+    sealed interface Topics : NotesIntent {
+        data class OpenTopic(val topic: Topic?) : Topics
+        data class EditTopic(val name: String) : Topics
+        data object SaveTopic : Topics
+    }
+
+    /** Handles confirmed deletion requests. */
+    sealed interface Delete : NotesIntent {
+        data class DeleteNote(val id: String) : Delete
+        data class DeleteBlock(val id: String) : Delete
+        data class DeleteTopic(val id: String) : Delete
+    }
 }

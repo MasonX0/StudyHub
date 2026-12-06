@@ -2,23 +2,37 @@ package ru.sdevo09.schedule.presentation.viewmodel
 
 import java.time.DayOfWeek
 
+/** Действия пользователя: расписание групп и сведения о занятиях. */
 sealed interface ScheduleIntent {
-    data object CycleDemoActiveLesson : ScheduleIntent
-    data object ShowChanges : ScheduleIntent
-    data class OpenLessonNote(val noteId: String) : ScheduleIntent
-    data class OpenTeacher(val name: String) : ScheduleIntent
-    data object ToggleTools : ScheduleIntent
-    data object ShowSearch : ScheduleIntent
-    data object ShowDates : ScheduleIntent
-    data class SelectDate(val date: java.time.LocalDate) : ScheduleIntent
-    data object Retry : ScheduleIntent
-    data class Search(val query: String) : ScheduleIntent
-    data class FindGroup(val groupName: String) : ScheduleIntent
-    data object OwnGroup : ScheduleIntent
-    data class SelectDay(val day: DayOfWeek?) : ScheduleIntent
-    data class OpenLesson(val id: String) : ScheduleIntent
-    data class CheckInDemo(val id: String) : ScheduleIntent
-    data class RetryLesson(val id: String) : ScheduleIntent
-    data class AddNote(val id: String) : ScheduleIntent
-    data object CloseLesson : ScheduleIntent
+
+    /** Handles calendar selection and refresh. */
+    sealed interface Calendar : ScheduleIntent {
+        data object CycleDemoActiveLesson : Calendar
+        data class SelectDate(val date: java.time.LocalDate) : Calendar
+        data class SelectDay(val day: DayOfWeek?) : Calendar
+        data object Retry : Calendar
+    }
+
+    /** Handles schedule filters and tools. */
+    sealed interface Tools : ScheduleIntent {
+        data object ToggleTools : Tools
+        data object ShowSearch : Tools
+        data object ShowDates : Tools
+        data object CreateNote : Tools
+        data object ShowChanges : Tools
+        data class Search(val query: String) : Tools
+        data class FindGroup(val groupName: String) : Tools
+        data object OpenOwnGroup : Tools
+    }
+
+    /** Handles lesson details. */
+    sealed interface Lesson : ScheduleIntent {
+        data class OpenLessonNote(val noteId: String) : Lesson
+        data class OpenTeacher(val name: String) : Lesson
+        data class OpenLesson(val id: String) : Lesson
+        data class CheckInDemo(val id: String) : Lesson
+        data class RetryLesson(val id: String) : Lesson
+        data class AddNote(val id: String) : Lesson
+        data object CloseLesson : Lesson
+    }
 }

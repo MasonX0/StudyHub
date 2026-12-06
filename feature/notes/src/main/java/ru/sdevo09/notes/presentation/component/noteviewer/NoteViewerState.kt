@@ -13,3 +13,10 @@ internal sealed interface NoteViewerIntent {
     data class OpenBlock(val block: Block) : NoteViewerIntent
 }
 
+internal data class NoteViewerDisplay(
+    val title: String,
+    val roleLabel: String?,
+    val values: List<Pair<String, String>>,
+    val rows: List<Block>,
+    val edit: Boolean,
+)

@@ -8,13 +8,13 @@ import org.junit.Assert.*
 import org.junit.Test
 import ru.sdevo09.schedule.data.dto.ScheduleDto
 import ru.sdevo09.schedule.data.mock.MockScheduleApi
-import ru.sdevo09.schedule.data.repository.ScheduleRepositoryImpl
+import ru.sdevo09.schedule.data.repository.OnlineScheduleRepository
 
 class ScheduleContractTest {
     @Test
     fun filtersByDateAndLoadsBothLabSubgroupsOnDemand() = runBlocking {
         val backend = MockScheduleApi()
-        val repository = ScheduleRepositoryImpl(backend)
+        val repository = OnlineScheduleRepository(backend)
         val friday = LocalDate.of(2026, 11, 27)
         val own = repository.getSchedule("1", friday)
         assertTrue(own.schedule.isNotEmpty())

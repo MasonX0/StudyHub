@@ -1,5 +1,7 @@
 package ru.sdevo09.schedule.presentation.viewmodel
 
+import ru.sdevo09.schedule.presentation.model.GroupSearchStatus
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.time.LocalDate
@@ -19,9 +21,11 @@ import ru.sdevo09.schedule.domain.repository.ScheduleRepository
 import ru.sdevo09.schedule.domain.repository.LessonNotesReader
 import ru.sdevo09.schedule.presentation.model.LessonDetailsState
 import ru.sdevo09.schedule.presentation.model.LessonSubgroupUi
+import ru.sdevo09.schedule.presentation.model.ScheduleLessons
 import ru.sdevo09.schedule.presentation.model.ScheduleItemState
 import ru.sdevo09.schedule.presentation.model.ScheduleToolsMode
 
+/** Загружает расписание выбранной группы и даты, обрабатывает поиск и выбор занятия. */
 class ScheduleViewModel(
     private val scheduleRepository: ScheduleRepository,
     private val userId: String,
@@ -48,43 +52,105 @@ class ScheduleViewModel(
         }
     }
 
-    fun onIntent(intent: ScheduleIntent) {
+    fun dispatch(intent: ScheduleIntent) {
         when (intent) {
-            ScheduleIntent.CycleDemoActiveLesson -> updateContent { content ->
+            is ScheduleIntent.Calendar -> handleCalendar(intent)
+            is ScheduleIntent.Tools -> handleTools(intent)
+            is ScheduleIntent.Lesson -> handleLesson(intent)
+        }
+    }
+
+    private fun handleCalendar(intent: ScheduleIntent.Calendar) {
+        when (intent) {
+            ScheduleIntent.Calendar.CycleDemoActiveLesson -> updateContent { content ->
                 if (!content.isOwnGroup) content else {
                     val lessons = content.schedule.distinctBy { listOf(it.date, it.dayOfWeek, it.time, it.discipline, it.type) }
                     val current = lessons.indexOfFirst { it.id == content.demoActiveLessonId }
                     content.copy(demoActiveLessonId = lessons.getOrNull(current + 1)?.id).withActiveLesson()
                 }
             }
-            ScheduleIntent.ShowChanges -> {
-                val changes = (state.value as? ScheduleItemState.ScheduleContent)?.changeSummaries.orEmpty()
-                if (changes.isNotEmpty()) effectChannel.trySend(ScheduleEffect.ShowChanges(changes))
-            }
-            ScheduleIntent.ToggleTools -> {
-                tools.value = if (tools.value == ScheduleToolsMode.Closed) ScheduleToolsMode.Expanded else ScheduleToolsMode.Closed
-                updateContent { it.copy(query = "") }
-            }
-            ScheduleIntent.ShowSearch -> tools.value = ScheduleToolsMode.Search
-            ScheduleIntent.ShowDates -> {
-                tools.value = ScheduleToolsMode.Dates
-                updateContent { it.copy(query = "") }
-            }
-            is ScheduleIntent.SelectDate -> {
+            is ScheduleIntent.Calendar.SelectDate -> {
                 date = intent.date
                 loadSchedule()
             }
-            ScheduleIntent.Retry -> if (state.value != ScheduleItemState.Loading) loadSchedule()
-            is ScheduleIntent.OpenLesson -> {
+            ScheduleIntent.Calendar.Retry -> if (state.value != ScheduleItemState.Loading) loadSchedule()
+            is ScheduleIntent.Calendar.SelectDay -> {
+                val today = LocalDate.now()
+                date = intent.day?.let { today.plusDays((it.value - today.dayOfWeek.value).toLong()) }
+                loadSchedule()
+            }
+        }
+    }
+
+    private var groupSearchJob: Job? = null
+
+    /** Debounces directory lookups and discards superseded results. */
+    private fun searchGroups(query: String) {
+        groupSearchJob?.cancel()
+        val status = if (query.isBlank()) GroupSearchStatus.Idle else GroupSearchStatus.Loading
+        updateContent { it.copy(query = query, groupSuggestions = emptyList(), groupSearchStatus = status) }
+        if (query.isBlank()) return
+        groupSearchJob = viewModelScope.launch {
+            delay(250)
+            val matches = try {
+                scheduleRepository.searchGroups(query.trim())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                updateContent { if (it.query == query) it.copy(groupSearchStatus = GroupSearchStatus.Failed) else it }
+                return@launch
+            }
+            updateContent {
+                if (it.query == query) it.copy(groupSuggestions = matches, groupSearchStatus = GroupSearchStatus.Complete) else it
+            }
+        }
+    }
+
+    private fun handleTools(intent: ScheduleIntent.Tools) {
+        when (intent) {
+            ScheduleIntent.Tools.CreateNote -> {
+                tools.value = ScheduleToolsMode.Closed
+                effectChannel.trySend(ScheduleEffect.OpenNoteEditor(null))
+            }
+            ScheduleIntent.Tools.ShowChanges -> {
+                val changes = (state.value as? ScheduleItemState.ScheduleContent)?.changeSummaries.orEmpty()
+                if (changes.isNotEmpty()) effectChannel.trySend(ScheduleEffect.ShowChanges(changes))
+            }
+            ScheduleIntent.Tools.ToggleTools -> {
+                tools.value = if (tools.value == ScheduleToolsMode.Closed) ScheduleToolsMode.Expanded else ScheduleToolsMode.Closed
+                searchGroups("")
+            }
+            ScheduleIntent.Tools.ShowSearch -> tools.value = ScheduleToolsMode.Search
+            ScheduleIntent.Tools.ShowDates -> {
+                tools.value = ScheduleToolsMode.Dates
+                searchGroups("")
+            }
+            is ScheduleIntent.Tools.Search -> searchGroups(intent.query)
+            is ScheduleIntent.Tools.FindGroup -> if (intent.groupName.isNotBlank()) {
+                tools.value = ScheduleToolsMode.Closed
+                groupName = intent.groupName.trim()
+                loadSchedule()
+            }
+            ScheduleIntent.Tools.OpenOwnGroup -> {
+                groupName = null
+                date = null
+                loadSchedule()
+            }
+        }
+    }
+
+    private fun handleLesson(intent: ScheduleIntent.Lesson) {
+        when (intent) {
+            is ScheduleIntent.Lesson.OpenLesson -> {
                 selectLesson(intent.id)
                 effectChannel.trySend(ScheduleEffect.ShowLessonDetails(intent.id))
             }
-            is ScheduleIntent.OpenTeacher -> {
+            is ScheduleIntent.Lesson.OpenTeacher -> {
                 selectLesson(null)
                 effectChannel.trySend(ScheduleEffect.DismissLessonDetails)
                 effectChannel.trySend(ScheduleEffect.OpenTeacher(intent.name))
             }
-            is ScheduleIntent.OpenLessonNote -> {
+            is ScheduleIntent.Lesson.OpenLessonNote -> {
                 val current = state.value as? ScheduleItemState.ScheduleContent ?: return
                 val details = current.lessonDetails as? LessonDetailsState.Content ?: return
                 if (!current.isOwnGroup || details.notes.none { it.id == intent.noteId }) return
@@ -92,15 +158,15 @@ class ScheduleViewModel(
                 effectChannel.trySend(ScheduleEffect.DismissLessonDetails)
                 effectChannel.trySend(ScheduleEffect.OpenLessonNote(intent.noteId))
             }
-            is ScheduleIntent.CheckInDemo -> updateContent { content ->
-                if (!content.isOwnGroup) content else content.copy(schedule = content.schedule.map { lesson ->
+            is ScheduleIntent.Lesson.CheckInDemo -> updateContent { content ->
+                if (!content.isOwnGroup) content else content.copy(lessons = ScheduleLessons(content.schedule.map { lesson ->
                     if (lesson.id == intent.id && lesson.checkedIn == ru.sdevo09.schedule.domain.model.CheckedIn.NEED_TO_CHECK) {
                         lesson.copy(checkedIn = ru.sdevo09.schedule.domain.model.CheckedIn.CHECKED_IN)
                     } else lesson
-                })
+                }))
             }
-            is ScheduleIntent.RetryLesson -> selectLesson(intent.id)
-            is ScheduleIntent.AddNote -> {
+            is ScheduleIntent.Lesson.RetryLesson -> selectLesson(intent.id)
+            is ScheduleIntent.Lesson.AddNote -> {
                 val current = state.value as? ScheduleItemState.ScheduleContent ?: return
                 if (!current.isOwnGroup || current.selectedLessonId != intent.id ||
                     current.lessonDetails !is LessonDetailsState.Content) return
@@ -108,25 +174,9 @@ class ScheduleViewModel(
                 effectChannel.trySend(ScheduleEffect.DismissLessonDetails)
                 effectChannel.trySend(ScheduleEffect.OpenNoteEditor(intent.id))
             }
-            ScheduleIntent.CloseLesson -> {
+            ScheduleIntent.Lesson.CloseLesson -> {
                 selectLesson(null)
                 effectChannel.trySend(ScheduleEffect.DismissLessonDetails)
-            }
-            is ScheduleIntent.Search -> updateContent { it.copy(query = intent.query) }
-            is ScheduleIntent.SelectDay -> {
-                val today = LocalDate.now()
-                date = intent.day?.let { today.plusDays((it.value - today.dayOfWeek.value).toLong()) }
-                loadSchedule()
-            }
-            is ScheduleIntent.FindGroup -> if (intent.groupName.isNotBlank()) {
-                tools.value = ScheduleToolsMode.Closed
-                groupName = intent.groupName.trim()
-                loadSchedule()
-            }
-            ScheduleIntent.OwnGroup -> {
-                groupName = null
-                date = null
-                loadSchedule()
             }
         }
     }
@@ -189,8 +239,9 @@ class ScheduleViewModel(
                 }
                 ScheduleItemState.ScheduleContent(
                     groupId = result.groupId,
+                    weekNumber = result.weekNumber,
                     title = result.title,
-                    schedule = result.schedule.map { it.toUiModel() },
+                    lessons = ScheduleLessons(result.schedule.map { it.toUiModel() }),
                     selectedDate = requestedDate,
                     selectedDay = requestedDate?.dayOfWeek,
                     isOwnGroup = requestedGroup == null,

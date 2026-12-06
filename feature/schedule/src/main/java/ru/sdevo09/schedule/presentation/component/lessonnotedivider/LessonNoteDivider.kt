@@ -1,4 +1,4 @@
-package ru.sdevo09.schedule.presentation.component
+package ru.sdevo09.schedule.presentation.component.lessonnotedivider
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

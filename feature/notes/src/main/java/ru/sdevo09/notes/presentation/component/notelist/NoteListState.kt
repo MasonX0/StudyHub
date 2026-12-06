@@ -1,8 +1,19 @@
 package ru.sdevo09.notes.presentation.component.notelist
 
+import ru.sdevo09.design_system.component.atom.pill.PillState
+import ru.sdevo09.notes.domain.model.Note
+import ru.sdevo09.notes.domain.model.Topic
+import ru.sdevo09.notes.presentation.component.notecard.NoteCardState
+
 import ru.sdevo09.notes.domain.model.Notebook
 
 internal data class NoteListState(val data: Notebook, val query: String, val selectedTopicId: String?,
     val selectedNoteIds: Set<String> = emptySet(),
     val loading: Boolean = false, val failed: Boolean = false,
 )
+
+internal data class NoteListTopic(val topic: Topic?, val pill: PillState)
+
+internal data class NoteListCard(val note: Note, val card: NoteCardState, val startsUnpinnedGroup: Boolean)
+
+internal data class NoteListDisplay(val topics: List<NoteListTopic>, val notes: List<NoteListCard>, val empty: String?)

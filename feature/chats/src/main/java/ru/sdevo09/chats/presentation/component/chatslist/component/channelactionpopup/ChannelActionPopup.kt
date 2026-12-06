@@ -27,36 +27,38 @@ internal fun ChannelActionPopup(state: ChannelActionPopupState, onIntent: (ChatI
     val colors = AshinaTheme.colorScheme
     val spacing = AshinaTheme.spacing
     val offset = with(LocalDensity.current) { 42.dp.roundToPx() }
-    val dismiss = { onIntent(ChatIntent.Overlay.Dismiss
-    ) }
-    val select = { onIntent(ChatIntent.Channel.SelectSingle(state.id))}
     Popup(
         alignment = Alignment.BottomCenter,
         offset = IntOffset(0, offset),
-        onDismissRequest = dismiss,
+        onDismissRequest = { onIntent(ChatIntent.Overlay.Dismiss) },
         properties = PopupProperties(focusable = true),
     ) {
         Row(Modifier.background(colors.background.secondary, CircleShape).padding(spacing.s100),
             horizontalArrangement = Arrangement.spacedBy(spacing.s100)) {
             ActionIcon(ActionIconState(DesignR.drawable.ic_studyhub_selection_empty,
                 stringResource(R.string.chats_channel_select), ActionIconStyle.Subtle, glyphSize = 18.dp),
-                onIntent = { dismiss(); select() })
+                onIntent = { onIntent(ChatIntent.Channel.SelectSingle(state.id)) })
+            if (state.canDetach) {
+                ActionIcon(ActionIconState(DesignR.drawable.ic_studyhub_unpin,
+                    stringResource(R.string.remove_from_topic), ActionIconStyle.Subtle, glyphSize = 18.dp),
+                    onIntent = { onIntent(ChatIntent.Channel.RemoveFromTopic(state.id)) })
+            }
             if (!state.archived) {
                 ActionIcon(ActionIconState(DesignR.drawable.ic_studyhub_chat_assign_topic,
                     stringResource(DesignR.string.studyhub_common_add_to_topic), ActionIconStyle.Subtle, glyphSize = 18.dp),
-                    onIntent = { select(); onIntent(ChatIntent.Selection.StartTopicAssignment) })
+                    onIntent = { onIntent(ChatIntent.Channel.StartTopicAssignmentFor(state.id)) })
             }
 
             ActionIcon(ActionIconState(
                 if (state.pinned) DesignR.drawable.ic_studyhub_unpin else DesignR.drawable.ic_studyhub_pin,
                 stringResource(if (state.pinned) DesignR.string.studyhub_common_unpin else DesignR.string.studyhub_common_pin),
                 ActionIconStyle.Subtle, glyphSize = 18.dp,
-            ), onIntent = { dismiss(); select(); onIntent(ChatIntent.Channel.SetPinned(state.id, !state.pinned)) })
+            ), onIntent = { onIntent(ChatIntent.Channel.SetPinned(state.id, !state.pinned)) })
             ActionIcon(ActionIconState(
                 if (state.archived) DesignR.drawable.ic_studyhub_restore_archive else DesignR.drawable.ic_studyhub_archive_action,
                 stringResource(if (state.archived) DesignR.string.studyhub_common_restore_archive else DesignR.string.studyhub_common_move_archive),
                 ActionIconStyle.Subtle, glyphSize = 18.dp,
-            ), onIntent = { select(); onIntent(ChatIntent.Selection.OpenArchiveConfirm(!state.archived)) })
+            ), onIntent = { onIntent(ChatIntent.Channel.ConfirmArchive(state.id, !state.archived)) })
         }
     }
 }

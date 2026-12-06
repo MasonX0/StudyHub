@@ -1,5 +1,8 @@
 package ru.sdevo09.chats.presentation.component.chatslist.component.channelrow
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+
 internal data class ChannelRowState(
     val id: String,
     val title: String,
@@ -19,3 +22,21 @@ internal sealed interface ChannelRowIntent {
 }
 
 internal enum class ChannelRowSelection { Default, Selectable, Selected }
+
+internal data class ChannelRowDisplayState(
+    val title: String,
+    val initials: String,
+    val preview: String,
+    val time: String,
+    val background: Color,
+    val minimumHeight: Dp,
+    val selected: Boolean?,
+    val previewMaxLines: Int,
+    val showPin: Boolean,
+    val priorityBackground: Color?,
+    val priorityForeground: Color,
+    val unread: String?,
+    val selectionOutline: Color,
+    val clickIntent: ChannelRowIntent,
+    val longClickIntent: ChannelRowIntent,
+)

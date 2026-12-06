@@ -1,4 +1,6 @@
-package ru.sdevo09.schedule.presentation.component
+package ru.sdevo09.schedule.presentation.component.lessoncard
+
+import ru.sdevo09.schedule.presentation.model.LessonType
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -34,7 +36,7 @@ import ru.sdevo09.design_system.component.atom.iconbutton.ActionIconState
 import ru.sdevo09.design_system.component.atom.iconbutton.ActionIconStyle
 import ru.sdevo09.design_system.component.state.InteractionState
 import ru.sdevo09.schedule.domain.model.CheckedIn
-import ru.sdevo09.schedule.presentation.component.fields.LessonRoomBadge
+import ru.sdevo09.schedule.presentation.component.fields.lessonroombadge.LessonRoomBadge
 import ru.sdevo09.design_system.R as StudyLocale
 import ru.sdevo09.schedule.R as ScheduleResources
 

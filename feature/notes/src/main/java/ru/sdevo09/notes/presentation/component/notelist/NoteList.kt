@@ -43,8 +43,8 @@ import ru.sdevo09.design_system.component.molecule.search.SearchFieldIntent
 import ru.sdevo09.design_system.component.molecule.search.SearchFieldState
 import ru.sdevo09.design_system.component.state.InteractionState
 import ru.sdevo09.notes.domain.model.Notebook
-import ru.sdevo09.notes.presentation.component.NoteCard
-import ru.sdevo09.notes.presentation.component.NoteCardIntent
+import ru.sdevo09.notes.presentation.component.notecard.NoteCard
+import ru.sdevo09.notes.presentation.component.notecard.NoteCardIntent
 import ru.sdevo09.notes.presentation.model.NotesIntent
 
 @Composable
@@ -52,7 +52,7 @@ internal fun NoteList(state: NoteListState, onIntent: (NotesIntent) -> Unit, mod
     var searching by rememberSaveable { mutableStateOf(state.query.isNotBlank()) }
     val closeSearch = {
         searching = false
-        onIntent(NotesIntent.Search(""))
+        onIntent(NotesIntent.Notebook.Search(""))
     }
     BackHandler(enabled = searching && state.selectedNoteIds.isEmpty(), onBack = closeSearch)
     val display = state.toDisplay(LocalContext.current.resources)
@@ -67,14 +67,14 @@ internal fun NoteList(state: NoteListState, onIntent: (NotesIntent) -> Unit, mod
                 Row(Modifier.fillMaxWidth().height(68.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(spacing.s300)) {
                     ActionIcon(ActionIconState(R.drawable.ic_studyhub_back, stringResource(StudyStrings.string.studyhub_common_back)),
-                        onIntent = { if (searching) closeSearch() else onIntent(NotesIntent.Back) })
+                        onIntent = { if (searching) closeSearch() else onIntent(NotesIntent.Navigation.Back) })
                     if (searching) {
                         SearchField(SearchFieldState(state.query, stringResource(FeatureStrings.string.notes_search_hint),
                             showClose = state.query.isNotEmpty()), autoFocus = true, modifier = Modifier.weight(1f), onIntent = { event ->
                             when (event) {
-                                is SearchFieldIntent.Change -> onIntent(NotesIntent.Search(event.query))
-                                SearchFieldIntent.Close -> onIntent(NotesIntent.Search(""))
-                                SearchFieldIntent.Submit -> onIntent(NotesIntent.Search(state.query))
+                                is SearchFieldIntent.Change -> onIntent(NotesIntent.Notebook.Search(event.query))
+                                SearchFieldIntent.Close -> onIntent(NotesIntent.Notebook.Search(""))
+                                SearchFieldIntent.Submit -> onIntent(NotesIntent.Notebook.Search(state.query))
                             }
                         })
                     } else {
@@ -92,24 +92,28 @@ internal fun NoteList(state: NoteListState, onIntent: (NotesIntent) -> Unit, mod
                     Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(spacing.s100)) {
                         display.topics.forEach { choice ->
-                            Pill(choice.pill, onIntent = { onIntent(NotesIntent.FilterTopic(choice.topic?.id)) })
+                            Pill(choice.pill, onIntent = { onIntent(NotesIntent.Notebook.FilterTopic(choice.topic?.id)) })
                         }
                     }
                     display.topics.firstOrNull { it.topic?.id == state.selectedTopicId }?.topic?.let { topic ->
                         ActionIcon(ActionIconState(R.drawable.ic_studyhub_edit, stringResource(FeatureStrings.string.notes_edit_topic), ActionIconStyle.Subtle),
-                            { onIntent(NotesIntent.OpenTopic(topic)) })
+                            { onIntent(NotesIntent.Topics.OpenTopic(topic)) })
                     }
                     ActionIcon(ActionIconState(R.drawable.ic_studyhub_topic_create, stringResource(FeatureStrings.string.notes_create_topic), ActionIconStyle.Subtle),
-                        { onIntent(NotesIntent.OpenTopic(null)) })
+                        { onIntent(NotesIntent.Topics.OpenTopic(null)) })
                 }
             }
             if (state.selectedNoteIds.isNotEmpty()) {
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(spacing.s200)) {
                         Pill(PillState(stringResource(FeatureStrings.string.notes_assign_topic)),
-                            onIntent = { onIntent(NotesIntent.AssignSelectedNotes) })
+                            onIntent = { onIntent(NotesIntent.Selection.AssignSelectedNotes) })
+                        if (state.selectedTopicId != null) {
+                            ActionIcon(ActionIconState(R.drawable.ic_studyhub_unpin, stringResource(FeatureStrings.string.remove_from_topic)),
+                                { onIntent(NotesIntent.Notebook.SetNoteTopic(null)) })
+                        }
                         Pill(PillState(stringResource(FeatureStrings.string.notes_cancel_selection)),
-                            onIntent = { onIntent(NotesIntent.ClearNoteSelection) })
+                            onIntent = { onIntent(NotesIntent.Selection.ClearNoteSelection) })
                     }
                 }
             }
@@ -131,8 +135,8 @@ internal fun NoteList(state: NoteListState, onIntent: (NotesIntent) -> Unit, mod
                 if (state.selectedNoteIds.isEmpty()) {
                     NoteCard(row.card, onIntent = { event ->
                         when (event) {
-                            NoteCardIntent.Open -> onIntent(NotesIntent.OpenNote(row.note))
-                            NoteCardIntent.ShowMenu -> onIntent(NotesIntent.ShowNoteMenu(row.note.id))
+                            NoteCardIntent.Open -> onIntent(NotesIntent.Notebook.OpenNote(row.note))
+                            NoteCardIntent.ShowMenu -> onIntent(NotesIntent.Notebook.ShowNoteMenu(row.note.id))
                         }
                     })
                 } else {
@@ -142,9 +146,9 @@ internal fun NoteList(state: NoteListState, onIntent: (NotesIntent) -> Unit, mod
                         Pill(PillState(
                             stringResource(if (selected) FeatureStrings.string.notes_selected else FeatureStrings.string.notes_select),
                             interaction = if (selected) InteractionState.Selected else InteractionState.Default,
-                        ), onIntent = { onIntent(NotesIntent.ToggleNoteSelection(row.note.id)) })
+                        ), onIntent = { onIntent(NotesIntent.Selection.ToggleNoteSelection(row.note.id)) })
                         NoteCard(row.card, modifier = Modifier.weight(1f),
-                            onIntent = { onIntent(NotesIntent.ToggleNoteSelection(row.note.id)) })
+                            onIntent = { onIntent(NotesIntent.Selection.ToggleNoteSelection(row.note.id)) })
                     }
                 }
             }
@@ -152,7 +156,7 @@ internal fun NoteList(state: NoteListState, onIntent: (NotesIntent) -> Unit, mod
         if (!searching) {
             ActionIcon(ActionIconState(R.drawable.ic_studyhub_notes_new,
                 stringResource(FeatureStrings.string.notes_create_note), ActionIconStyle.Accent, squared = true),
-                { onIntent(NotesIntent.OpenNote(null)) },
+                { onIntent(NotesIntent.Notebook.OpenNote(null)) },
                 Modifier.align(Alignment.BottomEnd).padding(bottom = 39.dp).size(spacing.s1200)
                     .shadow(6.dp, RoundedCornerShape(shapes.medium)))
         }

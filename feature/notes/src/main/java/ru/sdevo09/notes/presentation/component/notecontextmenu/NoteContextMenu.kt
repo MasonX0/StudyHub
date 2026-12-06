@@ -1,4 +1,4 @@
-package ru.sdevo09.notes.presentation.component
+package ru.sdevo09.notes.presentation.component.notecontextmenu
 import androidx.compose.ui.platform.LocalContext
 
 import androidx.compose.foundation.Image

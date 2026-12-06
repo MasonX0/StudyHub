@@ -16,10 +16,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import ru.sdevo09.chats.presentation.component.chat.component.ReactionPicker
+import ru.sdevo09.design_system.component.organism.emojipicker.EmojiPickerSheet
 import ru.sdevo09.chats.presentation.component.chatslist.component.sortsheet.ChatSortSheetContent
 import ru.sdevo09.chats.presentation.component.chatslist.component.sortsheet.ChatSortSheetState
-import ru.sdevo09.chats.presentation.component.toOverlayDisplayState
+import ru.sdevo09.chats.presentation.component.common.component.chatoverlaycontent.toOverlayDisplayState
 import ru.sdevo09.chats.presentation.component.chatslist.component.topiceditor.ChatTopicEditor
 import ru.sdevo09.chats.presentation.component.chatslist.component.topiceditor.ChatTopicEditorIntent
 import ru.sdevo09.chats.presentation.component.chatslist.component.topiceditor.ChatTopicEditorState
@@ -67,7 +67,7 @@ internal fun ChatOverlayContent(
 
         ChatOverlay.CreateTopic, is ChatOverlay.EditTopic -> {
             androidx.activity.compose.BackHandler(onBack = close)
-            ru.sdevo09.notes.presentation.component.TopicEditorScreen(
+            ru.sdevo09.notes.presentation.component.notescontent.TopicEditorScreen(
                 title = display.title, name = draft, canSave = display.action != null,
                 onChange = { draft = it }, onBack = close,
                 onSave = { display.action?.let(submit) },
@@ -77,7 +77,8 @@ internal fun ChatOverlayContent(
             )
         }
 
-        is ChatOverlay.Reactions -> ReactionPicker(
+        is ChatOverlay.Reactions -> EmojiPickerSheet(
+            title = androidx.compose.ui.res.stringResource(ru.sdevo09.design_system.R.string.studyhub_common_reactions),
             onDismiss = close,
             onSelect = { emoji ->
                 submit(ChatIntent.Chat.ToggleReaction(overlay.messageId, emoji))

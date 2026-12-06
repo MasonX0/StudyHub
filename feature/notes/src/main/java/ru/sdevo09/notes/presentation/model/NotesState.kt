@@ -5,6 +5,7 @@ import ru.sdevo09.notes.domain.model.Note
 import ru.sdevo09.notes.domain.model.Notebook
 import ru.sdevo09.notes.domain.model.Topic
 
+/** Represents notebook data, editor drafts and request status. */
 sealed interface NotesState {
     data object Loading : NotesState
     data class Error(val previous: Content?) : NotesState
@@ -19,6 +20,7 @@ sealed interface NotesState {
         val selectedTopicId: String? = null,
         val selectedNoteIds: Set<String> = emptySet(),
         val searchLoading: Boolean = false,
+        val overlay: NotesOverlay? = null,
         val searchFailed: Boolean = false,
     ) : NotesState
 }

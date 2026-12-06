@@ -1,12 +1,13 @@
 package ru.sdevo09.notes.presentation.component
+
+import ru.sdevo09.notes.presentation.component.notecontextmenu.NoteContextMenu
+import ru.sdevo09.notes.presentation.component.notecontextmenu.NoteContextMenuIntent
+import ru.sdevo09.notes.presentation.component.notecontextmenu.NoteContextMenuState
+import ru.sdevo09.notes.presentation.component.notelessonpicker.NoteLessonPicker
 import androidx.compose.ui.res.stringResource
 import ru.sdevo09.design_system.R as StudyLocale
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.Flow
 import ru.sdevo09.design_system.component.organism.sheet.AshinaSheet
 import ru.sdevo09.design_system.component.organism.sheet.AshinaSheetState
@@ -20,35 +21,28 @@ import ru.sdevo09.notes.presentation.component.topicpicker.NoteTopicPickerState
 import ru.sdevo09.notes.presentation.component.blockpicker.NoteBlockPicker
 import ru.sdevo09.notes.presentation.component.blockpicker.NoteBlockPickerIntent
 import ru.sdevo09.notes.presentation.component.blockpicker.NoteBlockPickerState
-import ru.sdevo09.notes.presentation.component.emojipicker.NoteEmojiPicker
-import ru.sdevo09.notes.presentation.component.emojipicker.NoteEmojiPickerIntent
-import ru.sdevo09.notes.presentation.component.emojipicker.NoteEmojiPickerState
 import ru.sdevo09.notes.presentation.model.NotesEffect
+import ru.sdevo09.notes.presentation.model.NotesOverlay
 import ru.sdevo09.notes.presentation.model.NotesIntent
 
 @Composable
-internal fun NotesEffectHandler(effects: Flow<NotesEffect>, onIntent: (NotesIntent) -> Unit, onBack: () -> Unit) {
-    var active by remember { mutableStateOf<NotesEffect?>(null) }
-    val dismiss = { onIntent(NotesIntent.DismissOverlay) }
-    EffectHandler(effects) { effect ->
-        when (effect) {
-            NotesEffect.ConfirmDiscard, is NotesEffect.ConfirmDelete, is NotesEffect.PickTopic, NotesEffect.PickBlock, is NotesEffect.PickLesson, is NotesEffect.PickEmoji, is NotesEffect.NoteMenu -> active = effect
-            NotesEffect.DismissOverlay -> active = null
-            NotesEffect.NavigateBack -> onBack()
-        }
-    }
+internal fun NotesEffectHandler(effects: Flow<NotesEffect>, active: NotesOverlay?,
+    loadLessons: suspend (java.time.LocalDate) -> List<ru.sdevo09.notes.domain.model.NoteLessonOption>, onIntent: (NotesIntent) -> Unit, onBack: () -> Unit) {
+    val dismiss = { onIntent(NotesIntent.Navigation.DismissOverlay) }
+    EffectHandler(effects) { onBack() }
     when (val overlay = active) {
-        is NotesEffect.NoteMenu -> NoteContextMenu(NoteContextMenuState(overlay.note.pinned), onIntent = { intent ->
+        is NotesOverlay.NoteMenu -> NoteContextMenu(NoteContextMenuState(overlay.note.pinned, canDetach = overlay.canDetach), onIntent = { intent ->
             dismiss()
             when (intent) {
-                NoteContextMenuIntent.Delete -> onIntent(NotesIntent.AskDelete(NotesIntent.DeleteNote(overlay.note.id)))
-                NoteContextMenuIntent.Pin -> onIntent(NotesIntent.PinNote(overlay.note.id, !overlay.note.pinned))
-                NoteContextMenuIntent.Edit -> onIntent(NotesIntent.OpenNote(overlay.note, edit = true))
-                NoteContextMenuIntent.Select -> onIntent(NotesIntent.ToggleNoteSelection(overlay.note.id))
+                NoteContextMenuIntent.Delete -> onIntent(NotesIntent.Navigation.ConfirmDeletion(NotesIntent.Delete.DeleteNote(overlay.note.id)))
+                NoteContextMenuIntent.Pin -> onIntent(NotesIntent.Notebook.SetPinned(overlay.note.id, !overlay.note.pinned))
+                NoteContextMenuIntent.Edit -> onIntent(NotesIntent.Notebook.OpenNote(overlay.note, edit = true))
+                NoteContextMenuIntent.RemoveFromTopic -> onIntent(NotesIntent.Notebook.RemoveFromTopic(overlay.note.id))
+                NoteContextMenuIntent.Select -> onIntent(NotesIntent.Selection.ToggleNoteSelection(overlay.note.id))
                 NoteContextMenuIntent.Dismiss -> Unit
             }
         })
-        NotesEffect.ConfirmDiscard -> ConfirmationDialog(
+        NotesOverlay.ConfirmDiscard -> ConfirmationDialog(
             state = ConfirmationDialogState(
                 stringResource(StudyLocale.string.studyhub_notes_discard_question),
                 null,
@@ -56,12 +50,12 @@ internal fun NotesEffectHandler(effects: Flow<NotesEffect>, onIntent: (NotesInte
             ),
             onIntent = { intent ->
                 dismiss()
-                if (intent == ConfirmationDialogIntent.Confirm) onIntent(NotesIntent.Close)
+                if (intent == ConfirmationDialogIntent.Confirm) onIntent(NotesIntent.Navigation.Close)
             },
         )
-        is NotesEffect.ConfirmDelete -> {
+        is NotesOverlay.ConfirmDelete -> {
             val description = stringResource(StudyLocale.string.studyhub_common_note_delete_topic_description)
-                .takeIf { overlay.action is NotesIntent.DeleteTopic }
+                .takeIf { overlay.action is NotesIntent.Delete.DeleteTopic }
             ConfirmationDialog(
                 state = ConfirmationDialogState(stringResource(StudyLocale.string.studyhub_common_remove_question), description, stringResource(StudyLocale.string.studyhub_common_remove)),
                 onIntent = { intent ->
@@ -70,33 +64,37 @@ internal fun NotesEffectHandler(effects: Flow<NotesEffect>, onIntent: (NotesInte
                 },
             )
         }
-        is NotesEffect.PickLesson -> AshinaSheet(AshinaSheetState(true), onIntent = { dismiss() }) {
-            NoteLessonPicker(overlay.load, overlay.attached, onClose = dismiss, onConfirm = {
+        is NotesOverlay.PickLesson -> AshinaSheet(AshinaSheetState(true), onIntent = { dismiss() }) {
+            NoteLessonPicker(loadLessons, overlay.attached, onClose = dismiss, onConfirm = {
                 dismiss()
-                onIntent(NotesIntent.SetNoteLesson(it))
+                onIntent(NotesIntent.Editor.SetNoteLesson(it))
             })
         }
-        is NotesEffect.PickEmoji -> AshinaSheet(AshinaSheetState(true), onIntent = { dismiss() }) {
-            NoteEmojiPicker(NoteEmojiPickerState(overlay.selected), onIntent = { intent ->
-                dismiss()
-                if (intent is NoteEmojiPickerIntent.Select) onIntent(NotesIntent.EditBlockEmoji(intent.emoji.orEmpty()))
-            })
+        is NotesOverlay.PickEmoji -> {
+            val select: (String?) -> Unit = { emoji ->
+                onIntent(NotesIntent.Editor.SelectEmoji(emoji))
+            }
+            ru.sdevo09.design_system.component.organism.emojipicker.EmojiPickerSheet(
+                title = stringResource(StudyLocale.string.studyhub_common_emoji),
+                onClear = if (overlay.selected != null) ({ select(null) }) else null,
+                onDismiss = dismiss, onSelect = select,
+            )
         }
-        NotesEffect.PickBlock -> AshinaSheet(AshinaSheetState(true), onIntent = { dismiss() }) {
+        NotesOverlay.PickBlock -> AshinaSheet(AshinaSheetState(true), onIntent = { dismiss() }) {
             NoteBlockPicker(NoteBlockPickerState(), onIntent = { intent ->
                 dismiss()
-                if (intent == NoteBlockPickerIntent.AddText) onIntent(NotesIntent.OpenBlock(null))
+                if (intent == NoteBlockPickerIntent.AddText) onIntent(NotesIntent.Blocks.OpenBlock(null))
             })
         }
-        is NotesEffect.PickTopic -> AshinaSheet(AshinaSheetState(true), onIntent = { dismiss() }) {
+        is NotesOverlay.PickTopic -> AshinaSheet(AshinaSheetState(true), onIntent = { dismiss() }) {
             NoteTopicPicker(NoteTopicPickerState(
                 listOf(stringResource(StudyLocale.string.studyhub_common_general) to null) + overlay.options,
                 overlay.selectedId,
             ), onIntent = { intent ->
                 dismiss()
-                if (intent is NoteTopicPickerIntent.Select) onIntent(NotesIntent.SetNoteTopic(intent.id))
+                if (intent is NoteTopicPickerIntent.Select) onIntent(NotesIntent.Notebook.SetNoteTopic(intent.id))
             })
         }
-        else -> Unit
+        null -> Unit
     }
 }

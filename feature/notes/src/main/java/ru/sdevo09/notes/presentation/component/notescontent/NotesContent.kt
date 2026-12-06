@@ -1,4 +1,12 @@
-package ru.sdevo09.notes.presentation.component
+package ru.sdevo09.notes.presentation.component.notescontent
+
+import ru.sdevo09.design_system.component.state.InteractionState
+
+import ru.sdevo09.notes.presentation.component.blocksheading.BlocksHeading
+import ru.sdevo09.notes.presentation.component.editortextblock.EditorTextBlock
+import ru.sdevo09.notes.presentation.component.editortextblock.EditorTextBlockState
+import ru.sdevo09.notes.presentation.component.emptyblocks.EmptyNoteBlocks
+import ru.sdevo09.notes.presentation.component.heading.Heading
 import androidx.compose.ui.platform.LocalContext
 import ru.sdevo09.design_system.R as StudyStrings
 import androidx.compose.ui.res.stringResource
@@ -54,10 +62,10 @@ internal fun NotesContent(state: NotesState.Content, onIntent: (NotesIntent) -> 
     if (viewer != null) {
         NoteViewer(viewer, onIntent = { intent ->
             when (intent) {
-                NoteViewerIntent.Back -> onIntent(NotesIntent.Back)
-                NoteViewerIntent.AttachLesson -> onIntent(NotesIntent.ShowLessonPicker)
-                NoteViewerIntent.Edit -> onIntent(NotesIntent.BeginEdit)
-                is NoteViewerIntent.OpenBlock -> onIntent(NotesIntent.OpenBlock(intent.block))
+                NoteViewerIntent.Back -> onIntent(NotesIntent.Navigation.Back)
+                NoteViewerIntent.AttachLesson -> onIntent(NotesIntent.Editor.ShowLessonPicker)
+                NoteViewerIntent.Edit -> onIntent(NotesIntent.Editor.BeginEdit)
+                is NoteViewerIntent.OpenBlock -> onIntent(NotesIntent.Blocks.OpenBlock(intent.block))
             }
         }, modifier = modifier)
         return
@@ -70,9 +78,9 @@ internal fun NotesContent(state: NotesState.Content, onIntent: (NotesIntent) -> 
     if (display.isTopicEditor) {
         val controls = requireNotNull(display.controls)
         TopicEditorScreen(display.title, display.inputValue, controls.canSave,
-            onChange = { onIntent(display.onEdit(it)) }, onBack = { onIntent(NotesIntent.Back) },
+            onChange = { onIntent(display.onEdit(it)) }, onBack = { onIntent(NotesIntent.Navigation.Back) },
             onSave = { onIntent(controls.save) },
-            onDelete = controls.delete?.let { action -> { onIntent(NotesIntent.AskDelete(action)) } },
+            onDelete = controls.delete?.let { action -> { onIntent(NotesIntent.Navigation.ConfirmDeletion(action)) } },
             modifier = modifier)
         return
     }
@@ -89,9 +97,9 @@ internal fun NotesContent(state: NotesState.Content, onIntent: (NotesIntent) -> 
                     deleteBeforeSave = display.deleteBeforeSave, showDelete = controls.delete != null || display.lessonTitle != null),
                         onIntent = { intent ->
                             when (intent) {
-                                NoteEditorHeaderIntent.Back -> onIntent(NotesIntent.Back)
+                                NoteEditorHeaderIntent.Back -> onIntent(NotesIntent.Navigation.Back)
                                 NoteEditorHeaderIntent.Save -> onIntent(controls.save)
-                                NoteEditorHeaderIntent.Delete -> controls.delete?.let { onIntent(NotesIntent.AskDelete(it)) }
+                                NoteEditorHeaderIntent.Delete -> controls.delete?.let { onIntent(NotesIntent.Navigation.ConfirmDeletion(it)) }
                             }
                         })
                 }
@@ -108,24 +116,25 @@ internal fun NotesContent(state: NotesState.Content, onIntent: (NotesIntent) -> 
             display.blockTitle?.let { title ->
                 item {
                     TextInput(TextInputState(stringResource(StudyStrings.string.studyhub_common_name), title, singleLine = true, placeholder = "-"),
-                        onIntent = { onIntent(NotesIntent.EditBlockTitle(it)) })
+                        onIntent = { onIntent(NotesIntent.Blocks.EditBlockTitle(it)) })
                 }
             }
             item {
-                TextInput(TextInputState(display.inputLabel, display.inputValue, singleLine = display.blockTitle == null, placeholder = "-"),
+                if (display.isTopicEditor) ru.sdevo09.notes.presentation.component.notescontent.TopicNameField(display.inputValue) { onIntent(display.onEdit(it)) }
+                else TextInput(TextInputState(display.inputLabel, display.inputValue, singleLine = display.blockTitle == null, placeholder = "-"),
                     onIntent = { onIntent(display.onEdit(it)) })
             }
             display.description?.let { description ->
                 item { TextInput(TextInputState(stringResource(StudyStrings.string.studyhub_common_description), description, placeholder = "-"),
-                    onIntent = { onIntent(NotesIntent.EditNoteDescription(it)) }) }
+                    onIntent = { onIntent(NotesIntent.Editor.EditNoteDescription(it)) }) }
             }
-            display.blockEmoji?.let { emoji ->
+            (display.blockEmoji ?: state.note?.emoji.orEmpty().takeIf { display.description != null })?.let { emoji ->
                 item {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(
                         spacing.s200, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(StudyStrings.string.studyhub_common_emoji), color = colors.text.primary,
                             style = themeTypography.body.regular)
-                        Pill(PillState(emoji.ifBlank { "+" }), onIntent = { onIntent(NotesIntent.ShowEmojiPicker) })
+                        Pill(PillState(emoji.ifBlank { "+" }), onIntent = { onIntent(if (state.block == null) NotesIntent.Editor.ShowEmojiPicker else NotesIntent.Blocks.ShowEmojiPicker) })
                     }
                 }
             }
@@ -148,8 +157,8 @@ internal fun NotesContent(state: NotesState.Content, onIntent: (NotesIntent) -> 
                 horizontalArrangement = Arrangement.spacedBy(spacing.s300)) {
                 if (state.note?.authorRole == NoteAuthorRole.Personal) {
                     ActionIcon(ActionIconState(StudyStrings.drawable.ic_studyhub_lesson_link,
-                        stringResource(StudyStrings.string.studyhub_common_lesson_link), ActionIconStyle.Accent, squared = true),
-                        onIntent = { onIntent(NotesIntent.ShowLessonPicker) })
+                        stringResource(StudyStrings.string.studyhub_common_lesson_link), ActionIconStyle.Accent, interaction = if (state.originalNote == null) InteractionState.Disabled else InteractionState.Default, squared = true),
+                        onIntent = { onIntent(NotesIntent.Editor.ShowLessonPicker) })
                 }
                 if (display.rows.isNotEmpty()) {
                     ActionIcon(ActionIconState(StudyStrings.drawable.ic_studyhub_notes_add_block,

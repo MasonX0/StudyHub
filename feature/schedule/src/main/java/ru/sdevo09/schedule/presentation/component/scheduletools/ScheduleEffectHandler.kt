@@ -15,8 +15,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.Flow
 import ru.sdevo09.design_system.effect.EffectHandler
-import ru.sdevo09.schedule.presentation.component.LessonDetailsSheet
-import ru.sdevo09.schedule.presentation.component.toLessonSheetState
+import ru.sdevo09.schedule.presentation.component.lessondetailssheet.LessonDetailsSheet
+import ru.sdevo09.schedule.presentation.component.lessondetailssheet.toLessonSheetState
 import ru.sdevo09.schedule.presentation.model.ScheduleItemState
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleEffect
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleIntent
@@ -26,7 +26,7 @@ internal fun ScheduleEffectHandler(
     effects: Flow<ScheduleEffect>,
     state: ScheduleItemState,
     onIntent: (ScheduleIntent) -> Unit,
-    onAddNote: (String) -> Unit,
+    onAddNote: (String?) -> Unit,
     onOpenTeacher: (String) -> Unit,
     onOpenNote: (String) -> Unit,
 ) {

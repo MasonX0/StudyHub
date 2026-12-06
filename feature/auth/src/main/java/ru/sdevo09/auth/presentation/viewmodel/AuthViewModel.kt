@@ -23,6 +23,7 @@ import ru.sdevo09.auth.presentation.model.AuthIntent
 import ru.sdevo09.auth.presentation.model.AuthStep
 import ru.sdevo09.auth.presentation.model.AuthUiState
 
+/** Управляет входом, восстановлением доступа и завершением сессии. */
 class AuthViewModel(
     private val repository: AuthRepository,
     private val store: SessionStore,
@@ -36,12 +37,29 @@ class AuthViewModel(
     private var timer: Job? = null
     private var expiration: Job? = null
 
-    init { store.current()?.let { showSession(it) } }
+    init {
+        store.current()?.let { saved ->
+            request(AuthForm()) {
+                val userId = try {
+                    repository.currentUserId()
+                } catch (error: retrofit2.HttpException) {
+                    if (error.code() != 401) throw error
+                    null
+                }
+                if (userId == saved.userId && saved.expiresAt > System.currentTimeMillis()) {
+                    showSession(saved)
+                } else {
+                    store.clear()
+                    show(AuthForm())
+                }
+            }
+        }
+    }
 
-    fun onIntent(intent: AuthIntent) {
+    fun dispatch(intent: AuthIntent) {
         val current = state.value
         val form = current.form
-        if (intent == AuthIntent.SignOut) {
+        if (intent == AuthIntent.Navigation.SignOut) {
             if (current is AuthUiState.SignedIn) {
                 expiration?.cancel()
                 request(AuthForm()) {
@@ -61,29 +79,47 @@ class AuthViewModel(
         }
         if (current is AuthUiState.SignedIn || current is AuthUiState.Loading) return
         when (intent) {
-            is AuthIntent.Email -> show(form.copy(email = intent.value))
-            is AuthIntent.Password -> show(form.copy(password = intent.value))
-            is AuthIntent.Repeat -> show(form.copy(repeat = intent.value))
-            is AuthIntent.Code -> show(form.copy(code = intent.value.filter(Char::isDigit).take(6)))
-            AuthIntent.ForgotPassword -> show(AuthForm(step = AuthStep.Email, email = form.email))
-            AuthIntent.Back -> {
-                timer?.cancel()
-                proof = ""
-                show(AuthForm(step = if (form.step == AuthStep.Code || form.step == AuthStep.Reset)
-                    AuthStep.Email else AuthStep.Login, email = form.email))
-            }
-            AuthIntent.Submit -> if (form.canSubmit) submit(form)
-            AuthIntent.Resend -> if (form.step == AuthStep.Code && form.resendIn == 0) {
+            is AuthIntent.Form -> handleForm(intent, form)
+            is AuthIntent.Recovery -> handleRecovery(intent, form)
+            is AuthIntent.Navigation -> handleNavigation(intent, form)
+        }
+    }
+
+    private fun handleForm(intent: AuthIntent.Form, form: AuthForm) {
+        when (intent) {
+            is AuthIntent.Form.EditEmail -> show(form.copy(email = intent.value))
+            is AuthIntent.Form.EditPassword -> show(form.copy(password = intent.value))
+            is AuthIntent.Form.EditRepeatedPassword -> show(form.copy(repeat = intent.value))
+            is AuthIntent.Form.EditCode -> show(form.copy(code = intent.value.filter(Char::isDigit).take(6)))
+            AuthIntent.Form.Submit -> if (form.canSubmit) submit(form)
+            AuthIntent.Form.TogglePasswordVisibility -> show(form.copy(passwordVisible = !form.passwordVisible))
+        }
+    }
+
+    private fun handleRecovery(intent: AuthIntent.Recovery, form: AuthForm) {
+        when (intent) {
+            AuthIntent.Recovery.StartRecovery -> show(AuthForm(step = AuthStep.Email, email = form.email))
+            AuthIntent.Recovery.ResendCode -> if (form.step == AuthStep.Code && form.resendIn == 0) {
                 request(form) {
                     repository.sendCode(form.email.trim())
                     resendCount++
                     startTimer(form.copy(code = ""))
                 }
             }
-            AuthIntent.SignOut -> Unit
-            AuthIntent.TogglePasswordVisibility -> show(form.copy(passwordVisible = !form.passwordVisible))
-            AuthIntent.ShowInformation -> effectChannel.trySend(AuthEffect.ShowInformation)
-            AuthIntent.DismissInformation -> effectChannel.trySend(AuthEffect.DismissInformation)
+        }
+    }
+
+    private fun handleNavigation(intent: AuthIntent.Navigation, form: AuthForm) {
+        when (intent) {
+            AuthIntent.Navigation.Back -> {
+                timer?.cancel()
+                proof = ""
+                show(AuthForm(step = if (form.step == AuthStep.Code || form.step == AuthStep.Reset)
+                    AuthStep.Email else AuthStep.Login, email = form.email))
+            }
+            AuthIntent.Navigation.SignOut -> Unit
+            AuthIntent.Navigation.ShowInformation -> effectChannel.trySend(AuthEffect.ShowInformation)
+            AuthIntent.Navigation.DismissInformation -> effectChannel.trySend(AuthEffect.DismissInformation)
         }
     }
 

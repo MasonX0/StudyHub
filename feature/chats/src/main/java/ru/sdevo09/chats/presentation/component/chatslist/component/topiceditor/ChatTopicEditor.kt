@@ -74,14 +74,9 @@ internal fun ChatTopicEditor(
                 onIntent = { onIntent(ChatTopicEditorIntent.Save) },
             )
         }
-        TextInput(
-            TextInputState(
-                stringResource(StudyStrings.string.studyhub_common_name),
-                state.draft,
-                singleLine = true,
-            ),
-            onIntent = { onIntent(ChatTopicEditorIntent.Change(it)) },
-        )
+        ru.sdevo09.notes.presentation.component.notescontent.TopicNameField(state.draft) {
+            onIntent(ChatTopicEditorIntent.Change(it))
+        }
         // Нижнюю кнопку удаления убираем — удаление теперь в шапке
         // (если нужно оставить и там — верните блок ниже)
         // if (state.canDelete) {

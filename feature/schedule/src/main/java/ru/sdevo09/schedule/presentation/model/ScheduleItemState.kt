@@ -1,5 +1,6 @@
 package ru.sdevo09.schedule.presentation.model
 
+
 sealed interface ScheduleItemState {
 
     data object Loading : ScheduleItemState
@@ -7,9 +8,11 @@ sealed interface ScheduleItemState {
     data class ScheduleContent (
         val groupId:String,
         val title:String,
-        val schedule: List<ScheduleItemUiState>,
+        val lessons: ScheduleLessons,
         val selectedLessonId: String? = null,
         val lessonDetails: LessonDetailsState? = null,
+        val groupSearchStatus: GroupSearchStatus = GroupSearchStatus.Idle,
+        val groupSuggestions: List<String> = emptyList(),
         val query: String = "",
         val selectedDate: java.time.LocalDate? = null,
         val selectedDay: java.time.DayOfWeek? = null,
@@ -18,5 +21,8 @@ sealed interface ScheduleItemState {
         val changesById: Map<String, String> = emptyMap(),
         val demoActiveLessonId: String? = null,
         val activeLessonId: String? = null,
-    ) : ScheduleItemState
+        val weekNumber: String? = null,
+    ) : ScheduleItemState {
+        val schedule: List<ScheduleItemUiState> get() = lessons.entries
+    }
 }

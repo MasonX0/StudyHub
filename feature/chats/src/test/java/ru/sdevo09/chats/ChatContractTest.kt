@@ -4,14 +4,14 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 import ru.sdevo09.chats.data.mock.MockChatData
-import ru.sdevo09.chats.data.repository.ApiChatRepository
+import ru.sdevo09.chats.data.repository.OnlineChatRepository
 import ru.sdevo09.chats.domain.model.ChatTopic
 
 class ChatContractTest {
     @Test
     fun topicsAndChannelsFollowTheSameMockContractAsRetrofit() = runBlocking {
         val backend = MockChatData()
-        val repository = ApiChatRepository(backend.channelApi, backend.messageApi, backend.topicApi)
+        val repository = OnlineChatRepository(backend.channelApi, backend.messageApi, backend.topicApi)
         val initialTopics = repository.topics()
         val channel = repository.channels().first { !it.archived }
         repository.saveTopic(ChatTopic("test-topic", "Contract test topic"))

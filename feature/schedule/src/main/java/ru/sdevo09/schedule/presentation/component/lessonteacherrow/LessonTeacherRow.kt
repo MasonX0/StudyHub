@@ -1,4 +1,7 @@
-package ru.sdevo09.schedule.presentation.component
+package ru.sdevo09.schedule.presentation.component.lessonteacherrow
+
+import ru.sdevo09.schedule.presentation.component.lessonnoterow.toDisplay
+import ru.sdevo09.schedule.presentation.component.scheduletools.toDisplay
 import androidx.compose.ui.res.stringResource
 import ru.sdevo09.design_system.R as StudyLocale
 import androidx.compose.ui.platform.LocalContext

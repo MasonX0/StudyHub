@@ -49,10 +49,10 @@ import ru.sdevo09.design_system.component.atom.iconbutton.ActionIconState
 import kotlinx.coroutines.flow.Flow
 import ru.sdevo09.auth.R
 import ru.sdevo09.auth.presentation.component.AuthEffectHandler
-import ru.sdevo09.auth.presentation.component.AuthField
-import ru.sdevo09.auth.presentation.component.AuthFieldAppearance
-import ru.sdevo09.auth.presentation.component.AuthFieldIntent
-import ru.sdevo09.auth.presentation.component.AuthFieldState
+import ru.sdevo09.auth.presentation.component.authfield.AuthField
+import ru.sdevo09.auth.presentation.component.authfield.AuthFieldAppearance
+import ru.sdevo09.auth.presentation.component.authfield.AuthFieldIntent
+import ru.sdevo09.auth.presentation.component.authfield.AuthFieldState
 import ru.sdevo09.auth.presentation.model.AuthEffect
 import ru.sdevo09.auth.presentation.model.AuthIntent
 import ru.sdevo09.auth.presentation.model.AuthStep
@@ -73,7 +73,7 @@ fun AuthScreen(
     val colors = AshinaTheme.colorScheme
     val shapes = AshinaTheme.shape
     val spacing = AshinaTheme.spacing
-    val back = { onIntent(AuthIntent.Back) }
+    val back = { onIntent(AuthIntent.Navigation.Back) }
     BackHandler(enabled = display.back, onBack = back)
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.background.secondary).safeDrawingPadding().imePadding()) {
         val availableHeight = maxHeight
@@ -88,7 +88,7 @@ fun AuthScreen(
                     verticalAlignment = Alignment.CenterVertically) {
                     ActionIcon(
                         ActionIconState(StudyStrings.drawable.ic_studyhub_auth_info, stringResource(R.string.auth_about)),
-                        onIntent = { onIntent(AuthIntent.ShowInformation) },
+                        onIntent = { onIntent(AuthIntent.Navigation.ShowInformation) },
                     )
                     val languageMenu = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
                     Box(Modifier.size(44.dp).background(colors.other.accentTint, RoundedCornerShape(shapes.medium))
@@ -158,7 +158,7 @@ fun AuthScreen(
                 AuthField(field.state, onIntent = { event ->
                     when (event) {
                         is AuthFieldIntent.Edit -> onIntent(field.edit(event.text))
-                        AuthFieldIntent.ToggleVisibility -> onIntent(AuthIntent.TogglePasswordVisibility)
+                        AuthFieldIntent.ToggleVisibility -> onIntent(AuthIntent.Form.TogglePasswordVisibility)
                     }
                 }, modifier = Modifier.fillMaxWidth())
             }
@@ -173,7 +173,7 @@ fun AuthScreen(
             display.error?.let { Text(it, color = colors.other.noteHigh) }
             PrimaryButton(
                 display.submit,
-                onIntent = { onIntent(AuthIntent.Submit) },
+                onIntent = { onIntent(AuthIntent.Form.Submit) },
                 modifier = Modifier.fillMaxWidth(),
             )
             if (state.form.step == AuthStep.Email) {
@@ -249,22 +249,22 @@ private fun AuthUiState.toDisplayState(resources: Resources): AuthDisplayState {
     val fields = buildList {
         if (login || step == AuthStep.Email) add(AuthDisplayField(
             AuthFieldState(resources.getString(R.string.auth_email), form.email, KeyboardType.Email, !loading, appearance = appearance),
-            { AuthIntent.Email(it) },
+            { AuthIntent.Form.EditEmail(it) },
         ))
         if (login || reset) add(AuthDisplayField(
             AuthFieldState(
                 if (reset) resources.getString(R.string.auth_new_password) else resources.getString(R.string.auth_password), form.password, KeyboardType.Password, !loading,
                 hidden = !form.passwordVisible, toggleLabel = if (form.passwordVisible) resources.getString(R.string.auth_hide) else resources.getString(R.string.auth_show),
                 appearance = appearance,
-            ), { AuthIntent.Password(it) },
+            ), { AuthIntent.Form.EditPassword(it) },
         ))
         if (code) add(AuthDisplayField(
             AuthFieldState(resources.getString(R.string.auth_code), form.code, KeyboardType.Number, !loading, appearance = appearance),
-            { AuthIntent.Code(it) },
+            { AuthIntent.Form.EditCode(it) },
         ))
         if (reset) add(AuthDisplayField(
             AuthFieldState(resources.getString(R.string.auth_repeat), form.repeat, KeyboardType.Password, !loading,
-                hidden = !form.passwordVisible, appearance = appearance), { AuthIntent.Repeat(it) },
+                hidden = !form.passwordVisible, appearance = appearance), { AuthIntent.Form.EditRepeatedPassword(it) },
         ))
     }
     return AuthDisplayState(
@@ -281,7 +281,7 @@ private fun AuthUiState.toDisplayState(resources: Resources): AuthDisplayState {
         action = when {
             code -> AuthDisplayAction(
                 if (form.resendIn > 0) resources.getString(R.string.auth_resend_in, form.resendIn) else resources.getString(R.string.auth_resend),
-                AuthIntent.Resend, !loading && form.resendIn == 0,
+                AuthIntent.Recovery.ResendCode, !loading && form.resendIn == 0,
             )
             else -> null
         },

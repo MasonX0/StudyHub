@@ -10,4 +10,5 @@ data class NoteWriteDto(
     @SerialName("lesson_id") val lessonId: String?,
     val blocks: List<BlockDto>,
     val description: String = "",
+    val emoji: String? = null,
 )

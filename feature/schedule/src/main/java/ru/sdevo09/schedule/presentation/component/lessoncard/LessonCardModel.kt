@@ -1,4 +1,8 @@
-package ru.sdevo09.schedule.presentation.component
+package ru.sdevo09.schedule.presentation.component.lessoncard
+
+import androidx.compose.ui.unit.Dp
+
+import ru.sdevo09.schedule.presentation.model.LessonType
 
 import androidx.compose.ui.graphics.Color
 
@@ -26,15 +30,20 @@ internal sealed interface LessonCardIntent {
     data class Open(val lessonId: String) : LessonCardIntent
 }
 
-internal enum class LessonType {
-    Lecture, Practice, Lab, Conference;
-
-    companion object {
-        fun fromLabel(label: String): LessonType = when {
-            label.contains("практик", ignoreCase = true) -> Practice
-            label.contains("лаборатор", ignoreCase = true) -> Lab
-            label.contains("конференц", ignoreCase = true) -> Conference
-            else -> Lecture
-        }
-    }
-}
+internal data class LessonCardDisplayState(
+    val id: String,
+    val number: String?,
+    val time: String,
+    val title: String,
+    val teacher: String?,
+    val headerRooms: List<String>,
+    val subgroups: List<LessonCardSubgroup>,
+    val label: String,
+    val accent: Color,
+    val timeBackground: Color,
+    val timeSectionBorderColor: Color,
+    val roomBackground: Color,
+    val outline: Color,
+    val shadowElevation: Dp,
+    val cardBackground: Color,
+)

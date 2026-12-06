@@ -6,4 +6,5 @@
     <string name="schedule_demo_active_lesson">Cycle highlighted lesson</string>
     <string name="schedule_check_in">Check in</string>
     <string name="schedule_checked_in">Checked in</string>
+    <string name="schedule_retry_group_search">Retry group search</string>
 </resources>

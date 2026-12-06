@@ -13,4 +13,5 @@ data class NotePreviewDto(
     @SerialName("lesson_id") val lessonId: String? = null,
     @SerialName("author_role") val authorRole: String = "personal",
     val updatedAt: Long? = null,
+    val emoji: String? = null,
 )

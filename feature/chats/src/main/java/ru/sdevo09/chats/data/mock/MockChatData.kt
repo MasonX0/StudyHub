@@ -87,14 +87,14 @@ class MockChatData {
                 if (scope != null) require(body.pinned != null && scope in topics && body.ids.all { (body.topic ?: channels.getValue(it).topic) == scope })
                 body.ids.forEach { id ->
                     val channel = channels.getValue(id)
-                    if (body.topic != null && body.topic != channel.topic) topicPins.removeAll { it.second == id }
+                    if ((body.topic != null || body.pinned == null && body.archived == null) && body.topic != channel.topic) topicPins.removeAll { it.second == id }
                     if (scope != null) {
                         if (body.pinned == true) topicPins.add(scope to id) else topicPins.remove(scope to id)
                     }
                     channels[id] = channel.copy(
                         archived = body.archived ?: channel.archived,
                         pinned = if (scope == null) body.pinned ?: channel.pinned else channel.pinned,
-                        topic = body.topic ?: channel.topic,
+                        topic = if (body.pinned == null && body.archived == null) body.topic else body.topic ?: channel.topic,
                     )
                 }
             }

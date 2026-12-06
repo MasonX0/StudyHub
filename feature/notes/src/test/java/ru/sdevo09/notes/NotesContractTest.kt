@@ -4,7 +4,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 import ru.sdevo09.notes.data.mock.MockNotebook
-import ru.sdevo09.notes.data.repository.ApiNotesRepository
+import ru.sdevo09.notes.data.repository.OnlineNotesRepository
 import ru.sdevo09.notes.domain.model.Block
 import ru.sdevo09.notes.domain.model.Note
 import ru.sdevo09.notes.domain.model.Topic
@@ -13,7 +13,7 @@ class NotesContractTest {
     @Test
     fun updatesBlocksAndDeletesTopicWithoutDeletingNotes() = runBlocking {
         val backend = MockNotebook()
-        val notes = ApiNotesRepository(backend.noteApi, backend.blockApi, backend.topicApi)
+        val notes = OnlineNotesRepository(backend.noteApi, backend.blockApi, backend.topicApi)
         val initialIds = notes.load().notes.map { it.id }.toSet()
         notes.save(Topic("topic", "Физика"))
         notes.save(Note("note", "Практика", listOf(Block("block", "Первая версия")), "topic", "lesson"))

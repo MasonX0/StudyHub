@@ -1,4 +1,4 @@
-package ru.sdevo09.auth.presentation.component
+package ru.sdevo09.auth.presentation.component.authfield
 import ru.sdevo09.design_system.component.state.InteractionState
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.res.stringResource

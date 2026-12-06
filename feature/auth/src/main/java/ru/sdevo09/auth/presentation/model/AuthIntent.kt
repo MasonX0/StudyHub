@@ -1,16 +1,29 @@
 package ru.sdevo09.auth.presentation.model
 
+/** Действия пользователя: вход и восстановление доступа. */
 sealed interface AuthIntent {
-    data class Email(val value: String) : AuthIntent
-    data class Password(val value: String) : AuthIntent
-    data class Repeat(val value: String) : AuthIntent
-    data class Code(val value: String) : AuthIntent
-    data object ForgotPassword : AuthIntent
-    data object Submit : AuthIntent
-    data object Resend : AuthIntent
-    data object TogglePasswordVisibility : AuthIntent
-    data object ShowInformation : AuthIntent
-    data object DismissInformation : AuthIntent
-    data object Back : AuthIntent
-    data object SignOut : AuthIntent
+
+    /** Handles authentication form input. */
+    sealed interface Form : AuthIntent {
+        data class EditEmail(val value: String) : Form
+        data class EditPassword(val value: String) : Form
+        data class EditRepeatedPassword(val value: String) : Form
+        data class EditCode(val value: String) : Form
+        data object Submit : Form
+        data object TogglePasswordVisibility : Form
+    }
+
+    /** Handles account recovery. */
+    sealed interface Recovery : AuthIntent {
+        data object StartRecovery : Recovery
+        data object ResendCode : Recovery
+    }
+
+    /** Handles screen navigation and session actions. */
+    sealed interface Navigation : AuthIntent {
+        data object ShowInformation : Navigation
+        data object DismissInformation : Navigation
+        data object Back : Navigation
+        data object SignOut : Navigation
+    }
 }

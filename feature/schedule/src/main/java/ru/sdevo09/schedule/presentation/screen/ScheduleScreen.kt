@@ -33,20 +33,21 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.R
-import ru.sdevo09.schedule.presentation.component.ScheduleContent
+import ru.sdevo09.schedule.presentation.component.schedulecontent.ScheduleContent
 import ru.sdevo09.schedule.presentation.component.scheduletools.ScheduleEffectHandler
 import ru.sdevo09.schedule.presentation.component.schedulesearchcontent.ScheduleSearchContent
 import ru.sdevo09.schedule.presentation.component.scheduletools.ScheduleTools
-import ru.sdevo09.schedule.presentation.component.ScheduleToolsState
-import ru.sdevo09.schedule.presentation.component.toDisplayState
+import ru.sdevo09.schedule.presentation.component.scheduletools.ScheduleToolsState
+import ru.sdevo09.schedule.presentation.component.schedulecontent.toDisplayState
 import ru.sdevo09.schedule.presentation.model.ScheduleItemState
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleIntent
 import ru.sdevo09.schedule.presentation.viewmodel.ScheduleViewModel
 
+/** Displays the selected timetable and handles lesson actions. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleScreen(
-    onAddNote: (String) -> Unit,
+    onAddNote: (String?) -> Unit,
     userId: String,
     onOpenTeacher: (String) -> Unit,
     onOpenNote: (String) -> Unit,
@@ -57,25 +58,7 @@ fun ScheduleScreen(
     val mode by viewModel.toolsMode.collectAsStateWithLifecycle()
     val spacing = AshinaTheme.spacing
     val colors = AshinaTheme.colorScheme
-    val prefs = LocalContext.current.getSharedPreferences("schedule_ack", android.content.Context.MODE_PRIVATE)
-    val content = state as? ScheduleItemState.ScheduleContent
-    val ackKey = userId + "/" + content?.groupId
-    var acknowledged by androidx.compose.runtime.remember(ackKey) {
-        androidx.compose.runtime.mutableStateOf(prefs.getStringSet(ackKey, emptySet()).orEmpty().toSet())
-    }
-    val pending = content?.changesById.orEmpty().filterKeys { it !in acknowledged }
-    if (pending.isNotEmpty()) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = {},
-            title = { Text(stringResource(FeatureStrings.string.schedule_changes_title)) },
-            text = { Text(pending.values.joinToString("\n")) },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = {
-                acknowledged = acknowledged + pending.keys
-                prefs.edit().putStringSet(ackKey, acknowledged).apply()
-            }) { Text(stringResource(android.R.string.ok)) } }
-        )
-    }
-    androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = state == ScheduleItemState.Loading, onRefresh = { viewModel.onIntent(ScheduleIntent.Retry) }) {
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = state == ScheduleItemState.Loading, onRefresh = { viewModel.dispatch(ScheduleIntent.Calendar.Retry) }) {
         when (val current = state) {
             ScheduleItemState.Loading -> ScheduleLoadingList()
 
@@ -94,13 +77,13 @@ fun ScheduleScreen(
                     Text(stringResource(FeatureStrings.string.schedule_load_failed))
                     PrimaryButton(
                         PrimaryButtonState(stringResource(StudyStrings.string.studyhub_common_retry)),
-                        onIntent = { viewModel.onIntent(ScheduleIntent.Retry) },
+                        onIntent = { viewModel.dispatch(ScheduleIntent.Calendar.Retry) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (!current.isOwnGroup) {
                         PrimaryButton(
                             PrimaryButtonState(stringResource(FeatureStrings.string.schedule_own_group)),
-                            onIntent = { viewModel.onIntent(ScheduleIntent.OwnGroup) },
+                            onIntent = { viewModel.dispatch(ScheduleIntent.Tools.OpenOwnGroup) },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -109,20 +92,20 @@ fun ScheduleScreen(
             is ScheduleItemState.ScheduleContent -> {
                 val display = current.toDisplayState(LocalContext.current.resources)
                 if (mode == ScheduleToolsMode.Search) {
-                    BackHandler { viewModel.onIntent(ScheduleIntent.ToggleTools) }
-                    ScheduleSearchContent(display, viewModel::onIntent, Modifier.fillMaxSize())
+                    BackHandler { viewModel.dispatch(ScheduleIntent.Tools.ToggleTools) }
+                    ScheduleSearchContent(display, viewModel::dispatch, Modifier.fillMaxSize())
                 } else {
                     Box(Modifier.fillMaxSize()) {
                         ScheduleContent(
                             display,
-                            onIntent = viewModel::onIntent,
+                            onIntent = viewModel::dispatch,
                             modifier = Modifier.fillMaxSize(),
-                            hasChanges = pending.isNotEmpty(),
+                            hasChanges = false,
                             allowDemoLesson = allowDemoLesson && current.isOwnGroup,
                         )
                         ScheduleTools(
                             ScheduleToolsState(mode, current.selectedDate, LocalDate.now()),
-                            onIntent = viewModel::onIntent,
+                            onIntent = viewModel::dispatch,
                             modifier = Modifier.align(Alignment.BottomEnd)
                                 .padding(start = 26.dp, end = spacing.s600, bottom = 102.dp)
                         )
@@ -134,7 +117,7 @@ fun ScheduleScreen(
     ScheduleEffectHandler(
         viewModel.effects,
         state,
-        viewModel::onIntent,
+        viewModel::dispatch,
         onAddNote,
         onOpenTeacher,
         onOpenNote
