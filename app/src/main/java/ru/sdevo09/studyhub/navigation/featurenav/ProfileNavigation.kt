@@ -1,17 +1,23 @@
 // Назначение: Связывает три маршрута профиля с общей ViewModel и контроллером навигации.
-package ru.sdevo09.studyhub.navigation
+package ru.sdevo09.studyhub.navigation.featurenav
 
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.compose.*
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navigation
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
-import ru.sdevo09.profile.presentation.screen.group.*
-import ru.sdevo09.profile.presentation.screen.overview.*
-import ru.sdevo09.profile.presentation.screen.performance.*
-import ru.sdevo09.profile.presentation.screen.settings.*
-import ru.sdevo09.profile.presentation.shared.*
+import ru.sdevo09.profile.presentation.screen.group.GroupScreen
+import ru.sdevo09.profile.presentation.screen.overview.ProfileOverviewScreen
+import ru.sdevo09.profile.presentation.screen.performance.PerformanceScreen
 import ru.sdevo09.profile.presentation.shared.ProfileViewModel
 import ru.sdevo09.profile.presentation.shared.model.ProfilePage
 
@@ -19,7 +25,6 @@ import ru.sdevo09.profile.presentation.shared.model.ProfilePage
 @Serializable private data object OverviewRoute
 @Serializable private data object GroupRoute
 @Serializable private data object PerformanceRoute
-@Serializable internal data object SettingsRoute
 
 @Composable
 internal fun ProfileNavigation(onNotes: () -> Unit, onSignOut: () -> Unit, onMock: (String) -> Unit,

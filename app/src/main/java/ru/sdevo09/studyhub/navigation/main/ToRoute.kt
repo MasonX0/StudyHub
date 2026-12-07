@@ -1,4 +1,4 @@
-package ru.sdevo09.studyhub.navigation
+package ru.sdevo09.studyhub.navigation.main
 
 import ru.sdevo09.design_system.component.organism.navigation.bottombar.BottomBarDestination
 import ru.sdevo09.studyhub.navigation.routes.ChatsRoute

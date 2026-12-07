@@ -4,7 +4,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import ru.sdevo09.design_system.component.organism.navigation.bottombar.BottomBarDestination
-import ru.sdevo09.studyhub.navigation.toRoute
+import ru.sdevo09.studyhub.navigation.main.toRoute
 
 internal fun NavDestination.slideDirectionTo(target: NavDestination, returning: Boolean): SlideDirection {
     val destinations = BottomBarDestination.ordered

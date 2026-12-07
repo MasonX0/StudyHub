@@ -1,5 +1,5 @@
 // Назначение: Возвращает выбранную группу или занятие из маршрута поиска в расписание.
-package ru.sdevo09.studyhub.navigation
+package ru.sdevo09.studyhub.navigation.featurenav
 
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

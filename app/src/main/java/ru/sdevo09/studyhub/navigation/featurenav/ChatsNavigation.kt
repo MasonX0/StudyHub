@@ -1,6 +1,7 @@
-package ru.sdevo09.studyhub.navigation
+package ru.sdevo09.studyhub.navigation.featurenav
 
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.*
 import androidx.navigation.navigation
@@ -16,7 +17,7 @@ import ru.sdevo09.chats.presentation.screen.chatlist.ChatListScreen
 internal fun ChatsNavigation(onTeacher: (String) -> Unit, onBarVisibilityChange: (Boolean) -> Unit) {
     val controller = rememberNavController()
     val entry by controller.currentBackStackEntryAsState()
-    var listBarVisible by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
+    var listBarVisible by rememberSaveable { mutableStateOf(true) }
     SideEffect { onBarVisibilityChange(entry?.destination?.hasRoute<ChatDetailRoute>() != true && listBarVisible) }
     NavHost(controller, startDestination = ChatsGraph) {
         navigation<ChatsGraph>(startDestination = ChatListRoute) {

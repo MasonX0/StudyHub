@@ -7,7 +7,7 @@ import org.junit.Rule
 import org.junit.Test
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.component.organism.navigation.bottombar.BottomBarDestination
-import ru.sdevo09.studyhub.navigation.SignedInNavigation
+import ru.sdevo09.studyhub.navigation.main.SignedInNavigation
 
 class SignedInTabsTest {
     @get:Rule

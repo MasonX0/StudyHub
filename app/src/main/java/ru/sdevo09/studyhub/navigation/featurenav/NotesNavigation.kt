@@ -1,5 +1,5 @@
 // Назначение: Четыре маршрута блокнота принимают идентификаторы и обновляют предыдущий экран после возврата.
-package ru.sdevo09.studyhub.navigation
+package ru.sdevo09.studyhub.navigation.featurenav
 
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
