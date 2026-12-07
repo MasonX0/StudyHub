@@ -1,5 +1,7 @@
 package ru.sdevo09.chats.domain.repository
 
+import kotlinx.coroutines.flow.Flow
+import ru.sdevo09.chats.domain.model.MessageEvent
 import ru.sdevo09.chats.domain.model.Channel
 import ru.sdevo09.chats.domain.model.ChannelDetails
 import ru.sdevo09.chats.domain.model.Message
@@ -9,6 +11,7 @@ import ru.sdevo09.chats.domain.model.ChatTopic
 
 /** Контракт доступа к данным: каналы, темы и сообщения. */
 interface ChatRepository {
+    fun messageEvents(): Flow<MessageEvent>
     suspend fun topics(): List<ChatTopic>
     suspend fun saveTopic(topic: ChatTopic)
     suspend fun deleteTopic(id: String)

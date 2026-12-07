@@ -4,6 +4,9 @@ import ru.sdevo09.auth.domain.model.Session
 
 /** Контракт доступа к данным: вход и восстановление доступа. */
 interface AuthRepository {
+    fun savedSession(): Session?
+    suspend fun validate(session: Session): Boolean
+    fun clearSession()
     /** Проверяет cookie на сервере и возвращает идентификатор пользователя. */
     suspend fun currentUserId(): String
     suspend fun signIn(email: String, password: String): Session

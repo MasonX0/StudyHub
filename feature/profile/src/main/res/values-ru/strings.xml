@@ -2,9 +2,6 @@
 <resources>
     <string name="profile_title">Мой профиль</string>
     <string name="profile_group">Список группы</string>
-    <string name="profile_courses">Дисциплины</string>
-    <string name="profile_materials">Материалы</string>
-    <string name="profile_course">Дисциплина</string>
     <string name="profile_settings">Настройки</string>
     <string name="profile_back">Назад</string>
     <string name="profile_menu">Меню</string>

@@ -1,0 +1,35 @@
+package ru.sdevo09.studyhub.navigation
+
+import androidx.compose.runtime.*
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.*
+import androidx.navigation.navigation
+import kotlinx.serialization.Serializable
+import ru.sdevo09.chats.presentation.screen.chatdetail.ChatDetailScreen
+import ru.sdevo09.chats.presentation.screen.chatlist.ChatListScreen
+
+@Serializable internal data object ChatsGraph
+@Serializable internal data object ChatListRoute
+@Serializable internal data class ChatDetailRoute(val channelId: String)
+
+@Composable
+internal fun ChatsNavigation(onTeacher: (String) -> Unit, onBarVisibilityChange: (Boolean) -> Unit) {
+    val controller = rememberNavController()
+    val entry by controller.currentBackStackEntryAsState()
+    var listBarVisible by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
+    SideEffect { onBarVisibilityChange(entry?.destination?.hasRoute<ChatDetailRoute>() != true && listBarVisible) }
+    NavHost(controller, startDestination = ChatsGraph) {
+        navigation<ChatsGraph>(startDestination = ChatListRoute) {
+            composable<ChatListRoute> {
+                ChatListScreen(
+                    onNavigateToDetail = { controller.navigate(ChatDetailRoute(it)) { launchSingleTop = true } },
+                    onBarVisibilityChange = { listBarVisible = it },
+                    onTeacher = onTeacher,
+                )
+            }
+            composable<ChatDetailRoute> {
+                ChatDetailScreen(onBack = { controller.navigateUp() }, onTeacher = onTeacher)
+            }
+        }
+    }
+}

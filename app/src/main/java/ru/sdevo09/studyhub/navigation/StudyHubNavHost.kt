@@ -1,3 +1,4 @@
+// Назначение: Подключает граф блокнота и глобальный маршрут настроек.
 package ru.sdevo09.studyhub.navigation
 
 import androidx.compose.runtime.setValue
@@ -10,7 +11,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import ru.sdevo09.design_system.component.screen.PlaceholderScreen
-import ru.sdevo09.notes.presentation.screen.NotesScreen
 import ru.sdevo09.studyhub.navigation.routes.NotesRoute
 import ru.sdevo09.studyhub.navigation.routes.PlaceholderRoute
 import ru.sdevo09.studyhub.navigation.routes.ScheduleRoute
@@ -21,6 +21,8 @@ import ru.sdevo09.studyhub.navigation.utils.slideDirectionTo
 internal fun StudyHubNavHost(
     navController: NavHostController,
     userId: String,
+    darkTheme: Boolean,
+    onThemeChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     tabs: @Composable () -> Unit,
 ) {
@@ -56,14 +58,11 @@ internal fun StudyHubNavHost(
         composable<ScheduleRoute> { tabs() }
         composable<NotesRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<NotesRoute>()
-            NotesScreen(
-                route.lessonId,
-                noteId = route.noteId,
-                userId = userId,
-                lessonTitle = route.lessonTitle,
-                createNote = route.createNote,
-                onBack = { navController.popBackStack() },
-            )
+            NotesNavigation(route, userId) { navController.navigateUp() }
+
+        }
+        composable<SettingsRoute> {
+            ru.sdevo09.profile.presentation.screen.settings.SettingsScreen(darkTheme, onThemeChange) { navController.navigateUp() }
         }
         composable<PlaceholderRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<PlaceholderRoute>()

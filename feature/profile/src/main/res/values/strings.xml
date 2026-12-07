@@ -2,9 +2,6 @@
 <resources>
     <string name="profile_title">My profile</string>
     <string name="profile_group">Group members</string>
-    <string name="profile_courses">Courses</string>
-    <string name="profile_materials">Materials</string>
-    <string name="profile_course">Course</string>
     <string name="profile_settings">Settings</string>
     <string name="profile_back">Back</string>
     <string name="profile_menu">Menu</string>

@@ -1,24 +1,33 @@
 package ru.sdevo09.chats.di
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
-import ru.sdevo09.chats.data.api.ChannelApi
-import ru.sdevo09.chats.data.api.MessageApi
-import ru.sdevo09.chats.data.api.*
-import ru.sdevo09.chats.data.repository.OnlineChatRepository
+import retrofit2.Retrofit
+import ru.sdevo09.chats.data.api.RamazanApi
+import ru.sdevo09.chats.data.api.messageEvents
+import ru.sdevo09.chats.data.datasource.*
+import ru.sdevo09.chats.data.repository.ChatRepositoryImpl
 import ru.sdevo09.chats.domain.repository.ChatRepository
-import ru.sdevo09.chats.presentation.viewmodel.ChatViewModel
-
-import ru.sdevo09.chats.data.api.ChatTopicApi
+import ru.sdevo09.chats.presentation.screen.chatdetail.ChatDetailViewModel
+import ru.sdevo09.chats.presentation.screen.chatlist.ChatListViewModel
 
 val chatsModule = module {
-    single { get<retrofit2.Retrofit>().create(OnlineChatApi::class.java) }
-    single<ChatTopicApi> { get<retrofit2.Retrofit>().create(OnlineChatTopicApi::class.java) }
-    single<ChannelApi> { OnlineChannelDataSource(get()) }
-    single<MessageApi> { OnlineMessageDataSource(get(), get<retrofit2.Retrofit>().baseUrl()) }
-    single<ChatRepository> { OnlineChatRepository(get(), get(), get()) }
-    viewModel { ChatViewModel(get(), messageEvents(get())) }
+    single { get<Retrofit>().create(RamazanApi::class.java) }
+    single { OnlineChannelDataSource(get()) }
+    single { OnlineTopicDataSource(get()) }
+    single { OnlineMessageDataSource(get()) }
+    single { OnlineMessageEventsDataSource(messageEvents(get())) }
+    single<ReactionDataSource> { OnlineReactionDataSource(get()) }
+    single<ChatRepository> {
+        ChatRepositoryImpl(
+            channelSource = get(),
+            topicSource = get(),
+            messageSource = get(),
+            eventsSource = get(),
+            reactions = get(),
+            origin = get<Retrofit>().baseUrl(),
+        )
+    }
+    viewModel { ChatListViewModel(get(), get()) }
+    viewModel { ChatDetailViewModel(get(), get()) }
 }

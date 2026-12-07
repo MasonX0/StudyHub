@@ -1,32 +1,34 @@
+// Назначение: Модель состояния AuthViewModel для авторизации.
 package ru.sdevo09.auth.presentation.viewmodel
-import ru.sdevo09.auth.R
 
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.receiveAsFlow
-import ru.sdevo09.auth.presentation.model.AuthEffect
 import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import ru.sdevo09.auth.data.session.SessionStore
+import kotlinx.coroutines.withTimeout
+import retrofit2.HttpException
+import ru.sdevo09.auth.R
 import ru.sdevo09.auth.domain.model.Session
 import ru.sdevo09.auth.domain.repository.AuthRepository
-import ru.sdevo09.auth.presentation.model.AuthForm
-import ru.sdevo09.auth.presentation.model.AuthIntent
-import ru.sdevo09.auth.presentation.model.AuthStep
-import ru.sdevo09.auth.presentation.model.AuthUiState
+import ru.sdevo09.auth.presentation.shared.model.AuthEffect
+import ru.sdevo09.auth.presentation.shared.model.AuthForm
+import ru.sdevo09.auth.presentation.shared.model.AuthIntent
+import ru.sdevo09.auth.presentation.shared.model.AuthStep
+import ru.sdevo09.auth.presentation.shared.model.AuthUiState
+import java.io.IOException
+import java.net.SocketTimeoutException
 
 /** Управляет входом, восстановлением доступа и завершением сессии. */
 class AuthViewModel(
     private val repository: AuthRepository,
-    private val store: SessionStore,
 ) : ViewModel() {
     private val state = MutableStateFlow<AuthUiState>(AuthUiState.Content(AuthForm()))
     val uiState = state.asStateFlow()
@@ -38,18 +40,12 @@ class AuthViewModel(
     private var expiration: Job? = null
 
     init {
-        store.current()?.let { saved ->
+        repository.savedSession()?.let { saved ->
             request(AuthForm()) {
-                val userId = try {
-                    repository.currentUserId()
-                } catch (error: retrofit2.HttpException) {
-                    if (error.code() != 401) throw error
-                    null
-                }
-                if (userId == saved.userId && saved.expiresAt > System.currentTimeMillis()) {
+                if (repository.validate(saved)) {
                     showSession(saved)
                 } else {
-                    store.clear()
+                    repository.clearSession()
                     show(AuthForm())
                 }
             }
@@ -69,8 +65,6 @@ class AuthViewModel(
                         if (exception !is TimeoutCancellationException) throw exception
                     } catch (_: Exception) {
                         // Local logout still applies if session revocation is unavailable.
-                    } finally {
-                        store.clear()
                     }
                     show(AuthForm())
                 }
@@ -126,7 +120,6 @@ class AuthViewModel(
     private fun submit(form: AuthForm) = when (form.step) {
         AuthStep.Login -> request(form) {
             val session = repository.signIn(form.email.trim(), form.password)
-            store.save(session)
             showSession(session)
         }
         AuthStep.Email -> request(form) {
@@ -156,16 +149,16 @@ class AuthViewModel(
                 action()
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (error: retrofit2.HttpException) {
+            } catch (error: HttpException) {
                 val message = when {
                     form.step == AuthStep.Login && error.code() == 401 -> R.string.auth_invalid_credentials
                     error.code() >= 500 -> R.string.auth_service_error
                     else -> R.string.auth_error
                 }
                 state.value = AuthUiState.Error(form, message)
-            } catch (_: java.net.SocketTimeoutException) {
+            } catch (_: SocketTimeoutException) {
                 state.value = AuthUiState.Error(form, R.string.auth_timeout)
-            } catch (_: java.io.IOException) {
+            } catch (_: IOException) {
                 state.value = AuthUiState.Error(form, R.string.auth_server_unavailable)
             } catch (_: Exception) {
                 state.value = AuthUiState.Error(state.value.form, R.string.auth_error)
@@ -200,7 +193,7 @@ class AuthViewModel(
         expiration?.cancel()
         expiration = viewModelScope.launch {
             delay((session.expiresAt - System.currentTimeMillis()).coerceAtLeast(0))
-            store.clear()
+            repository.clearSession()
             state.value = AuthUiState.Content(AuthForm())
         }
     }

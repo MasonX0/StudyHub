@@ -1,3 +1,4 @@
+// Назначение: Компонент интерфейса ActiveLessonTest для расписания.
 package ru.sdevo09.schedule
 
 import java.time.DayOfWeek
@@ -5,8 +6,8 @@ import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import ru.sdevo09.schedule.presentation.model.ScheduleItemUiState
-import ru.sdevo09.schedule.presentation.viewmodel.activeLessonId
+import ru.sdevo09.schedule.presentation.screen.schedule.utils.activeLessonId
+import ru.sdevo09.schedule.presentation.shared.model.ScheduleItemUiState
 
 class ActiveLessonTest {
     private val friday = LocalDateTime.of(2026, 11, 27, 10, 0)

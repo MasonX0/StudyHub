@@ -1,3 +1,4 @@
+// Назначение: Отображает вкладки приложения и учитывает видимость панели на дочерних маршрутах.
 package ru.sdevo09.studyhub.navigation
 
 import androidx.activity.compose.BackHandler
@@ -11,29 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.rememberLifecycleOwner
 import androidx.navigation.compose.rememberNavController
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
-import ru.sdevo09.chats.presentation.model.ChatScreenState
-import ru.sdevo09.chats.presentation.screen.ChatsScreen
-import ru.sdevo09.chats.presentation.viewmodel.ChatViewModel
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.component.organism.navigation.bottombar.*
-import ru.sdevo09.profile.presentation.model.ProfilePage
-import ru.sdevo09.profile.presentation.model.ProfileState
-import ru.sdevo09.profile.presentation.screen.ProfileScreen
-import ru.sdevo09.profile.presentation.viewmodel.ProfileViewModel
-import ru.sdevo09.schedule.presentation.component.scheduletools.toBottomBarAppearance
-import ru.sdevo09.schedule.presentation.model.ScheduleItemState
-import ru.sdevo09.schedule.presentation.model.ScheduleToolsMode
-import ru.sdevo09.schedule.presentation.screen.ScheduleScreen
-import ru.sdevo09.schedule.presentation.viewmodel.ScheduleViewModel
-import ru.sdevo09.studyhub.BuildConfig
 import ru.sdevo09.studyhub.navigation.routes.NotesRoute
 import ru.sdevo09.studyhub.navigation.routes.PlaceholderRoute
 
@@ -49,11 +32,14 @@ internal fun SignedInNavigation(
         StudyHubNavHost(
             navController = navController,
             userId = userId,
+            darkTheme = darkTheme,
+            onThemeChange = onThemeChange,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding().clipToBounds(),
         ) {
             SignedInTabs(
                 userId, darkTheme, onThemeChange, onSignOut,
                 onNotes = { navController.navigate(it) },
+                onSettings = { navController.navigate(SettingsRoute) },
                 onPlaceholder = { navController.navigate(PlaceholderRoute(it)) },
             )
         }
@@ -67,6 +53,7 @@ private fun SignedInTabs(
     onThemeChange: (Boolean) -> Unit,
     onSignOut: () -> Unit,
     onNotes: (NotesRoute) -> Unit,
+    onSettings: () -> Unit,
     onPlaceholder: (String) -> Unit,
 ) {
     val tabs = BottomBarDestination.ordered
@@ -74,23 +61,14 @@ private fun SignedInTabs(
     val pager = rememberPagerState(initialPage = home) { tabs.size }
     val selected = tabs[pager.settledPage]
     val scope = rememberCoroutineScope()
-    val schedule: ScheduleViewModel = koinViewModel { parametersOf(userId) }
-    val appearance by remember(schedule) {
-        schedule.schedule.map { it.toBottomBarAppearance() }.distinctUntilChanged()
-    }.collectAsStateWithLifecycle(schedule.schedule.value.toBottomBarAppearance())
-    var menuVisible by remember { mutableStateOf(false) }
+    var appearance by remember { mutableStateOf(BottomBarAppearance.Idle) }
+    var scheduleBarVisible by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
+    var profileBarVisible by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
+    var chatBarVisible by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
     val showBar = when (selected) {
-        BottomBarDestination.Schedule -> {
-            val mode by schedule.toolsMode.collectAsStateWithLifecycle()
-            mode != ScheduleToolsMode.Search
-        }
-        BottomBarDestination.Chats -> chatBarVisible(koinViewModel())
-        BottomBarDestination.Profile -> {
-            val profile: ProfileViewModel = koinViewModel()
-            val state by profile.uiState.collectAsStateWithLifecycle()
-            val page = (state as? ProfileState.Content)?.pages?.lastOrNull()
-            !menuVisible && (page == null || page == ProfilePage.Profile)
-        }
+        BottomBarDestination.Schedule -> scheduleBarVisible
+        BottomBarDestination.Chats -> chatBarVisible
+        BottomBarDestination.Profile -> profileBarVisible
     }
 
     BackHandler(enabled = selected != BottomBarDestination.Schedule) {
@@ -108,30 +86,12 @@ private fun SignedInTabs(
             )
             CompositionLocalProvider(LocalLifecycleOwner provides owner) {
                 when (tabs[index]) {
-                    BottomBarDestination.Schedule -> ScheduleScreen(
-                        onAddNote = { id ->
-                            val title = (schedule.schedule.value as? ScheduleItemState.ScheduleContent)
-                                ?.schedule?.firstOrNull { it.id == id }?.discipline
-                            onNotes(NotesRoute(lessonId = id, lessonTitle = title, createNote = id == null))
-                        },
-                        userId = userId,
-                        onOpenTeacher = onPlaceholder,
-                        onOpenNote = { onNotes(NotesRoute(noteId = it)) },
-                        allowDemoLesson = BuildConfig.DEBUG,
-                        viewModel = schedule,
-                    )
-                    BottomBarDestination.Chats -> {
-                        val chat: ChatViewModel = koinViewModel()
-                        ChatsScreen(chat, onTeacher = onPlaceholder, reserveBottomBarSpace = chatBarVisible(chat))
-                    }
-                    BottomBarDestination.Profile -> ProfileScreen(
-                        koinViewModel(),
-                        onNotes = { onNotes(NotesRoute()) },
-                        onSignOut = onSignOut,
-                        onMock = onPlaceholder,
-                        darkTheme = darkTheme,
-                        onThemeChange = onThemeChange,
-                        onMenuVisibility = { menuVisible = it },
+                    BottomBarDestination.Schedule -> ScheduleNavigation(userId, onNotes, onPlaceholder,
+                        onAppearance = { appearance = it }, onBarVisibility = { scheduleBarVisible = it })
+                    BottomBarDestination.Chats -> ChatsNavigation(onPlaceholder) { chatBarVisible = it }
+                    BottomBarDestination.Profile -> ProfileNavigation(
+                        onNotes = { onNotes(NotesRoute()) }, onSignOut = onSignOut, onMock = onPlaceholder,
+                        onSettings = onSettings, onBarVisibility = { profileBarVisible = it },
                     )
                 }
             }
@@ -150,21 +110,4 @@ private fun SignedInTabs(
             }
         }
     }
-}
-
-@Composable
-private fun chatBarVisible(chat: ChatViewModel): Boolean {
-    val visible by remember(chat) {
-        chat.uiState.map { it.showsBottomBar() }.distinctUntilChanged()
-    }.collectAsStateWithLifecycle(chat.uiState.value.showsBottomBar())
-    return visible
-}
-
-private fun ChatScreenState.showsBottomBar(): Boolean {
-    val content = when (this) {
-        is ChatScreenState.Content -> this
-        is ChatScreenState.Error -> previous
-        is ChatScreenState.Loading -> previous
-    }
-    return content?.list?.archived != true && content?.openChannelId == null
 }

@@ -1,16 +1,17 @@
 package ru.sdevo09.profile.data.repository
 
-import ru.sdevo09.profile.data.api.ProfileApi
+import okhttp3.HttpUrl
+import ru.sdevo09.profile.data.datasource.AvatarFileDataSource
+import ru.sdevo09.profile.data.datasource.OnlineProfileDataSource
 import ru.sdevo09.profile.data.toDomain
 import ru.sdevo09.profile.domain.repository.ProfileRepository
 
-/** Сетевая реализация контракта [ProfileRepository]. */
-internal class OnlineProfileRepository(private val api: ProfileApi) : ProfileRepository {
-    override suspend fun changeAvatar(uri: String) = api.changeAvatar(uri)
-
-    override suspend fun profile() = api.profile().toDomain()
-
-    override suspend fun group() = api.group()
-
-    override suspend fun courses() = api.courses().map { it.toDomain() }
+internal class OnlineProfileRepository(
+    private val remote: OnlineProfileDataSource,
+    private val avatars: AvatarFileDataSource,
+    private val origin: HttpUrl,
+) : ProfileRepository {
+    override suspend fun changeAvatar(uri: String) = remote.changeAvatar(avatars.read(uri))
+    override suspend fun profile() = remote.profile().toDomain(origin)
+    override suspend fun group() = remote.members().map { it.toDomain(origin) }
 }
