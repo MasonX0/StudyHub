@@ -16,4 +16,6 @@
     <string name="notes_my_notes">Мои заметки</string>
     <string name="notes_search_help">Попробуйте другое название или слово из заметки.</string>
     <string name="notes_add_block_hint">Добавьте текст, медиа или голос</string>
+    <string name="notes_selection_count">Выбрано: %1$d</string>
+    <string name="notes_sort_title">По названию</string>
 </resources>

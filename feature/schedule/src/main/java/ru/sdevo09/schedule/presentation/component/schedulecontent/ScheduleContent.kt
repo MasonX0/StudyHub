@@ -51,7 +51,13 @@ internal fun ScheduleContent(
                 onDemoLesson = { onIntent(ScheduleIntent.Calendar.CycleDemoActiveLesson) }.takeIf { allowDemoLesson },
             )
             state.week?.let { WeekBadge(it) }
-            if (state.showOwnGroup) PrimaryButton(PrimaryButtonState(stringResource(StudyLocale.string.studyhub_ui_own_group)), onIntent = { onIntent(ScheduleIntent.Tools.OpenOwnGroup) }, modifier = Modifier.fillMaxWidth())
+            if (state.showOwnGroup) {
+                PrimaryButton(
+                    PrimaryButtonState(stringResource(StudyLocale.string.studyhub_ui_own_group)),
+                    onIntent = { onIntent(ScheduleIntent.Tools.OpenOwnGroup) },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = spacing.s300),
+                )
+            }
 
         }
         state.emptyMessage?.let { message ->

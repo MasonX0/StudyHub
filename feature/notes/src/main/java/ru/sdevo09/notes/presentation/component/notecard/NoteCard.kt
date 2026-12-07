@@ -15,6 +15,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
@@ -26,7 +28,7 @@ import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.R as StudyLocale
 
 @Composable
-internal fun NoteCard(state: NoteCardState, onIntent: (NoteCardIntent) -> Unit, modifier: Modifier = Modifier) {
+internal fun NoteCard(state: NoteCardState, onIntent: (NoteCardIntent) -> Unit, modifier: Modifier = Modifier, selection: Boolean? = null) {
     val shapes = AshinaTheme.shape
     val themeSpacing = AshinaTheme.spacing
     val themeStroke = AshinaTheme.stroke
@@ -39,8 +41,9 @@ internal fun NoteCard(state: NoteCardState, onIntent: (NoteCardIntent) -> Unit, 
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(display.fill)
-            .border(themeStroke.small, display.border, shape)
+            .background(if (selection == true) colors.other.accentSubtle else display.fill)
+            .then(if (selection == null) Modifier else Modifier.semantics { selected = selection })
+            .border(themeStroke.small, if (selection == true) colors.other.accentPrimary else display.border, shape)
             .combinedClickable(
                 onClick = { onIntent(NoteCardIntent.Open) },
                 onLongClick = { onIntent(NoteCardIntent.ShowMenu) },
@@ -61,7 +64,14 @@ internal fun NoteCard(state: NoteCardState, onIntent: (NoteCardIntent) -> Unit, 
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (state.pinned) {
+            if (selection != null) {
+                Icon(
+                    painterResource(if (selection) StudyLocale.drawable.ic_studyhub_selection_checked else StudyLocale.drawable.ic_studyhub_selection_empty),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = if (selection) colors.other.accentPrimary else colors.icon.primary,
+                )
+            } else if (state.pinned) {
                 Icon(
                     painterResource(StudyLocale.drawable.ic_studyhub_pin_compact),
                     null,

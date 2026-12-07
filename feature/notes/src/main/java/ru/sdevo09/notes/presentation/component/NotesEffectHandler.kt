@@ -3,9 +3,6 @@ package ru.sdevo09.notes.presentation.component
 import androidx.compose.runtime.*
 import ru.sdevo09.design_system.component.molecule.feedbacktoast.TransientFeedbackToast
 
-import ru.sdevo09.notes.presentation.component.notecontextmenu.NoteContextMenu
-import ru.sdevo09.notes.presentation.component.notecontextmenu.NoteContextMenuIntent
-import ru.sdevo09.notes.presentation.component.notecontextmenu.NoteContextMenuState
 import ru.sdevo09.notes.presentation.component.notelessonpicker.NoteLessonPicker
 import androidx.compose.ui.res.stringResource
 import ru.sdevo09.design_system.R as StudyLocale
@@ -18,9 +15,6 @@ import ru.sdevo09.design_system.component.organism.confirmation.ConfirmationDial
 import ru.sdevo09.design_system.component.organism.confirmation.ConfirmationDialogIntent
 import ru.sdevo09.design_system.component.organism.confirmation.ConfirmationDialogState
 import ru.sdevo09.design_system.effect.EffectHandler
-import ru.sdevo09.notes.presentation.component.topicpicker.NoteTopicPicker
-import ru.sdevo09.notes.presentation.component.topicpicker.NoteTopicPickerIntent
-import ru.sdevo09.notes.presentation.component.topicpicker.NoteTopicPickerState
 import ru.sdevo09.notes.presentation.component.blockpicker.NoteBlockPicker
 import ru.sdevo09.notes.presentation.component.blockpicker.NoteBlockPickerIntent
 import ru.sdevo09.notes.presentation.component.blockpicker.NoteBlockPickerState
@@ -46,17 +40,6 @@ internal fun NotesEffectHandler(effects: Flow<NotesEffect>, active: NotesOverlay
         }
     }
     when (val overlay = active) {
-        is NotesOverlay.NoteMenu -> NoteContextMenu(NoteContextMenuState(overlay.note.pinned, canDetach = overlay.canDetach), onIntent = { intent ->
-            dismiss()
-            when (intent) {
-                NoteContextMenuIntent.Delete -> onIntent(NotesIntent.Navigation.ConfirmDeletion(NotesIntent.Delete.DeleteNote(overlay.note.id)))
-                NoteContextMenuIntent.Pin -> onIntent(NotesIntent.Notebook.SetPinned(overlay.note.id, !overlay.note.pinned))
-                NoteContextMenuIntent.Edit -> onIntent(NotesIntent.Notebook.OpenNote(overlay.note, edit = true))
-                NoteContextMenuIntent.RemoveFromTopic -> onIntent(NotesIntent.Notebook.RemoveFromTopic(overlay.note.id))
-                NoteContextMenuIntent.Select -> onIntent(NotesIntent.Selection.ToggleNoteSelection(overlay.note.id))
-                NoteContextMenuIntent.Dismiss -> Unit
-            }
-        })
         NotesOverlay.ConfirmDiscard -> ConfirmationDialog(
             state = ConfirmationDialogState(
                 stringResource(StudyLocale.string.studyhub_notes_discard_question),
@@ -99,15 +82,6 @@ internal fun NotesEffectHandler(effects: Flow<NotesEffect>, active: NotesOverlay
             NoteBlockPicker(NoteBlockPickerState(), onIntent = { intent ->
                 dismiss()
                 if (intent == NoteBlockPickerIntent.AddText) onIntent(NotesIntent.Blocks.OpenBlock(null))
-            })
-        }
-        is NotesOverlay.PickTopic -> AshinaSheet(AshinaSheetState(true), onIntent = { dismiss() }) {
-            NoteTopicPicker(NoteTopicPickerState(
-                listOf(stringResource(StudyLocale.string.studyhub_common_general) to null) + overlay.options,
-                overlay.selectedId,
-            ), onIntent = { intent ->
-                dismiss()
-                if (intent is NoteTopicPickerIntent.Select) onIntent(NotesIntent.Notebook.SetNoteTopic(intent.id))
             })
         }
         null -> Unit

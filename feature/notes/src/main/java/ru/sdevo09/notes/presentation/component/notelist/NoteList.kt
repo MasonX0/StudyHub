@@ -1,4 +1,6 @@
 package ru.sdevo09.notes.presentation.component.notelist
+
+import ru.sdevo09.notes.presentation.model.NoteSort
 import androidx.compose.ui.platform.LocalContext
 import ru.sdevo09.notes.R as FeatureStrings
 import ru.sdevo09.design_system.R as StudyStrings
@@ -6,7 +8,16 @@ import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import ru.sdevo09.notes.domain.model.NoteAuthorRole
+import ru.sdevo09.notes.presentation.component.notecontextmenu.*
+import ru.sdevo09.design_system.component.organism.sheet.AshinaSheet
+import ru.sdevo09.design_system.component.organism.sheet.AshinaSheetState
+import ru.sdevo09.design_system.component.molecule.sheetheader.SheetCloseHeader
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,6 +61,9 @@ import ru.sdevo09.notes.presentation.model.NotesIntent
 @Composable
 internal fun NoteList(state: NoteListState, onIntent: (NotesIntent) -> Unit, modifier: Modifier = Modifier) {
     var searching by rememberSaveable { mutableStateOf(state.query.isNotBlank()) }
+    var menuId by rememberSaveable { mutableStateOf<String?>(null) }
+    var sorting by rememberSaveable { mutableStateOf(false) }
+    val selecting = state.selectedNoteIds.isNotEmpty()
     val closeSearch = {
         searching = false
         onIntent(NotesIntent.Notebook.Search(""))
@@ -60,15 +74,43 @@ internal fun NoteList(state: NoteListState, onIntent: (NotesIntent) -> Unit, mod
     val colors = AshinaTheme.colorScheme
     val typography = AshinaTheme.typography
     val shapes = AshinaTheme.shape
+    if (sorting) {
+        AshinaSheet(AshinaSheetState(true), onIntent = { sorting = false }) {
+            SheetCloseHeader(stringResource(StudyStrings.string.studyhub_common_sort), onIntent = { sorting = false })
+            NoteSort.entries.forEach { sort ->
+                val label = when (sort) {
+                    NoteSort.Newest -> StudyStrings.string.studyhub_common_newest
+                    NoteSort.Oldest -> StudyStrings.string.studyhub_common_oldest
+                    NoteSort.Title -> FeatureStrings.string.notes_sort_title
+                }
+                Pill(PillState(stringResource(label), interaction = if (state.sort == sort) InteractionState.Selected else InteractionState.Default),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = spacing.s100),
+                    onIntent = {
+                        sorting = false
+                        onIntent(NotesIntent.Notebook.SetSort(sort))
+                    })
+            }
+        }
+    }
     Box(modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(spacing.s300),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = spacing.s1200)) {
-            item {
+        Column(Modifier.fillMaxSize().padding(horizontal = spacing.s500), verticalArrangement = Arrangement.spacedBy(spacing.s200)) {
                 Row(Modifier.fillMaxWidth().height(68.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(spacing.s300)) {
                     ActionIcon(ActionIconState(R.drawable.ic_studyhub_back, stringResource(StudyStrings.string.studyhub_common_back)),
-                        onIntent = { if (searching) closeSearch() else onIntent(NotesIntent.Navigation.Back) })
-                    if (searching) {
+                        onIntent = { if (searching && !selecting) closeSearch() else onIntent(NotesIntent.Navigation.Back) })
+                    if (selecting) {
+                        Text(if (state.assigningTopic) stringResource(FeatureStrings.string.notes_assign_topic)
+                            else stringResource(FeatureStrings.string.notes_selection_count, state.selectedNoteIds.size),
+                            Modifier.weight(1f), color = colors.text.primary, style = typography.title.emphasized)
+                        if (!state.assigningTopic) {
+                            ActionIcon(ActionIconState(R.drawable.ic_studyhub_chat_assign_topic, stringResource(FeatureStrings.string.notes_assign_topic)),
+                                { onIntent(NotesIntent.Selection.AssignSelectedNotes) })
+                            if (state.selectedTopicId != null) {
+                                ActionIcon(ActionIconState(R.drawable.ic_studyhub_unpin, stringResource(FeatureStrings.string.remove_from_topic)),
+                                    { onIntent(NotesIntent.Notebook.SetNoteTopic(null)) })
+                            }
+                        }
+                    } else if (searching) {
                         SearchField(SearchFieldState(state.query, stringResource(FeatureStrings.string.notes_search_hint),
                             showClose = state.query.isNotEmpty()), autoFocus = true, modifier = Modifier.weight(1f), onIntent = { event ->
                             when (event) {
@@ -85,38 +127,36 @@ internal fun NoteList(state: NoteListState, onIntent: (NotesIntent) -> Unit, mod
                             onIntent = { searching = true })
                     }
                 }
-            }
-            if (!searching) item {
+            if (!searching || selecting) {
                 Row(Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(spacing.s200)) {
-                    Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                    Row(Modifier.weight(1f)
+                        .border(AshinaTheme.stroke.small, if (state.assigningTopic) colors.other.accentPrimary else colors.other.noteLowBackground, CircleShape)
+                        .horizontalScroll(rememberScrollState()).padding(horizontal = spacing.s100),
                         horizontalArrangement = Arrangement.spacedBy(spacing.s100)) {
                         display.topics.forEach { choice ->
-                            Pill(choice.pill, onIntent = { onIntent(NotesIntent.Notebook.FilterTopic(choice.topic?.id)) })
+                            Pill(choice.pill.copy(interaction = if (selecting && !state.assigningTopic) InteractionState.Disabled else choice.pill.interaction),
+                                onIntent = {
+                                    onIntent(if (state.assigningTopic) NotesIntent.Notebook.SetNoteTopic(choice.topic?.id)
+                                        else NotesIntent.Notebook.FilterTopic(choice.topic?.id))
+                                },
+                                onLongClick = choice.topic?.takeUnless { selecting }?.let { topic ->
+                                    { onIntent(NotesIntent.Topics.OpenTopic(topic)) }
+                                })
                         }
                     }
-                    display.topics.firstOrNull { it.topic?.id == state.selectedTopicId }?.topic?.let { topic ->
-                        ActionIcon(ActionIconState(R.drawable.ic_studyhub_edit, stringResource(FeatureStrings.string.notes_edit_topic), ActionIconStyle.Subtle),
-                            { onIntent(NotesIntent.Topics.OpenTopic(topic)) })
+                    if (!selecting || state.assigningTopic) {
+                        ActionIcon(ActionIconState(R.drawable.ic_studyhub_topic_create, stringResource(FeatureStrings.string.notes_create_topic), ActionIconStyle.Subtle),
+                            { onIntent(NotesIntent.Topics.OpenTopic(null)) })
                     }
-                    ActionIcon(ActionIconState(R.drawable.ic_studyhub_topic_create, stringResource(FeatureStrings.string.notes_create_topic), ActionIconStyle.Subtle),
-                        { onIntent(NotesIntent.Topics.OpenTopic(null)) })
-                }
-            }
-            if (state.selectedNoteIds.isNotEmpty()) {
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.s200)) {
-                        Pill(PillState(stringResource(FeatureStrings.string.notes_assign_topic)),
-                            onIntent = { onIntent(NotesIntent.Selection.AssignSelectedNotes) })
-                        if (state.selectedTopicId != null) {
-                            ActionIcon(ActionIconState(R.drawable.ic_studyhub_unpin, stringResource(FeatureStrings.string.remove_from_topic)),
-                                { onIntent(NotesIntent.Notebook.SetNoteTopic(null)) })
-                        }
-                        Pill(PillState(stringResource(FeatureStrings.string.notes_cancel_selection)),
-                            onIntent = { onIntent(NotesIntent.Selection.ClearNoteSelection) })
+                    if (!selecting) {
+                        ActionIcon(ActionIconState(R.drawable.ic_studyhub_chat_filter_sort, stringResource(StudyStrings.string.studyhub_common_sort), ActionIconStyle.Subtle),
+                            { sorting = true })
                     }
                 }
             }
+            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.s300),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = spacing.s1200)) {
             display.empty?.let { message ->
                 item {
                     if (searching && state.query.isNotBlank() && !state.failed) {
@@ -132,33 +172,46 @@ internal fun NoteList(state: NoteListState, onIntent: (NotesIntent) -> Unit, mod
                         EditorActionSurface()
                     }
                 }
-                if (state.selectedNoteIds.isEmpty()) {
-                    NoteCard(row.card, onIntent = { event ->
-                        when (event) {
-                            NoteCardIntent.Open -> onIntent(NotesIntent.Notebook.OpenNote(row.note))
-                            NoteCardIntent.ShowMenu -> onIntent(NotesIntent.Notebook.ShowNoteMenu(row.note.id))
+                val note = row.note
+                val personal = note.authorRole == NoteAuthorRole.Personal
+                Box {
+                    NoteCard(row.card, selection = (note.id in state.selectedNoteIds).takeIf { selecting && personal },
+                        onIntent = { event ->
+                            when {
+                                state.assigningTopic -> Unit
+                                selecting && personal -> onIntent(NotesIntent.Selection.ToggleNoteSelection(note.id))
+                                selecting -> Unit
+                                event == NoteCardIntent.ShowMenu -> menuId = note.id
+                                else -> onIntent(NotesIntent.Notebook.OpenNote(note))
+                            }
+                        })
+                    if (menuId == note.id) {
+                        NoteContextMenu(NoteContextMenuState(note.pinned, canDetach = state.selectedTopicId != null, personal = personal)) { action ->
+                            menuId = null
+                            when (action) {
+                                NoteContextMenuIntent.Select -> onIntent(NotesIntent.Selection.ToggleNoteSelection(note.id))
+                                NoteContextMenuIntent.Assign -> onIntent(NotesIntent.Selection.AssignNote(note.id))
+                                NoteContextMenuIntent.Pin -> onIntent(NotesIntent.Notebook.SetPinned(note.id, !note.pinned))
+                                NoteContextMenuIntent.Edit -> onIntent(NotesIntent.Notebook.OpenNote(note, edit = true))
+                                NoteContextMenuIntent.Delete -> onIntent(NotesIntent.Navigation.ConfirmDeletion(NotesIntent.Delete.DeleteNote(note.id)))
+                                NoteContextMenuIntent.RemoveFromTopic -> onIntent(NotesIntent.Notebook.RemoveFromTopic(note.id))
+                                NoteContextMenuIntent.Dismiss -> Unit
+                            }
                         }
-                    })
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(spacing.s200)) {
-                        val selected = row.note.id in state.selectedNoteIds
-                        Pill(PillState(
-                            stringResource(if (selected) FeatureStrings.string.notes_selected else FeatureStrings.string.notes_select),
-                            interaction = if (selected) InteractionState.Selected else InteractionState.Default,
-                        ), onIntent = { onIntent(NotesIntent.Selection.ToggleNoteSelection(row.note.id)) })
-                        NoteCard(row.card, modifier = Modifier.weight(1f),
-                            onIntent = { onIntent(NotesIntent.Selection.ToggleNoteSelection(row.note.id)) })
                     }
                 }
             }
+            }
         }
-        if (!searching) {
+        if (!searching && !selecting) {
             ActionIcon(ActionIconState(R.drawable.ic_studyhub_notes_new,
                 stringResource(FeatureStrings.string.notes_create_note), ActionIconStyle.Accent, squared = true),
                 { onIntent(NotesIntent.Notebook.OpenNote(null)) },
-                Modifier.align(Alignment.BottomEnd).padding(bottom = 39.dp).size(spacing.s1200)
+                Modifier.align(Alignment.BottomEnd).padding(end = spacing.s500, bottom = 39.dp).size(spacing.s1200)
                     .shadow(6.dp, RoundedCornerShape(shapes.medium)))
+        }
+        if (menuId != null) {
+            Box(Modifier.matchParentSize().background(colors.other.brandNavy.copy(alpha = .22f)))
         }
     }
 }

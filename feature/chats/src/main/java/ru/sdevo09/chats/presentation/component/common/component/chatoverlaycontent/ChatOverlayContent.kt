@@ -27,6 +27,7 @@ import ru.sdevo09.chats.presentation.model.ChatIntent
 import ru.sdevo09.chats.presentation.model.ChatOverlay
 import ru.sdevo09.chats.presentation.model.ChatSort
 import ru.sdevo09.chats.presentation.model.ChatScreenState
+import ru.sdevo09.design_system.component.atom.saveicon.SaveIconStatus
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.component.organism.confirmation.ConfirmationDialog
 import ru.sdevo09.design_system.component.organism.confirmation.ConfirmationDialogIntent
@@ -39,6 +40,8 @@ internal fun ChatOverlayContent(
     overlay: ChatOverlay,
     state: ChatScreenState.Content?,
     onIntent: (ChatIntent) -> Unit,
+    saveStatus: SaveIconStatus,
+    onStatusChange: (SaveIconStatus) -> Unit,
 ) {
     val colors = AshinaTheme.colorScheme
     val themeSpacing = AshinaTheme.spacing
@@ -66,12 +69,26 @@ internal fun ChatOverlayContent(
         }
 
         ChatOverlay.CreateTopic, is ChatOverlay.EditTopic -> {
-            androidx.activity.compose.BackHandler(onBack = close)
+            val saving = saveStatus == SaveIconStatus.Loading
+            val back = { if (!saving) close() }
+            androidx.activity.compose.BackHandler(onBack = back)
             ru.sdevo09.notes.presentation.component.notescontent.TopicEditorScreen(
                 title = display.title, name = draft, canSave = display.action != null,
-                onChange = { draft = it }, onBack = close,
-                onSave = { display.action?.let(submit) },
-                onDelete = display.delete?.let { action -> { onIntent(action) } },
+                saveStatus = saveStatus,
+                onChange = {
+                    if (!saving) {
+                        draft = it
+                        onStatusChange(SaveIconStatus.Ready)
+                    }
+                },
+                onBack = back,
+                onSave = {
+                    display.action?.let { action ->
+                        onStatusChange(SaveIconStatus.Loading)
+                        onIntent(action)
+                    }
+                },
+                onDelete = display.delete?.let { action -> { if (!saving) onIntent(action) } },
                 modifier = Modifier.fillMaxSize().background(colors.background.secondary)
                     .safeDrawingPadding().padding(themeSpacing.s500),
             )

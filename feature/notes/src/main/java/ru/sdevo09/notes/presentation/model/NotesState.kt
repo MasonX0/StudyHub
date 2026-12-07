@@ -6,6 +6,8 @@ import ru.sdevo09.notes.domain.model.Notebook
 import ru.sdevo09.notes.domain.model.Topic
 
 /** Represents notebook data, editor drafts and request status. */
+enum class NoteSort { Newest, Oldest, Title }
+
 sealed interface NotesState {
     data object Loading : NotesState
     data class Error(val previous: Content?) : NotesState
@@ -22,6 +24,8 @@ sealed interface NotesState {
         val searchLoading: Boolean = false,
         val saveStatus: ru.sdevo09.design_system.component.atom.saveicon.SaveIconStatus = ru.sdevo09.design_system.component.atom.saveicon.SaveIconStatus.Ready,
         val overlay: NotesOverlay? = null,
+        val assigningTopic: Boolean = false,
+        val sort: NoteSort = NoteSort.Newest,
         val searchFailed: Boolean = false,
     ) : NotesState
 }

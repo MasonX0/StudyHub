@@ -52,7 +52,7 @@ fun NotesScreen(lessonId: String?, noteId: String? = null, userId: String, lesso
     ScreenSlide(NotesScreenFrame(current, content ?: previous), depth = { it.depth }, screenKey = { it.key }) { frame ->
         val isList = frame.content?.let { it.note == null && it.topic == null } == true
         Column(Modifier.fillMaxSize().background(colors.background.secondary)
-            .padding(horizontal = themeSpacing.s500, vertical = if (isList) themeSpacing.s0 else themeSpacing.s500)) {
+            .padding(horizontal = if (isList && frame.state is NotesState.Content) themeSpacing.s0 else themeSpacing.s500, vertical = if (isList) themeSpacing.s0 else themeSpacing.s500)) {
             if (frame.state !is NotesState.Content) {
                 BackTitleBar(BackTitleBarState(""), onIntent = { back() })
             }

@@ -10,6 +10,7 @@
     <string name="profile_menu">Menu</string>
     <string name="profile_submit">Submit work</string>
     <string name="profile_notes">Notes</string>
+    <string name="profile_notes_hint">Go to notes</string>
     <string name="profile_section">Coursework</string>
     <string name="profile_subjects">Subjects</string>
     <string name="profile_tests">Tests and assignments</string>

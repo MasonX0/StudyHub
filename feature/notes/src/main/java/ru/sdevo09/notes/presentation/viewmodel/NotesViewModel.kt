@@ -31,6 +31,7 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
     private val effectChannel = Channel<NotesEffect>(Channel.BUFFERED)
     val effects = effectChannel.receiveAsFlow()
 
+    private var notebookNeedsRefresh = false
     private var searchJob: Job? = null
 
     init { load() }
@@ -41,11 +42,19 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
         val content = current?.copy(saveStatus = SaveIconStatus.Ready)
         if (intent == NotesIntent.Navigation.Retry) {
             val previous = (state.value as? NotesState.Error)?.previous
-            if (previous != null) state.value = previous else load()
+            when {
+                previous == null -> load()
+                notebookNeedsRefresh && previous.note == null && previous.topic == null -> persist(previous) {}
+                else -> state.value = previous
+            }
             return
         }
         if (intent == NotesIntent.Navigation.Back) {
-            if (content?.selectedNoteIds?.isNotEmpty() == true) {
+            if (content?.topic == null && content?.assigningTopic == true) {
+                change(content.copy(assigningTopic = false))
+                return
+            }
+            if (content?.topic == null && content?.selectedNoteIds?.isNotEmpty() == true) {
                 dispatch(NotesIntent.Selection.ClearNoteSelection)
                 return
             }
@@ -78,25 +87,23 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
             is NotesIntent.Navigation.ConfirmDeletion -> change(content.copy(overlay = NotesOverlay.ConfirmDelete(intent.action)))
             NotesIntent.Navigation.Close -> when {
                 content.block != null -> change(content.copy(block = null))
-                content.topic != null -> change(content.copy(topic = null))
+                content.topic != null -> returnToNotebook(content.copy(topic = null))
 
                 createNote || noteId != null || lessonId != null || content.note == null ->
                     effectChannel.trySend(NotesEffect.NavigateBack)
-                else -> change(content.copy(note = null, originalNote = null, viewing = false))
+                else -> returnToNotebook(content.copy(note = null, originalNote = null, viewing = false))
             }
         }
+    }
+
+    private fun returnToNotebook(list: NotesState.Content) {
+        if (notebookNeedsRefresh) persist(list, keepSelection = list.assigningTopic) {} else change(list)
     }
 
     private fun handleNotebook(intent: NotesIntent.Notebook, content: NotesState.Content) {
         when (intent) {
             NotesIntent.Notebook.Refresh -> if (content.note == null && content.topic == null) persist(content) {}
-            is NotesIntent.Notebook.ShowNoteMenu -> content.data.notes.firstOrNull { it.id == intent.id }?.let {
-                change(content.copy(overlay = NotesOverlay.NoteMenu(it, content.selectedTopicId != null)))
-            }
-            NotesIntent.Notebook.ShowTopics -> {
-                val options = content.data.topics.map { it.name to it.id }
-                change(content.copy(overlay = NotesOverlay.PickTopic(options, content.note?.topicId)))
-            }
+            is NotesIntent.Notebook.SetSort -> change(content.copy(sort = intent.sort))
             is NotesIntent.Notebook.SetNoteTopic -> if (content.note != null) {
                 change(content.copy(note = content.note.copy(topicId = intent.id)))
             } else if (content.selectedNoteIds.isNotEmpty()) {
@@ -127,8 +134,13 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
                     change(content.copy(selectedNoteIds = if (intent.id in selected) selected - intent.id else selected + intent.id))
                 }
             }
-            NotesIntent.Selection.ClearNoteSelection -> change(content.copy(selectedNoteIds = emptySet()))
-            NotesIntent.Selection.AssignSelectedNotes -> if (content.selectedNoteIds.isNotEmpty()) dispatch(NotesIntent.Notebook.ShowTopics)
+            NotesIntent.Selection.ClearNoteSelection -> change(content.copy(selectedNoteIds = emptySet(), assigningTopic = false))
+            is NotesIntent.Selection.AssignNote -> if (content.data.notes.any { it.id == intent.id && it.authorRole == NoteAuthorRole.Personal }) {
+                change(content.copy(selectedNoteIds = setOf(intent.id), assigningTopic = true))
+            }
+            NotesIntent.Selection.AssignSelectedNotes -> if (content.selectedNoteIds.isNotEmpty()) {
+                change(content.copy(assigningTopic = true))
+            }
         }
     }
 
@@ -208,7 +220,15 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
             is NotesIntent.Topics.OpenTopic -> change(content.copy(topic = intent.topic ?: Topic(newId(), "")))
             is NotesIntent.Topics.EditTopic -> change(content.copy(topic = content.topic?.copy(name = intent.name)))
             NotesIntent.Topics.SaveTopic -> content.topic?.takeIf { it.name.isNotBlank() }?.let { draft ->
-                persist(content) { repository.save(draft.copy(name = draft.name.trim())) }
+                val normalized = draft.copy(name = draft.name.trim())
+                updateEditor(content) {
+                    val saved = normalized.copy(id = repository.save(normalized))
+                    val topics = content.data.topics
+                    val updated = if (topics.any { it.id == saved.id }) {
+                        topics.map { if (it.id == saved.id) saved else it }
+                    } else topics + saved
+                    content.copy(topic = saved, data = content.data.copy(topics = updated))
+                }
             }
         }
     }
@@ -229,16 +249,20 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
         NotesState.Content(repository.load(), note = initialNote, originalNote = existing, viewing = existing != null && existing.authorRole != NoteAuthorRole.Personal)
     }
 
-    private fun persist(previous: NotesState.Content, action: suspend () -> Unit) = request(previous) {
+    private fun persist(previous: NotesState.Content, keepSelection: Boolean = false, action: suspend () -> Unit) = request(previous) {
         action()
         val data = repository.load()
         val selectedTopicId = previous.selectedTopicId?.takeIf { id -> data.topics.any { it.id == id } }
         val notes = if (previous.query.isBlank() && selectedTopicId == null) data.notes
             else repository.search(previous.query.trim(), selectedTopicId)
+        notebookNeedsRefresh = false
         NotesState.Content(
             data.copy(notes = notes),
             query = previous.query,
             selectedTopicId = selectedTopicId,
+            sort = previous.sort,
+            selectedNoteIds = if (keepSelection) previous.selectedNoteIds.intersect(notes.map { it.id }.toSet()) else emptySet(),
+            assigningTopic = keepSelection && notes.any { it.id in previous.selectedNoteIds },
         )
     }
 
@@ -266,7 +290,9 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
         change(previous.copy(saveStatus = SaveIconStatus.Loading))
         viewModelScope.launch {
             try {
-                change(work().copy(saveStatus = SaveIconStatus.Saved))
+                val saved = work()
+                notebookNeedsRefresh = true
+                change(saved.copy(saveStatus = SaveIconStatus.Saved))
                 effectChannel.send(NotesEffect.Feedback())
             } catch (cancelled: CancellationException) {
                 throw cancelled

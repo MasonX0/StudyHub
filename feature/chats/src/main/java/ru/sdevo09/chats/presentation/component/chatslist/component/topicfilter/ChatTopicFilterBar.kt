@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.sdevo09.chats.domain.model.ChatTopic
@@ -61,9 +62,10 @@ internal fun ChatTopicFilterBar(
     ) {
         LazyRow(
             Modifier
+                .border(borderWidth, borderColor, borderShape)
+                .clip(borderShape)
                 .weight(1f)
-                .height(36.dp)
-                .border(borderWidth, borderColor, borderShape),
+                .height(36.dp),
             contentPadding = PaddingValues(horizontal = spacing.s100),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.s200),

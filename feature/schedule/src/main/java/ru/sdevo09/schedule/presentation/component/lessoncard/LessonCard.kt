@@ -59,18 +59,17 @@ internal fun LessonCard(
     // Только для активной карточки (shadowElevation > 0).
     val glowModifier = if (display.shadowElevation > 0.dp) {
         Modifier
+
             .dropShadow(
                 shape,
                 Shadow(
-                    radius = 6.dp,
-                    color = display.accent.copy(alpha = 0.45f),
-                ),
-            )
-            .dropShadow(
-                shape,
-                Shadow(
-                    radius = 24.dp,
-                    color = display.accent.copy(alpha = 0.30f),
+                    radius =8.dp,
+                    color = when (state.type) {
+                        LessonType.Practice -> colors.other.systemBlue
+                        LessonType.Lecture -> colors.other.successGlow
+                        LessonType.Lab -> colors.other.labGlow
+                        LessonType.Conference -> colors.other.legacyPurple
+                    },
                 ),
             )
     } else {

@@ -10,6 +10,7 @@
     <string name="profile_menu">Меню</string>
     <string name="profile_submit">Сдать работу</string>
     <string name="profile_notes">Заметки</string>
+    <string name="profile_notes_hint">Перейти в заметки</string>
     <string name="profile_section">Учебный раздел</string>
     <string name="profile_subjects">Предметы</string>
     <string name="profile_tests">Тесты и задания</string>

@@ -20,6 +20,7 @@ sealed interface NotesIntent {
     sealed interface Selection : NotesIntent {
         data class ToggleNoteSelection(val id: String) : Selection
         data object ClearNoteSelection : Selection
+        data class AssignNote(val id: String) : Selection
         data object AssignSelectedNotes : Selection
     }
 
@@ -28,8 +29,7 @@ sealed interface NotesIntent {
         data object Refresh : Notebook
         /** Removes a single note from its topic. */
         data class RemoveFromTopic(val id: String) : Notebook
-        data class ShowNoteMenu(val id: String) : Notebook
-        data object ShowTopics : Notebook
+        data class SetSort(val sort: NoteSort) : Notebook
         data class SetNoteTopic(val id: String?) : Notebook
         data class FilterTopic(val id: String?) : Notebook
         data class Search(val query: String) : Notebook

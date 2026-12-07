@@ -1,19 +1,31 @@
 package ru.sdevo09.notes.presentation.component.notelist
+
+import ru.sdevo09.notes.presentation.model.NoteSort
 import android.content.res.Resources
 import ru.sdevo09.design_system.R as StudyLocale
 
 import ru.sdevo09.design_system.component.atom.pill.PillState
 import ru.sdevo09.design_system.component.state.InteractionState
+import ru.sdevo09.notes.domain.model.Note
 import ru.sdevo09.notes.domain.model.Topic
 import ru.sdevo09.notes.presentation.component.notecard.NoteCardState
 
 internal fun NoteListState.toDisplay(localized: Resources): NoteListDisplay {
     val search = query.trim()
+    val assignedTopics = data.notes.filter { it.id in selectedNoteIds }.map { it.topicId }.distinct()
     val topics = (listOf<Topic?>(null) + data.topics).map { topic ->
-        NoteListTopic(topic, PillState(topic?.name ?: localized.getString(StudyLocale.string.studyhub_common_all), interaction =
-            if (topic?.id == selectedTopicId) InteractionState.Selected else InteractionState.Default))
+        NoteListTopic(topic, PillState(topic?.name ?: localized.getString(if (assigningTopic) StudyLocale.string.studyhub_common_general else StudyLocale.string.studyhub_common_all), interaction =
+            if (if (assigningTopic) assignedTopics.size == 1 && topic?.id == assignedTopics.first() else topic?.id == selectedTopicId) InteractionState.Selected else InteractionState.Default))
     }
-    val sorted = data.notes.sortedByDescending { it.pinned }
+    val order = when (sort) {
+        NoteSort.Newest -> compareByDescending<Note> { it.updatedAt }
+        NoteSort.Oldest -> compareBy<Note> { it.updatedAt == null }.thenBy { it.updatedAt }
+        NoteSort.Title -> {
+            val collator = java.text.Collator.getInstance(localized.configuration.locales[0])
+            Comparator<Note> { a, b -> collator.compare(a.title, b.title) }
+        }
+    }
+    val sorted = data.notes.sortedWith(compareByDescending<Note> { it.pinned }.then(order))
     val notes = sorted.mapIndexed { index, note ->
         NoteListCard(note, NoteCardState(listOfNotNull(note.emoji, note.title).joinToString(" "), note.preview.takeIf(String::isNotBlank), note.pinned,
             date = note.updatedAt?.let { time ->

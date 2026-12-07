@@ -17,6 +17,7 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Alignment
@@ -102,7 +103,11 @@ internal fun ProfileEffectHandler(effects: Flow<ProfileEffect>, onIntent: (Profi
                 contacts.forEach { (role, username) ->
                     val colors = AshinaTheme.colorScheme
                     val typography = AshinaTheme.typography
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(AshinaTheme.spacing.s200),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(username, Modifier.weight(1f), style = typography.body.emphasized, color = colors.text.primary)
                         Text(stringResource(role), style = typography.label.regular, color = colors.text.secondary)
                         ActionIcon(ActionIconState(StudyStrings.drawable.ic_studyhub_copy, copyLabel),

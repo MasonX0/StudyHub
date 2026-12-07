@@ -94,7 +94,7 @@ class MockNotebook {
                     title = body.title,
                     topicId = body.topicId?.takeIf(topics::containsKey),
                     lessonId = body.lessonId,
-                    description = body.description, emoji = body.emoji,
+                    description = body.description, emoji = body.emoji, updatedAt = System.currentTimeMillis(),
                     preview = body.description.ifBlank { body.blocks.firstOrNull()?.text.orEmpty() }.take(160),
                     pinned = previous?.pinned ?: false,
                     lessonContext = body.lessonId?.let(lessonContexts::get),
@@ -133,8 +133,9 @@ class MockNotebook {
     }
     val topicApi = object : NoteTopicApi {
         override suspend fun list() = mutex.withLock { topics.values.toList() }
-        override suspend fun save(id: String, body: TopicDto) {
+        override suspend fun save(id: String, body: TopicDto): String {
             mutex.withLock { topics[id] = body }
+            return id
         }
         override suspend fun delete(id: String) {
             mutex.withLock {

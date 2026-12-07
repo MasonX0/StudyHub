@@ -188,19 +188,17 @@ class ChatViewModel(private val repository: ChatRepository,
                 _effects.trySend(ChatEffect.ShowOverlay(ChatOverlay.DeleteTopic(intent.id)))
 
             is ChatIntent.Topics.Create -> if (!list.archived && intent.name.isNotBlank()) {
-                reload(content, keepOpenChannel = content.shouldKeepOpenChannel()) {
-                    val id = UUID.randomUUID().toString()
-                    repository.saveTopic(ChatTopic(id, intent.name.trim()))
-                    if (intent.assignSelected && list.selectedChannelIds.isNotEmpty()) {
-                        repository.update(list.selectedChannelIds, topic = id)
+                val topic = ChatTopic(UUID.randomUUID().toString(), intent.name.trim())
+                if (intent.assignSelected && list.selectedChannelIds.isNotEmpty()) {
+                    reload(content, keepOpenChannel = content.shouldKeepOpenChannel()) {
+                        repository.saveTopic(topic)
+                        repository.update(list.selectedChannelIds, topic = topic.id)
                     }
-                }
+                } else saveEditorTopic(topic)
             }
 
             is ChatIntent.Topics.Rename -> if (intent.name.isNotBlank()) {
-                reload(content, keepOpenChannel = content.shouldKeepOpenChannel()) {
-                    repository.saveTopic(ChatTopic(intent.id, intent.name.trim()))
-                }
+                saveEditorTopic(ChatTopic(intent.id, intent.name.trim()))
             }
 
             is ChatIntent.Topics.Delete -> reload(
@@ -213,6 +211,26 @@ class ChatViewModel(private val repository: ChatRepository,
             }
         }
     }
+    private fun saveEditorTopic(topic: ChatTopic) {
+        viewModelScope.launch {
+            try {
+                repository.saveTopic(topic)
+                updateContent { current ->
+                    val topics = current.list.topics
+                    val updated = if (topics.any { it.id == topic.id }) {
+                        topics.map { if (it.id == topic.id) topic else it }
+                    } else topics + topic
+                    current.copy(list = current.list.copy(topics = updated))
+                }
+                _effects.send(ChatEffect.TopicSaved(topic.id))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _effects.send(ChatEffect.TopicSaveFailed(error.localizedMessage ?: error.javaClass.simpleName))
+            }
+        }
+    }
+
     private fun handleChannel(intent: ChatIntent.Channel) {
         val content = _uiState.value.contentOrNull() ?: return
         val list = content.list

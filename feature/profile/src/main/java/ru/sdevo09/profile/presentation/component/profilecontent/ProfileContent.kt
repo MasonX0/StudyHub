@@ -43,10 +43,28 @@ internal fun ProfileContent(state: ProfileContentState, onIntent: (ProfileIntent
         Box(Modifier.fillMaxWidth().height(3.dp), contentAlignment = Alignment.Center) {
             EditorActionSurface(Modifier.width(150.dp))
         }
-        ProfileAction(stringResource(R.string.profile_performance), stringResource(R.string.profile_performance_hint),
-            DesignR.drawable.ic_studyhub_check, showArrow = true, onIntent = { onIntent(ProfileIntent.Navigation.OpenPage(ProfilePage.Performance)) })
-        ProfileAction(stringResource(R.string.profile_group), stringResource(R.string.profile_group_hint),
-            DesignR.drawable.ic_studyhub_person, showArrow = false, onIntent = { onIntent(ProfileIntent.Navigation.OpenPage(ProfilePage.Group)) })
+        ProfileAction(
+            stringResource(R.string.profile_notes),          // добавьте строку
+            stringResource(R.string.profile_notes_hint),     // добавьте строку
+            DesignR.drawable.ic_studyhub_profile_menu_exact,              // добавьте иконку
+            showArrow = true,
+            onIntent = { onIntent(ProfileIntent.Navigation.OpenNotes) },
+        )
+        ProfileAction(
+            stringResource(R.string.profile_performance),
+            stringResource(R.string.profile_performance_hint),
+            DesignR.drawable.ic_studyhub_check,
+            showArrow = false,
+            onIntent = { onIntent(ProfileIntent.Navigation.OpenPage(ProfilePage.Performance)) },
+        )
+
+        ProfileAction(
+            stringResource(R.string.profile_group),
+            stringResource(R.string.profile_group_hint),
+            DesignR.drawable.ic_studyhub_person,
+            showArrow = false,
+            onIntent = { onIntent(ProfileIntent.Navigation.OpenPage(ProfilePage.Group)) },
+        )
         Text(stringResource(R.string.profile_account), style = typography.title.emphasized, color = colors.text.primary)
         Column(Modifier.fillMaxWidth().border(stroke.small, colors.other.strongOutline, RoundedCornerShape(shapes.high))
             .padding(9.dp), verticalArrangement = Arrangement.spacedBy(spacing.s300)) {

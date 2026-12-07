@@ -18,6 +18,6 @@ interface NotesRepository {
     /** При [pinTopicId] = null меняет закрепление в общем списке, иначе — в указанной теме. */
     suspend fun setPinned(id: String, pinned: Boolean, pinTopicId: String? = null)
     suspend fun deleteNote(id: String)
-    suspend fun save(topic: Topic)
+    suspend fun save(topic: Topic): String
     suspend fun deleteTopic(id: String)
 }

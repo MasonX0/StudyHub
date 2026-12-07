@@ -11,7 +11,7 @@ private const val TAG = "NotesAPI" // Тег для фильтрации в Logc
 @Serializable internal data class PreviewRow(val id: Int, val title: String, val preview: String? = null,
                                              val ownerRole: String? = null, val lessonId: Int? = null, val topicId: Int? = null, val updatedAt: Long? = null, val emoji: String? = null)
 @Serializable internal data class NoteRow(val id: Int? = null, val title: String, val content: String? = null,
-                                          val emoji: String? = null, val ownerRole: String? = null, val lesson_id: Int? = null, val topicDto: TopicRow? = null, val lessonContext: NoteLessonContextDto? = null)
+                                          val emoji: String? = null, val ownerRole: String? = null, val lesson_id: Int? = null, val topicDto: TopicRow? = null, val lessonContext: NoteLessonContextDto? = null, val updatedAt: Long? = null)
 
 /** Personal pin within the selected notebook list. */
 @Serializable internal data class NotebookPin(val pinned: Boolean, val scope: Int?)
@@ -72,7 +72,7 @@ internal class OnlineNoteDataSource(private val api: OnlineNotebookApi) : NoteAp
             val note = api.note(id)
             Log.d(TAG, "✅ Заметка получена: ${note.title}")
             NoteDetailsDto(id, note.title, note.topicDto?.id?.toString(), note.lesson_id?.toString(), note.content.orEmpty(),
-                lessonContext = note.lessonContext, authorRole = role(note.ownerRole), description = note.content.orEmpty(), emoji = note.emoji)
+                lessonContext = note.lessonContext, authorRole = role(note.ownerRole), description = note.content.orEmpty(), emoji = note.emoji, updatedAt = note.updatedAt)
         } catch (e: Exception) {
             Log.e(TAG, "💥 Ошибка при получении заметки $id", e)
             throw e
@@ -119,13 +119,17 @@ internal class OnlineNoteTopicDataSource(private val api: OnlineNotebookApi) : N
         }
     }
 
-    override suspend fun save(id: String, body: TopicDto) {
+    override suspend fun save(id: String, body: TopicDto): String {
         Log.d(TAG, "▶️ Сохранение темы. id=$id, name=${body.name}")
-        if (id.toIntOrNull() != null) return api.renameTopic(id, body)
+        if (id.toIntOrNull() != null) {
+            api.renameTopic(id, body)
+            return id
+        }
 
         try {
             val newId = api.createTopic(TopicRow(title = body.name))
             Log.d(TAG, "✅ Тема создана. Новый ID: $newId")
+            return newId.toString()
         } catch (e: Exception) {
             Log.e(TAG, "💥 Ошибка при сохранении темы", e)
             throw e

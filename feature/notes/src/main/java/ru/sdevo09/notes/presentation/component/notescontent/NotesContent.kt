@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import ru.sdevo09.design_system.component.atom.saveicon.SaveIconStatus
 import ru.sdevo09.design_system.AshinaTheme
 import ru.sdevo09.design_system.component.atom.pill.Pill
 import ru.sdevo09.design_system.component.atom.pill.PillState
@@ -72,7 +73,7 @@ internal fun NotesContent(state: NotesState.Content, onIntent: (NotesIntent) -> 
     }
     val display = state.toNotesDisplayState(LocalContext.current.resources)
     if (display == null) {
-        NoteList(NoteListState(state.data, state.query, state.selectedTopicId, state.selectedNoteIds, state.searchLoading, state.searchFailed), onIntent, modifier)
+        NoteList(NoteListState(state.data, state.query, state.selectedTopicId, state.selectedNoteIds, state.searchLoading, state.searchFailed, state.assigningTopic, state.sort), onIntent, modifier)
         return
     }
     if (display.isTopicEditor) {
@@ -81,7 +82,7 @@ internal fun NotesContent(state: NotesState.Content, onIntent: (NotesIntent) -> 
             onChange = { onIntent(display.onEdit(it)) }, onBack = { onIntent(NotesIntent.Navigation.Back) },
             onSave = { onIntent(controls.save) },
             onDelete = controls.delete?.let { action -> { onIntent(NotesIntent.Navigation.ConfirmDeletion(action)) } },
-            modifier = modifier)
+            modifier = modifier, saveStatus = state.saveStatus)
         return
     }
     val spacing = AshinaTheme.spacing
@@ -95,7 +96,7 @@ internal fun NotesContent(state: NotesState.Content, onIntent: (NotesIntent) -> 
                 } else {
                     NoteEditorHeader(NoteEditorHeaderState(display.title, controls.canSave, controls.delete != null,
                     saveStatus = if (state.block == null) state.saveStatus else ru.sdevo09.design_system.component.atom.saveicon.SaveIconStatus.Ready,
-                    deleteBeforeSave = display.deleteBeforeSave, showDelete = controls.delete != null || display.lessonTitle != null),
+                    deleteBeforeSave = display.deleteBeforeSave, showDelete = state.block == null || controls.delete != null),
                         onIntent = { intent ->
                             when (intent) {
                                 NoteEditorHeaderIntent.Back -> onIntent(NotesIntent.Navigation.Back)
@@ -174,9 +175,9 @@ internal fun NotesContent(state: NotesState.Content, onIntent: (NotesIntent) -> 
 @Composable
 fun TopicEditorScreen(title: String, name: String, canSave: Boolean,
     onChange: (String) -> Unit, onBack: () -> Unit, onSave: () -> Unit,
-    onDelete: (() -> Unit)?, modifier: Modifier = Modifier) {
+    onDelete: (() -> Unit)?, modifier: Modifier = Modifier, saveStatus: SaveIconStatus = SaveIconStatus.Ready) {
     Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(AshinaTheme.spacing.s300)) {
-        NoteEditorHeader(NoteEditorHeaderState(title, canSave, onDelete != null), onIntent = {
+        NoteEditorHeader(NoteEditorHeaderState(title, canSave, onDelete != null && saveStatus != SaveIconStatus.Loading, showDelete = true, saveStatus = saveStatus), onIntent = {
             when (it) {
                 NoteEditorHeaderIntent.Back -> onBack()
                 NoteEditorHeaderIntent.Save -> onSave()

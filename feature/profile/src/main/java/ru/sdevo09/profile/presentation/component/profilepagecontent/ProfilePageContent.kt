@@ -83,17 +83,7 @@ internal fun ProfilePageContent(
                 display.hero?.let { hero ->
                     ProfileSummaryCard(hero, onIntent = { onIntent(ProfileIntent.Navigation.OpenPage(ProfilePage.Profile)) })
                 }
-                display.quickActions.takeIf { it.isNotEmpty() }?.let { actions ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.s200)) {
-                        actions.forEach { action ->
-                            ProfileShortcut(
-                                ProfileShortcutState(action.label, enabled = action.enabled, quick = true, icon = action.icon),
-                                { onIntent(action.intent) },
-                                Modifier.weight(1f),
-                            )
-                        }
-                    }
-                }
+
                 display.grade?.let { GradeSummary(it) }
                 display.section?.let {
                     Text(
