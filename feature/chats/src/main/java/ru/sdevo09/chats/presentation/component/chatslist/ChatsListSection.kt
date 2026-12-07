@@ -1,5 +1,6 @@
 package ru.sdevo09.chats.presentation.component.chatslist
 
+import ChannelActionPopup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,7 +15,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ru.sdevo09.chats.presentation.component.chatslist.component.channelactionpopup.ChannelActionPopupState
-import ru.sdevo09.chats.presentation.component.chatslist.component.channelactionpopup.ChannelActionPopup
 import ru.sdevo09.chats.R as FeatureStrings
 import ru.sdevo09.chats.presentation.component.chatslist.component.actionbar.ChatActionBar
 import ru.sdevo09.chats.presentation.component.chatslist.component.actionbar.ChatActionBarIntent

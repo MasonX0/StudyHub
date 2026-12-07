@@ -22,6 +22,7 @@ import ru.sdevo09.notes.domain.model.Topic
 import ru.sdevo09.notes.domain.repository.NotesRepository
 import ru.sdevo09.notes.domain.repository.NoteLessonPickerSource
 import ru.sdevo09.notes.presentation.model.NotesIntent
+import ru.sdevo09.notes.presentation.model.pinTargetFor
 import ru.sdevo09.notes.presentation.model.NotesState
 
 /** Хранит черновики, открытый диалог и выбор заметок. */
@@ -107,7 +108,14 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
             is NotesIntent.Notebook.SetNoteTopic -> if (content.note != null) {
                 change(content.copy(note = content.note.copy(topicId = intent.id)))
             } else if (content.selectedNoteIds.isNotEmpty()) {
-                persist(content) { repository.assignTopic(content.selectedNoteIds, intent.id) }
+                val allowed = if (intent.id == null) {
+                    !content.assigningTopic && content.selectedTopicId != null
+                } else {
+                    content.assigningTopic && intent.id != content.selectedTopicId &&
+                        content.data.topics.any { it.id == intent.id } &&
+                        content.data.notes.any { it.id in content.selectedNoteIds && it.topicId != intent.id }
+                }
+                if (allowed) persist(content) { repository.assignTopic(content.selectedNoteIds, intent.id) }
             }
             is NotesIntent.Notebook.RemoveFromTopic -> if (content.selectedTopicId != null) {
                 persist(content) { repository.assignTopic(setOf(intent.id), null) }
@@ -137,6 +145,16 @@ class NotesViewModel(private val repository: NotesRepository, private val lesson
             NotesIntent.Selection.ClearNoteSelection -> change(content.copy(selectedNoteIds = emptySet(), assigningTopic = false))
             is NotesIntent.Selection.AssignNote -> if (content.data.notes.any { it.id == intent.id && it.authorRole == NoteAuthorRole.Personal }) {
                 change(content.copy(selectedNoteIds = setOf(intent.id), assigningTopic = true))
+            }
+            is NotesIntent.Selection.SetPinned -> {
+                if (content.assigningTopic || content.data.pinTargetFor(content.selectedNoteIds) != intent.pinned) return
+                persist(content) {
+                    // Each pin is a separate request. Reload actual flags on retry after a partial write.
+                    notebookNeedsRefresh = true
+                    for (id in content.selectedNoteIds) {
+                        repository.setPinned(id, intent.pinned, content.selectedTopicId)
+                    }
+                }
             }
             NotesIntent.Selection.AssignSelectedNotes -> if (content.selectedNoteIds.isNotEmpty()) {
                 change(content.copy(assigningTopic = true))

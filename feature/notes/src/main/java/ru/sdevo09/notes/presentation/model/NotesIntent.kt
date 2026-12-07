@@ -21,6 +21,7 @@ sealed interface NotesIntent {
         data class ToggleNoteSelection(val id: String) : Selection
         data object ClearNoteSelection : Selection
         data class AssignNote(val id: String) : Selection
+        data class SetPinned(val pinned: Boolean) : Selection
         data object AssignSelectedNotes : Selection
     }
 

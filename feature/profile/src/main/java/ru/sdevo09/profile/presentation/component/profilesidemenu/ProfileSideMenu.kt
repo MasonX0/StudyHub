@@ -38,11 +38,23 @@ internal fun ProfileSideMenu(state: ProfileSideMenuState, onIntent: (ProfileSide
     Column(
         modifier.fillMaxHeight().fillMaxWidth()
             .background(colors.background.secondary).safeDrawingPadding()
-            .verticalScroll(rememberScrollState()).padding(spacing.s500),
+            .padding(spacing.s500),
             verticalArrangement = Arrangement.spacedBy(spacing.s200),
         ) {
-        Text(stringResource(R.string.profile_brand), style = typography.title.emphasized,
-            color = colors.text.primary)
+        Column(
+            modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(spacing.s200),
+        ) { Image(
+            painter = painterResource(R.drawable.learning_drawer_brand),
+            contentDescription = null,
+            modifier = Modifier.size(120.dp).clip(CircleShape),
+            contentScale = ContentScale.Crop,
+        )
+            Text(stringResource(R.string.profile_brand), style = typography.headline.regular,
+                color = colors.other.accentPrimary)}
+
+
         Row(Modifier.fillMaxWidth().padding(vertical = spacing.s400), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.s300)) {
             ProfileAvatar(state.avatarUrl, R.drawable.learning_drawer_profile, Modifier.size(60.dp)

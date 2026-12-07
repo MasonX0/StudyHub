@@ -14,8 +14,12 @@ internal fun NoteListState.toDisplay(localized: Resources): NoteListDisplay {
     val search = query.trim()
     val assignedTopics = data.notes.filter { it.id in selectedNoteIds }.map { it.topicId }.distinct()
     val topics = (listOf<Topic?>(null) + data.topics).map { topic ->
-        NoteListTopic(topic, PillState(topic?.name ?: localized.getString(if (assigningTopic) StudyLocale.string.studyhub_common_general else StudyLocale.string.studyhub_common_all), interaction =
-            if (if (assigningTopic) assignedTopics.size == 1 && topic?.id == assignedTopics.first() else topic?.id == selectedTopicId) InteractionState.Selected else InteractionState.Default))
+        val interaction = when {
+            assigningTopic && (topic == null || topic.id == selectedTopicId || topic.id == assignedTopics.singleOrNull()) -> InteractionState.Disabled
+            !assigningTopic && topic?.id == selectedTopicId -> InteractionState.Selected
+            else -> InteractionState.Default
+        }
+        NoteListTopic(topic, PillState(topic?.name ?: localized.getString(StudyLocale.string.studyhub_common_all), interaction = interaction))
     }
     val order = when (sort) {
         NoteSort.Newest -> compareByDescending<Note> { it.updatedAt }

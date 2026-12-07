@@ -2,11 +2,23 @@ package ru.sdevo09.notes.presentation.model
 
 import ru.sdevo09.notes.domain.model.Block
 import ru.sdevo09.notes.domain.model.Note
+import ru.sdevo09.notes.domain.model.NoteAuthorRole
 import ru.sdevo09.notes.domain.model.Notebook
 import ru.sdevo09.notes.domain.model.Topic
 
 /** Represents notebook data, editor drafts and request status. */
 enum class NoteSort { Newest, Oldest, Title }
+
+internal fun Notebook.pinTargetFor(selectedIds: Set<String>): Boolean? {
+    if (selectedIds.isEmpty()) return null
+    val selected = notes.filter { it.id in selectedIds }
+    if (selected.size != selectedIds.size || selected.any { it.authorRole != NoteAuthorRole.Personal }) return null
+    return when {
+        selected.none { it.pinned } -> true
+        selected.all { it.pinned } -> false
+        else -> null
+    }
+}
 
 sealed interface NotesState {
     data object Loading : NotesState

@@ -82,7 +82,7 @@ internal fun ChatActionBarState.toDisplay(localized: Resources): ChatActionBarDi
                 ),
                 ChatActionBarIntent.Archive,
             )
-            val detach = if (canDetach) ChatToolbarAction(ActionIconState(R.drawable.ic_studyhub_unpin,
+            val detach = if (canDetach) ChatToolbarAction(ActionIconState(R.drawable.ic_studyhub_chat_deassign_topic,
                 localized.getString(ru.sdevo09.chats.R.string.remove_from_topic)), ChatActionBarIntent.RemoveFromTopic) else null
             ChatActionBarDisplay(count.toString(), close, listOfNotNull(first, detach, pinAction, archiveAction), isCount = true)
         }

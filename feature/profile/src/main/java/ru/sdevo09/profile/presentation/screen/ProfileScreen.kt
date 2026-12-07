@@ -1,6 +1,7 @@
 package ru.sdevo09.profile.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,7 +76,7 @@ fun ProfileScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(
                             start = spacing.s500,
-                            top = if (isProfile) spacing.s0 else spacing.s500,
+                            top = if (current is ProfileState.Content) spacing.s0 else spacing.s500,
                             end = spacing.s500,
                             bottom = spacing.s1200 + spacing.s1000,
                         ),
@@ -99,7 +100,12 @@ fun ProfileScreen(
                             depth = { it.pages.size },
                             screenKey = { it.pages.last() },
                             modifier = Modifier.fillMaxWidth(),
-                        ) { page -> ProfilePageContent(page, send, darkTheme, onThemeChange) }
+                        ) { page ->
+                            val topPadding = if (page.pages.last() == ProfilePage.Profile) spacing.s0 else spacing.s500
+                            Box(Modifier.padding(top = topPadding)) {
+                                ProfilePageContent(page, send, darkTheme, onThemeChange)
+                            }
+                        }
                     }
                 }
             }

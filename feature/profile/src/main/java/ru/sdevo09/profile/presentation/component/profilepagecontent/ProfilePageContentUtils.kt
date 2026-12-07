@@ -42,8 +42,6 @@ internal fun ProfileState.Content.toDisplayState(resources: Resources): ProfileD
     return when (page) {
         ProfilePage.Settings -> display.copy(settings = true)
         ProfilePage.Profile -> display.copy(
-            actions = listOf(ProfileDisplayAction(resources.getString(R.string.profile_notes), ProfileIntent.Navigation.OpenNotes,
-                icon = DesignR.drawable.ic_studyhub_note_block_add)),
             profile = ProfileContentState(
                 AccountIdentityState(profile.name.replace(' ', '\n'),
                     resources.getString(R.string.profile_student_subtitle, profile.group, profile.course), "", avatarUrl = profile.avatarUrl),

@@ -8,7 +8,7 @@ import ru.sdevo09.design_system.R as DesignR
 internal fun NoteContextMenuState.toRows(localized: Resources) = buildList {
     if (personal) add(NoteMenuRow(localized.getString(StudyLocale.string.studyhub_common_remove), DesignR.drawable.ic_studyhub_note_action_delete, NoteContextMenuIntent.Delete))
     if (personal && canDetach) add(NoteMenuRow(localized.getString(ru.sdevo09.notes.R.string.remove_from_topic),
-        DesignR.drawable.ic_studyhub_unpin, NoteContextMenuIntent.RemoveFromTopic))
+        DesignR.drawable.ic_studyhub_chat_deassign_topic, NoteContextMenuIntent.RemoveFromTopic))
     if (canPin) add(NoteMenuRow(if (pinned) localized.getString(StudyLocale.string.studyhub_common_unpin) else localized.getString(StudyLocale.string.studyhub_common_pin),
         DesignR.drawable.ic_studyhub_note_action_pin, NoteContextMenuIntent.Pin))
     if (!personal) return@buildList

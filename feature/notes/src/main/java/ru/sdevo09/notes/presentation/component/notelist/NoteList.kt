@@ -57,6 +57,7 @@ import ru.sdevo09.notes.domain.model.Notebook
 import ru.sdevo09.notes.presentation.component.notecard.NoteCard
 import ru.sdevo09.notes.presentation.component.notecard.NoteCardIntent
 import ru.sdevo09.notes.presentation.model.NotesIntent
+import ru.sdevo09.notes.presentation.model.pinTargetFor
 
 @Composable
 internal fun NoteList(state: NoteListState, onIntent: (NotesIntent) -> Unit, modifier: Modifier = Modifier) {
@@ -103,10 +104,19 @@ internal fun NoteList(state: NoteListState, onIntent: (NotesIntent) -> Unit, mod
                             else stringResource(FeatureStrings.string.notes_selection_count, state.selectedNoteIds.size),
                             Modifier.weight(1f), color = colors.text.primary, style = typography.title.emphasized)
                         if (!state.assigningTopic) {
+                            state.data.pinTargetFor(state.selectedNoteIds)?.let { pin ->
+                                ActionIcon(
+                                    ActionIconState(
+                                        if (pin) R.drawable.ic_studyhub_pin else R.drawable.ic_studyhub_unpin,
+                                        stringResource(if (pin) StudyStrings.string.studyhub_common_pin else StudyStrings.string.studyhub_common_unpin),
+                                    ),
+                                    onIntent = { onIntent(NotesIntent.Selection.SetPinned(pin)) },
+                                )
+                            }
                             ActionIcon(ActionIconState(R.drawable.ic_studyhub_chat_assign_topic, stringResource(FeatureStrings.string.notes_assign_topic)),
                                 { onIntent(NotesIntent.Selection.AssignSelectedNotes) })
                             if (state.selectedTopicId != null) {
-                                ActionIcon(ActionIconState(R.drawable.ic_studyhub_unpin, stringResource(FeatureStrings.string.remove_from_topic)),
+                                ActionIcon(ActionIconState(R.drawable.ic_studyhub_chat_deassign_topic, stringResource(FeatureStrings.string.remove_from_topic)),
                                     { onIntent(NotesIntent.Notebook.SetNoteTopic(null)) })
                             }
                         }
