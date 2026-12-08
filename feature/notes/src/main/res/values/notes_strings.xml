@@ -16,4 +16,6 @@
     <string name="notes_my_notes">My notes</string>
     <string name="notes_search_help">Try a different title or a word from the note.</string>
     <string name="notes_add_block_hint">Add text, media, or voice</string>
+    <string name="notes_selection_count">Selected: %1$d</string>
+    <string name="notes_sort_title">By title</string>
 </resources>

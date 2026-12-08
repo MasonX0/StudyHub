@@ -82,7 +82,7 @@ class MockNotebook {
             }
         }
         override suspend fun get(id: String) = mutex.withLock { notes.getValue(id) }
-        override suspend fun save(id: String, body: NoteWriteDto) {
+        override suspend fun save(id: String, body: NoteWriteDto): String {
             mutex.withLock {
                 require(body.title.isNotBlank())
                 require(body.blocks.map { it.id }.distinct().size == body.blocks.size)
@@ -94,13 +94,14 @@ class MockNotebook {
                     title = body.title,
                     topicId = body.topicId?.takeIf(topics::containsKey),
                     lessonId = body.lessonId,
-                    description = body.description,
+                    description = body.description, emoji = body.emoji, updatedAt = System.currentTimeMillis(),
                     preview = body.description.ifBlank { body.blocks.firstOrNull()?.text.orEmpty() }.take(160),
                     pinned = previous?.pinned ?: false,
                     lessonContext = body.lessonId?.let(lessonContexts::get),
                 )
                 blocks[id] = body.blocks.toList()
             }
+            return id
         }
         override suspend fun setPinned(id: String, body: NotePinDto) {
             mutex.withLock {
@@ -132,8 +133,9 @@ class MockNotebook {
     }
     val topicApi = object : NoteTopicApi {
         override suspend fun list() = mutex.withLock { topics.values.toList() }
-        override suspend fun save(id: String, body: TopicDto) {
+        override suspend fun save(id: String, body: TopicDto): String {
             mutex.withLock { topics[id] = body }
+            return id
         }
         override suspend fun delete(id: String) {
             mutex.withLock {

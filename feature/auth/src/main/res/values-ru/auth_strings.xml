@@ -36,4 +36,8 @@
     <string name="auth_recovery_email_hint">Укажите почту, к которой привязан ваш аккаунт.</string>
     <string name="auth_recovery_code_hint">Мы отправим на него код подтверждения</string>
     <string name="auth_password_strength">Надёжный пароль</string>
+    <string name="auth_server_unavailable">Сервер недоступен. Попробуйте ещё раз.</string>
+    <string name="auth_invalid_credentials">Проверьте почту и пароль.</string>
+    <string name="auth_timeout">Сервер не успел ответить. Попробуйте ещё раз.</string>
+    <string name="auth_service_error">Ошибка на сервере. Попробуйте позже.</string>
 </resources>

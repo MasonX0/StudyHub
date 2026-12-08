@@ -1,5 +1,11 @@
 package ru.sdevo09.design_system.component.atom.iconbutton
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -17,3 +23,14 @@ data class ActionIconState(
 enum class ActionIconStyle { Surface, Accent, Subtle, Success, Warning }
 
 enum class ActionIconIntent { Click }
+
+internal data class ActionIconDisplayState(
+    val icon: Int,
+    val description: String,
+    val enabled: Boolean,
+    val size: Dp,
+    val shape: Shape,
+    val background: Color,
+    val border: Color?,
+    val tint: Color,
+)

@@ -36,4 +36,8 @@
     <string name="auth_recovery_email_hint">Enter the email associated with your account.</string>
     <string name="auth_recovery_code_hint">We will send a verification code to this email</string>
     <string name="auth_password_strength">Strong password</string>
+    <string name="auth_server_unavailable">Server unavailable. Try again.</string>
+    <string name="auth_invalid_credentials">Check your email and password.</string>
+    <string name="auth_timeout">The server took too long to respond. Try again.</string>
+    <string name="auth_service_error">Server error. Try again later.</string>
 </resources>

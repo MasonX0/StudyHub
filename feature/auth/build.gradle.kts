@@ -8,7 +8,13 @@ android {
     namespace = "ru.sdevo09.auth"
     compileSdk { version = release(37) }
     defaultConfig { minSdk = 24 }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
+
+    // Возвращаем 127.0.0.1 для работы через adb reverse
+    val apiUrl = providers.gradleProperty("studyhubApiUrl")
+        .orElse("http://127.0.0.1:8080/")
+        .get()
+    defaultConfig { buildConfigField("String", "API_URL", "\"" + apiUrl + "\"") }
 }
 
 dependencies {

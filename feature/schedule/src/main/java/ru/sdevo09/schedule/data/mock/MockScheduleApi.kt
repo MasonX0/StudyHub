@@ -13,6 +13,12 @@ import ru.sdevo09.schedule.data.dto.LessonSubgroupDto
 import ru.sdevo09.schedule.data.dto.ScheduleDto
 
 class MockScheduleApi : ScheduleApi {
+    private val groups = listOf(mockSchedule.title, "БПО09-24-01", "БПО09-24-03")
+
+    override suspend fun searchGroups(query: String) = groups.filterIndexed { index, name ->
+        query.isNotBlank() && (name.contains(query.trim(), ignoreCase = true) || index.toString() == query.trim())
+    }
+
     override suspend fun getSchedule(userId: String, date: String?): ScheduleDto {
         require(userId.isNotBlank())
         val day = date?.let { LocalDate.parse(it).dayOfWeek }
@@ -27,7 +33,6 @@ class MockScheduleApi : ScheduleApi {
     }
 
     override suspend fun getGroupSchedule(groupName: String, date: String?): ScheduleDto {
-        val groups = listOf(mockSchedule.title, "БПО09-24-01", "БПО09-24-03")
         val name = groups.firstOrNull { it.equals(groupName, ignoreCase = true) }
             ?: error("Группа не найдена")
         val day = date?.let { LocalDate.parse(it).dayOfWeek }

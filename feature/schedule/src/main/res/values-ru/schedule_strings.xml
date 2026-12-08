@@ -6,4 +6,5 @@
     <string name="schedule_demo_active_lesson">Переключить подсвеченную пару</string>
     <string name="schedule_check_in">Отметиться</string>
     <string name="schedule_checked_in">Отмечено</string>
+    <string name="schedule_retry_group_search">Повторить поиск групп</string>
 </resources>

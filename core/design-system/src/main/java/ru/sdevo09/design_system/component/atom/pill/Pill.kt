@@ -13,7 +13,9 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -25,8 +27,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import ru.sdevo09.design_system.AshinaTheme
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun Pill(state: PillState, onIntent: (PillIntent) -> Unit, modifier: Modifier = Modifier) {
+fun Pill(state: PillState, onIntent: (PillIntent) -> Unit, modifier: Modifier = Modifier, onLongClick: (() -> Unit)? = null) {
     val colors = AshinaTheme.colorScheme
     val themeSpacing = AshinaTheme.spacing
     val themeStroke = AshinaTheme.stroke
@@ -40,8 +43,9 @@ fun Pill(state: PillState, onIntent: (PillIntent) -> Unit, modifier: Modifier = 
     Box(
         modifier.clip(shape).background(display.background)
             .then(display.stroke?.let { Modifier.border(themeStroke.small, it, shape) } ?: Modifier)
-            .selectable(
-                selected = display.selected,
+            .semantics { selected = display.selected }
+            .combinedClickable(
+                onLongClick = onLongClick,
                 enabled = display.enabled,
                 interactionSource = source,
                 indication = null,

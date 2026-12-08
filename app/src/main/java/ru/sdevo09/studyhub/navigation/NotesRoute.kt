@@ -1,5 +1,0 @@
-package ru.sdevo09.studyhub.navigation
-
-import kotlinx.serialization.Serializable
-
-@Serializable internal data class NotesRoute(val lessonId: String? = null, val noteId: String? = null, val lessonTitle: String? = null)

@@ -20,16 +20,24 @@ class MockAuthApi : AuthApi {
     private val challenges = mutableSetOf<String>()
     private val proofs = mutableMapOf<String, String>()
 
+    private var signedIn = false
+
+    override suspend fun currentUser() = mutex.withLock {
+        check(signedIn)
+        ru.sdevo09.auth.data.dto.CurrentUserDto(1)
+    }
+
     override suspend fun signIn(body: CredentialsDto): Response<SessionDto> {
         delay(250)
         mutex.withLock {
             check(passwords[body.email]?.let { it == body.password } != false) { "Неверная почта или пароль" }
+            signedIn = true
         }
         val headers = Headers.of("Set-Cookie", "session=${UUID.randomUUID()}; Max-Age=86400; Path=/; Secure; HttpOnly")
-        return Response.success(SessionDto("1", System.currentTimeMillis() + 86_400_000), headers)
+        return Response.success(SessionDto(1, java.time.LocalDateTime.now().plusDays(1).toString()), headers)
     }
 
-    override suspend fun signOut() = Unit
+    override suspend fun signOut() = mutex.withLock { signedIn = false }
 
     override suspend fun sendCode(body: EmailDto) {
         mutex.withLock {

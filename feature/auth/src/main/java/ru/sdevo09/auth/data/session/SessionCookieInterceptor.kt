@@ -11,7 +11,7 @@ class SessionCookieInterceptor(private val store: SessionStore, private val orig
         val url = request.url()
         val matches = url.scheme() == origin.scheme() && url.host() == origin.host() && url.port() == origin.port()
         return chain.proceed(
-            if (matches && cookie != null) request.newBuilder().header("Cookie", cookie).build() else request
+            if (matches && cookie != null && url != origin.resolve("login")) request.newBuilder().header("Cookie", cookie).build() else request
         )
     }
 }
