@@ -92,7 +92,7 @@ internal fun NoteList(state: NoteListState, onIntent: (NotesIntent) -> Unit, mod
             NoteListHeader(state, display, searching, onSearch = { searching = true }, closeSearch = closeSearch,
                 onSort = { sorting = true }, onIntent = onIntent)
         }) { body ->
-            LazyColumn(body.padding(horizontal = spacing.s500), verticalArrangement = Arrangement.spacedBy(spacing.s300),
+            LazyColumn(body.padding(horizontal = spacing.s500, vertical = spacing.s300), verticalArrangement = Arrangement.spacedBy(spacing.s300),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = spacing.s1200)) {
             display.empty?.let { message ->
                 item {

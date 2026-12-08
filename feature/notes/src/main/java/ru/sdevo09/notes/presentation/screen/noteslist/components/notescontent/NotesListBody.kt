@@ -9,6 +9,23 @@ import ru.sdevo09.notes.presentation.screen.shared.model.NotesIntent
 import ru.sdevo09.notes.presentation.screen.shared.model.NotesState
 
 @Composable
-internal fun NotesListBody(state: NotesState.Content, onIntent: (NotesIntent) -> Unit, modifier: Modifier = Modifier) {
-    NoteList(NoteListState(state.data, state.query, state.selectedTopicId, state.selectedNoteIds, state.searchLoading, state.searchFailed, state.assigningTopic, state.sort), onIntent, modifier)
+internal fun NotesListBody(
+    state: NotesState.Content,
+    onIntent: (NotesIntent) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    NoteList(
+        NoteListState(
+            state.data,
+            state.query,
+            state.selectedTopicId,
+            state.selectedNoteIds,
+            state.searchLoading,
+            state.searchFailed,
+            state.assigningTopic,
+            state.sort
+        ),
+        onIntent,
+        modifier
+    )
 }

@@ -18,7 +18,8 @@ internal fun ChatsNavigation(onTeacher: (String) -> Unit, onBarVisibilityChange:
     val controller = rememberNavController()
     val entry by controller.currentBackStackEntryAsState()
     var listBarVisible by rememberSaveable { mutableStateOf(true) }
-    SideEffect { onBarVisibilityChange(entry?.destination?.hasRoute<ChatDetailRoute>() != true && listBarVisible) }
+    val showBottomBar = entry?.destination?.hasRoute<ChatListRoute>() == true && listBarVisible
+    SideEffect { onBarVisibilityChange(showBottomBar) }
     NavHost(controller, startDestination = ChatsGraph) {
         navigation<ChatsGraph>(startDestination = ChatListRoute) {
             composable<ChatListRoute> {
